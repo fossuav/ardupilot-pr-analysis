@@ -56,3 +56,14 @@ only.
   gives no relative position, so position modes refuse to arm; before, they
   could arm for most of each 5 s cycle.
 - The two SIM_FLOW_QUAL commits are patch-identical to #33484's.
+
+## 2026-11-30: AP-Review round 1 at `98ba6b13d6`, COMMENT
+
+One minor: the commit and body said entry from absolute aiding on GPS
+loss reads `readyToUseOptFlow()`. That entry exists on the SFD branch,
+where #33568 adds it; master only drops from absolute aiding to none.
+Confirmed against master's `setAidingMode()`. What changes on master is
+which timers the relative-entry block restarts: with flow unusable and
+body odometry usable, the body odometry ones. Reworded as `ecae1cc785`
+with the below 0.5 m qualifier (force push to `8250f3e021`, the tree
+unchanged), body updated, reply issuecomment-7287085515.

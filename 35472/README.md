@@ -51,3 +51,25 @@ all wrong by the ratio. Master has the same code.
 - Not changed: GyroFFT has the same mismatch (rate from the first usable
   gyro, window from the primary); re-enabling the fast rate thread after a
   switch skips the rescale; "Rate CPU normal" is the text sent on a switch.
+
+## 2026-11-30: AP-Review round 1 at `5b4aba7c08`, COMMENT
+
+- Should-fix, queued samples timed by the new gyro after a switch:
+  answered, not changed. The queue holds at most 8 and more than 2 counts
+  as running slow, so one or two samples, beside the step in reading the
+  switch itself makes; tagging changes the buffer's element type and API,
+  and flushing drops samples. Reply issuecomment-7287085979.
+- Minor, fixed modes set the rates twice at a switch back (800 Hz, then
+  4000 Hz): taken. A fixed divisor takes FSTRATE_DIV at once, through one
+  predicate, `fast_rate_divisor_fixed()`, shared with the existing fixed
+  block. The test's fixed leg now fails on the old code (760, 800, 4000
+  Hz) and passes (760, 4000 Hz).
+- A Codex cold read of that fix found the 1 Hz PID notch refresh took the
+  sample in hand's divisor, so a refresh landing on a switch could leave
+  the notch set for the old divisor for a second (since the round 3
+  change on the SFD branch). It now takes the loop's divisor.
+
+Folded into `a64b3f7359` and `7e356a9cb3` (force push to `7e356a9cb3`,
+the tree equal to the pre-squash one). The gyro test and the rate thread
+tests pass on the PR branch and on the SFD beta, where the same changes
+are topup3's commits on top.
