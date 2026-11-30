@@ -1,0 +1,53 @@
+# #35472 Copter: time the fast rate loop by the gyro it takes samples from
+
+Opened 2026-11-30, head `5b4aba7c08` on `pr-rate-loop-primary-gyro`,
+stacked on #34642 (`b7da352cc3`), whose SITL gyro rates the test needs.
+Found by the SmallFastDrone PR interaction review of 2026-11-28 (a primary
+gyro change leaving the rate controller on the old timestep), first fixed
+on the SFD branch as refresh5 topup2 (`52dd59dbd7`, `25b3e93d32`,
+`547a057d9a`, test `a2ec933cf0`).
+
+## The defect
+
+The fast rate buffer takes the AHRS primary gyro's samples, but the rate
+thread timed them by `get_raw_gyro_rate_hz()`, which returned the first
+usable gyro's rate whatever instance was asked for. After a lane switch to
+a gyro at another rate the PID timestep, motor dt, notch sample rate, DShot
+rate, logging and filter divisors and the target interpolation steps were
+all wrong by the ratio. Master has the same code.
+
+## Evidence
+
+- Tier 2, SITL, first IMU at 4 kHz (fast sampled), second at 760 Hz: after
+  a switch to the second, RTDT.dtAvg stayed 250 us against samples
+  1316 us apart (SFD beta base); with the change it reads 1315.8 us.
+- RateThreadFollowsPrimaryGyroRate: fails on #34642's head (no rate change
+  at the switch), passes with the change, in fixed and dynamic modes.
+- The dynamic leg runs at FSTRATE_DIV 2 so that keeping the divisor (an
+  earlier version of the fix) fails: it gave 380 Hz on the 760 Hz gyro, the
+  final version 760 Hz.
+- SITLGyroRate, RateThreadPostFilterGyroLog, DynamicRpmNotchesRateThread,
+  ThrottleGainBoostRateThread, CompassMotFastRate, GPSBlendingAffinity and
+  the GyroFFT tests pass, except GyroFFT itself, which fails locally on
+  master (2 of 2), on #34642's head (3 of 4) and with this change (5 of 5),
+  each time as GLOBAL_POSITION_INT stops during its RTL. The change does
+  not reach it: FSTRATE_ENABLE is 0 there, so the rate thread is parked.
+
+## Decisions
+
+- The INS answers which gyro feeds the buffer from `_primary`, which the
+  AHRS pushes down through `set_primary()`, removing the buffer's call up
+  into the AHRS.
+- The gyro instance is compared, not the measured rate: the rate is refined
+  every second (3999/4000 Hz in SITL) and comparing it set the rates again
+  each time it crossed a whole number: 17 rate messages in one run against
+  7 with the instance compared.
+- On a switch the divisor keeps the attitude rate, rounded (rounding up
+  would turn 2000/1999 Hz gyros' divisor 2 into 3, by inspection), bounded
+  to at least 1.
+- The sample in hand at a switch is timed by the divisor it was taken with;
+  using the new one would give a one-sample 5x dt in fixed mode on a
+  slow-to-fast switch (by inspection). Queued samples, at most a few of 8, are timed by the new gyro.
+- Not changed: GyroFFT has the same mismatch (rate from the first usable
+  gyro, window from the primary); re-enabling the fast rate thread after a
+  switch skips the rescale; "Rate CPU normal" is the text sent on a switch.

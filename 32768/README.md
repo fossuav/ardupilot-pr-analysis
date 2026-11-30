@@ -1575,3 +1575,30 @@ is refused with `EK3_OGN_HGT_MASK` bit 2. SITL at the new head: this PR's
 `AmslAltPreservedAfterUpdateHomeAtDifferentElevation`, Copter `Clamp` and
 Helicopter `StabilizeTakeOff` pass. The AID_NONE row was removed from the
 description and a comment posted (issuecomment-7159906968).
+
+## 2026-11-30: home kept over an in-air re-arm, pushed `28920aa955`
+
+Fast-forward `ed26188628..28920aa955` on `pr-baro-drift-minimum`, two
+commits on top, nothing earlier changed. Found by the SFD PR interaction
+review of 2026-11-28 and fixed first on the SFD branch (refresh5 topup2).
+A re-arm after a mid-air disarm moved an unlocked home up to the vehicle,
+so a fence floor enabled by command was breached at once and, with
+land_complete set by the disarm, the fence disarmed the motors again.
+`7eb582c2f6` keeps home where it was while `disarmed_in_air` is set, the
+latch the height datum reset already reads; the base class's terrain
+reference, the arming bearings and SmartRTL's path still take the re-arm
+point, as before. `28920aa955` adds FenceFloorMidairRearm (100 m re-arm,
+25 m floor by command) and corrects HeightDatumKeptOnMidairRearm's comment,
+which gave the moved home as the reason to come down before landing.
+
+Tier 2, SITL at the new head: FenceFloorMidairRearm fails at `ed26188628`
+("the re-arm in the air did not stay armed"; on the SFD base the vehicle
+then hit the ground at 17 m/s) and passes with the change. This PR's tests,
+master's fence floor tests and RudderDisarmMidair, 19 in all, pass.
+Not taken: routing the fence and failsafe disarms past a stale
+land_complete, as RTL and LAND sit at ground idle while it is set, so a
+mode change would not save the vehicle either.
+
+#32972 restacked as `5ed9099253` (force, lease on `467dfa2fff`): its six
+commits unchanged, its diff to the old head exactly these two commits.
+Comment posted (issuecomment-7281392241).
