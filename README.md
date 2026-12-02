@@ -20,6 +20,9 @@ rules maintainers hold from their review comments on these PRs, and records
 which became playbook rules and what is left to do. Its `data/` holds
 public review comments and what was extracted from them, not flight data.
 
+Not yet a PR: [lua-flash-store/](lua-flash-store/README.md) records the
+branch that runs Lua scripts from their compiled code in spare flash.
+
 Not a PR either: `issue-<number>/` directories record upstream issues we
 may pick up, listed under "Issues" below.
 

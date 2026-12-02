@@ -1,0 +1,140 @@
+# lua-flash-store: run Lua scripts from their compiled code in flash
+
+Not yet a PR. Branch `lua-flash-store` in andyp1per's tree, base upstream
+master `ed68f4e6aa`, head `e134507294` (2026-12-02), 31 commits, unpushed.
+Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
+for scripting, generic to any board, tested next on an STM32H7.
+
+## What and why
+
+A script's compiled code - functions, constants, strings - is most of what
+it holds in the scripting heap, about 1 KB of heap per KB of source, and
+compiling a file peaks at 1.5-1.7 times that. With
+`AP_SCRIPTING_LUA_IMAGE_ENABLED` (off by default everywhere), scripting
+start compiles every script and module into an image in spare flash and
+runs them from it:
+
+- The image holds compiled functions, constants and strings at the address
+  they are read from. Its objects are permanently black, so the collector
+  never marks or frees them, and its short strings are interned first, so a
+  string has one object whether made at run time or read from flash
+  (`lua/src/limage.c`).
+- The compiler hands each function to the image as it closes it and the
+  scanner table is emptied as it grows, so building needs the heap for a
+  file's strings and its open functions, not the whole file
+  (`lua/src/lparser.c` trimscanner).
+- The image is rebuilt only when a script, the firmware or (if a file ran
+  out of memory) a larger heap calls for it, only while disarmed, and is
+  reused across reboots. Scripts that do not fit compile into the heap as
+  before (`lua_image.cpp`).
+- `hal.flash->get_spare_pages()` gives the pages: a board's `SPARE_FLASH_KB`
+  reservation, or the whole pages after the firmware where crash dumps are
+  not kept in flash. SITL emulates them in `spare_flash.bin`.
+- An optional RAM cache (`AP_SCRIPTING_LUA_IMAGE_CACHE_BYTES`, default 0)
+  keeps copies of the busiest functions, for flash that is slow to execute
+  from (RP2350 XIP).
+
+## Measured
+
+All tier 2 (64-bit SITL, autotest harness `LuaHeapNeeded` or its
+predecessor) unless marked host. The 200 KB program is
+`Tools/scripts/lua_large_program.py --size-kb 200`: 22 applets wrapped as
+functions, 209 KB of source. A 32-bit board needs less than the 64-bit
+figures; the host estimate of its image is 222 KB.
+
+| Head | Build | Program | Smallest SCR_HEAP_SIZE | Held after load |
+|---|---|---|---|---|
+| `ed68f4e6aa` (master) | default | 1 file | 480 KB | 299 KB |
+| `ed68f4e6aa` (master) | default | 6 modules | 323 KB | 301 KB |
+| `41c8c6daf9` | image in RAM | 6 modules | 110 KB (142 KB for all 7 in the image) | 13 KB |
+| `c0508d4f12` | image in flash, streaming | 1 file, image rebuilt each try | 75 KB | 12 KB |
+| `c0508d4f12` | image in flash, streaming | 1 file, image already built | 19 KB | 12 KB |
+| `ae49c2f361` | image, 8 KB cache | 1 file, image already built | 16 KB or less (the search's floor; the cache pool did not fit, so no cache) | 12 KB |
+| `ae49c2f361` | image, 8 KB cache | 1 file, image rebuilt each try | 75 KB | 22 KB (pool included) |
+| `ae49c2f361` | image, 8 KB cache | 1000 KB in 10 modules against 1 MB of emulated flash | partial image: 10 of 11 files, the last compiled in the heap | 191 KB |
+
+Host measurements (tools below, 64-bit host, Lua sizes computed for a
+32-bit board where stated):
+
+- Across the 51 applets, compiled code is 1.0 KB per KB of source (0.6 to
+  1.7) on a 32-bit board: bytecode 20%, line tables 20%, string constants
+  21%, constant arrays 12%, debug names 19%, function headers 7%. Moving
+  only bytecode and line tables to flash, the first idea, saves 40% and
+  does not reach the goal.
+- Compile peak over held: 1.5 to 1.7.
+- Build peak for the 200 KB file: 503 KB compiling whole, 179 KB with
+  streaming and the table trim, 118-141 KB with the build's GC pause at
+  100 (`BUILD_GC_PAUSE`).
+- The cache: under gdb, after the first update 594 of 601 calls in an
+  image state started in RAM copies.
+- Identical output, plain against image, with Lua's asserts, API checks,
+  ASan and UBSan: `cases/*.lua`, the 200 KB program, a partial image, and a
+  line hook's line-number sum while functions run from RAM copies.
+
+Flash, CubeOrange copter at `4f0e814ff9`: +5,020 B with images (no cache).
+Spare flash: CubeOrange 256 KB (sectors 14-15); MatekH743 copter 128 KB
+(sector 13). With `SPARE_FLASH_KB 256` and images on, CubeOrange copter at `0a922a17da` ends 44 KB short of the reservation.
+
+## Measured and rejected
+
+| Change | Argument for it | Why not |
+|---|---|---|
+| Bytecode and line tables only in flash | Small VM change: only `p->code` moves | 40% of compiled code; a 200 KB file still holds about 120 KB and compiles at 1.7 times that (host) |
+| Image in a RAM region outside the scripting heap (`41c8c6daf9`) | Works on any board without flash support | Moves code, saves no RAM; removed at `c0508d4f12` |
+| Heap size in the image's identity (`b84cf95817`) | Retries files that ran out of memory when the heap grows | Rebuilt the image, erasing flash, on every SCR_HEAP_SIZE change, and made "run from an image" unmeasurable; replaced by a heap note in the header (`660cc934ce`) |
+| SCR_DEBUG_OPTS bit 7 to bypass the image | One firmware for with/without comparisons | AP_UInt8 goes over MAVLink as INT8, so a GCS cannot set 128 or above |
+| Trim without re-anchoring long names (`7498b7ac62`) | Frees the scanner table's strings once their functions are in flash | Locals and upvalues longer than 40 bytes compiled as globals after a trim (review repro, `cases/long_names.lua`); fixed `d57ecb63ab` |
+| Cache: last caller takes a slot, idle counted per run (`58cfeaa1bd`) | Simple | A rarely called function could lock the hottest out; a 1 Hz script's copies were freed before every use (review host repro); replaced by scores and a fixed pool (`660cc934ce`) |
+| Images on by default in SITL (`7bfac255de`) | CI runs every script from an image | Leaves the heap path boards use untested; Andy chose off (`d700df6635`) |
+
+## Review
+
+Full /pr-review 2026-12-02 at `e3268d3969`: REQUEST CHANGES, 34 findings
+from six Claude reviewers and seven Codex cold reads. The material ones:
+SITL with scripting disabled did not build; long names compiled as globals
+after a trim; ChibiOS could report parameter storage as spare where the
+linker and the driver number pages differently; an STM32L4+ erase left the
+bank select set (a driver bug, fixed in its own commit `95714a23b4`); a
+header cut short by a reset passed as valid; later erases in a build were
+not checked against arming. Fixed in nine commits ending `ae49c2f361`.
+Round two (Codex audit of all 34, cold reads of the fixes, a Claude reader
+of the fix commits) was running when this was written.
+
+Not fixed, by decision: on an STM32H7 the bootloader erases the whole
+firmware for an ECC error anywhere in its application area. A board that
+reserves its spare flash with `SPARE_FLASH_KB` and runs a bootloader built
+from that hwdef has it checked apart (`e6604dad97`, `e134507294`); a board
+using the pages after the firmware keeps the risk, documented on
+`get_spare_pages()`.
+
+## Local test caveat
+
+As for 35311: Rover.Scripting's MAVLink step, Copter.LuaParamLockdown and
+Copter.LuaMAVLinkTarget fail on plain master on this machine (the system
+pymavlink is older than master's Lua MAVLink module expects). Every other
+scripting autotest passed with images on and off.
+
+## Open
+
+- The H7 hardware test: boot-time build time, erase stalls, the image size
+  on 32-bit, whether the cache is worth anything on H7 flash.
+- `uploader.py --verify-firmware-is` includes the pages after the firmware
+  in its CRC, so a board using them without `SPARE_FLASH_KB` reports a CRC
+  mismatch once an image is written.
+- macOS SITL cannot map the emulated flash at its fixed address below 4 GB,
+  so it has no spare flash.
+- The fix commits sit on top of the commits they fix; folding them needs a
+  rebase, and `7498b7ac62`'s message quotes the 75 KB figure measured one
+  commit later.
+
+## Files
+
+`tools/`: `meas.c` (compiled-code breakdown in 32-bit sizes), `peak.c`
+(compile peak against held), `img32.c` (a program's image size on a 32-bit
+board), `imgtest.c` (build an image, run plain and from the image, compare;
+see `build.sh` for its environment knobs), `cases/` (edge cases, the cache
+workload and the long-name repro). Build with `AP=<checkout> tools/build.sh`.
+In the branch: `Tools/scripts/lua_large_program.py` makes the test
+programs, `Tools/autotest/arducopter.py` `LuaHeapNeeded` (run by name)
+measures, and `ScriptingLuaImage` tests (run by name on a build with
+images).
