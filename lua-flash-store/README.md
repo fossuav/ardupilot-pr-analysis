@@ -1,7 +1,10 @@
 # lua-flash-store: run Lua scripts from their compiled code in flash
 
 Not yet a PR. Branch `lua-flash-store` in andyp1per's tree, base upstream
-master `ed68f4e6aa`, head `ad5f1b14eb` (2026-12-02), 44 commits, unpushed.
+master `ed68f4e6aa`, head `b00b38d1b2` (2026-12-02), 15 commits, unpushed.
+The series was rebuilt from the tree of `ad5f1b14eb` the same day, with an
+identical final tree; the 44 commits before that, which every other hash in
+this record names, are kept on the local branch `lua-flash-store-r2`.
 Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
 for scripting, generic to any board, tested next on an STM32H7.
 
@@ -168,9 +171,9 @@ scripting autotest passed with images on and off.
   CRC mismatch once an image is written.
 - macOS SITL cannot map the emulated flash at its fixed address below 4 GB,
   so it has no spare flash.
-- The fix commits sit on top of the commits they fix; folding them needs a
-  rebase, and `7498b7ac62`'s message quotes the 75 KB figure measured one
-  commit later. Four subjects are over 72 characters.
+- Squashed 2026-12-02 into 15 commits, each building SITL with images on
+  and off, and MatekH743 with images and the cache at the HAL and Lua
+  commits.
 
 ## Files
 
