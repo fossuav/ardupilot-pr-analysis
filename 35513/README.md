@@ -1,12 +1,14 @@
-# lua-flash-store: run Lua scripts from their compiled code in flash
+# PR 35513: AP_Scripting: run Lua scripts from their compiled code in flash
 
-Not yet a PR. Branch `lua-flash-store` in andyp1per's tree, base upstream
-master `ed68f4e6aa`, head `b00b38d1b2` (2026-12-02), 15 commits, unpushed.
-The series was rebuilt from the tree of `ad5f1b14eb` the same day, with an
-identical final tree; the 44 commits before that, which every other hash in
-this record names, are kept on the local branch `lua-flash-store-r2`.
+https://github.com/ArduPilot/ardupilot/pull/35513, opened 2026-12-02 from
+andyp1per `lua-flash-store`, base upstream master `ed68f4e6aa`, head
+`aa86ffa6a6`, 15 commits. Recorded as `lua-flash-store/` until the PR
+existed. The 44 commits before the squash, which most hashes below name,
+are on the local branch `lua-flash-store-r2`, whose tree is the PR's
+without round three's fixes; `lua-flash-store-r3` holds the series with
+those fixes as fixup commits, its tree the PR's own.
 Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
-for scripting, generic to any board, tested next on an STM32H7.
+for scripting, generic to any board.
 
 ## What and why
 
