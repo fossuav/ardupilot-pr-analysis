@@ -61,6 +61,28 @@ figures; the host estimate of its image is 222 KB.
 | `0ce1778570` | image, 8 KB cache | 1 file, image rebuilt each try | 75 KB | 22 KB (pool included) |
 | `0ce1778570` | image, 8 KB cache | 1 file, image already built | 16 KB or less (the floor) | 12 KB |
 
+Hardware, 2026-12-02, tier 1: TBS Lucid H7 (STM32H743), Rover at
+`b00b38d1b2` with `SPARE_FLASH_KB 128`, the board's original bootloader,
+no SD card. The program (`lua_large_program.py --size-kb 60`, 79 KB in one
+file) was embedded with `ROMFS/scripts/`, and `SCR_DEBUG_OPTS` 66 kept the
+heap fixed and reported its use.
+
+| Firmware | Smallest SCR_HEAP_SIZE | Held after load |
+|---|---|---|
+| images off | 174-180 KB (bisected) | 97,857 B |
+| images on, image already built | 16 KB or less (not searched lower) | 7,176 B |
+| images on, building the image | 72-80 KB (stepped up 8 KB a boot) | - |
+
+The image is 94 KB (host estimate 98 KB) and built, first erase included,
+within 1.7 s of "ArduPilot Ready". The image code costs 7,184 B of this
+Rover build. Below 80 KB the build ran out of memory part way through
+the file and kept the heap as its note, so each larger heap retried it at
+the next boot, as designed. SITL's scripting heap is the system malloc
+with a byte count and never fragments; ChibiOS's is one fixed region, so
+SITL heap figures are a lower bound for a board, with images or without.
+With 128 KB reserved, Lucid H7 Rover has 110 KB of flash left with the
+program embedded, plane 3 KB, and copter does not fit.
+
 Host measurements (tools below, 64-bit host, Lua sizes computed for a
 32-bit board where stated):
 
@@ -162,10 +184,11 @@ scripting autotest passed with images on and off.
 
 ## Open
 
-- The H7 hardware test: boot-time build time, erase stalls, the image size
-  on 32-bit, whether the cache is worth anything on H7 flash. It needs
-  `SPARE_FLASH_KB` in the board's hwdef and its bootloader rebuilt from
-  it; MatekH743 copter is 704 B too large for 128 KB.
+- More H7 hardware: the build ran at boot, before anything flew, so
+  erase stalls in flight were not seen; the cache is untested on hardware;
+  the bootloader's separate ECC check is untested (the board kept its own
+  bootloader). The build needs about the program's size in heap on
+  hardware, so for RP2350 the build may want a temporary heap of its own.
 - `uploader.py --verify-firmware-is` includes the pages after the firmware
   in its CRC, so an F4 or F7 using them without `SPARE_FLASH_KB` reports a
   CRC mismatch once an image is written.
