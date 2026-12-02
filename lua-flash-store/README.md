@@ -1,7 +1,7 @@
 # lua-flash-store: run Lua scripts from their compiled code in flash
 
 Not yet a PR. Branch `lua-flash-store` in andyp1per's tree, base upstream
-master `ed68f4e6aa`, head `e134507294` (2026-12-02), 31 commits, unpushed.
+master `ed68f4e6aa`, head `ad5f1b14eb` (2026-12-02), 44 commits, unpushed.
 Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
 for scripting, generic to any board, tested next on an STM32H7.
 
@@ -28,8 +28,11 @@ runs them from it:
   reused across reboots. Scripts that do not fit compile into the heap as
   before (`lua_image.cpp`).
 - `hal.flash->get_spare_pages()` gives the pages: a board's `SPARE_FLASH_KB`
-  reservation, or the whole pages after the firmware where crash dumps are
-  not kept in flash. SITL emulates them in `spare_flash.bin`.
+  reservation, or, on STM32s other than the H7, the whole pages after the
+  firmware where crash dumps are not kept in flash. An H7 needs the
+  reservation, and a bootloader built from the same hwdef, which checks it
+  for ECC errors apart from the firmware (`afdd663dfd`). SITL emulates the
+  pages in `spare_flash.bin`.
 - An optional RAM cache (`AP_SCRIPTING_LUA_IMAGE_CACHE_BYTES`, default 0)
   keeps copies of the busiest functions, for flash that is slow to execute
   from (RP2350 XIP).
@@ -52,6 +55,8 @@ figures; the host estimate of its image is 222 KB.
 | `ae49c2f361` | image, 8 KB cache | 1 file, image already built | 16 KB or less (the search's floor; the cache pool did not fit, so no cache) | 12 KB |
 | `ae49c2f361` | image, 8 KB cache | 1 file, image rebuilt each try | 75 KB | 22 KB (pool included) |
 | `ae49c2f361` | image, 8 KB cache | 1000 KB in 10 modules against 1 MB of emulated flash | partial image: 10 of 11 files, the last compiled in the heap | 191 KB |
+| `0ce1778570` | image, 8 KB cache | 1 file, image rebuilt each try | 75 KB | 22 KB (pool included) |
+| `0ce1778570` | image, 8 KB cache | 1 file, image already built | 16 KB or less (the floor) | 12 KB |
 
 Host measurements (tools below, 64-bit host, Lua sizes computed for a
 32-bit board where stated):
@@ -64,7 +69,10 @@ Host measurements (tools below, 64-bit host, Lua sizes computed for a
 - Compile peak over held: 1.5 to 1.7.
 - Build peak for the 200 KB file: 503 KB compiling whole, 179 KB with
   streaming and the table trim, 118-141 KB with the build's GC pause at
-  100 (`BUILD_GC_PAUSE`).
+  100 (`BUILD_GC_PAUSE`); 118 KB before and after round 2's trim fix.
+- Round 2's trim cases (`cases/make_trim_cases.py`), build peak before and
+  after `d122888508`: two functions of 400 long strings 146 -> 127 KB, 280
+  ended long locals 133 -> 117 KB, 1500 pending gotos 406 -> 406 KB.
 - The cache: under gdb, after the first update 594 of 601 calls in an
   image state started in RAM copies.
 - Identical output, plain against image, with Lua's asserts, API checks,
@@ -72,8 +80,10 @@ Host measurements (tools below, 64-bit host, Lua sizes computed for a
   line hook's line-number sum while functions run from RAM copies.
 
 Flash, CubeOrange copter at `4f0e814ff9`: +5,020 B with images (no cache).
-Spare flash: CubeOrange 256 KB (sectors 14-15); MatekH743 copter 128 KB
-(sector 13). With `SPARE_FLASH_KB 256` and images on, CubeOrange copter at `0a922a17da` ends 44 KB short of the reservation.
+With images on at `ad5f1b14eb`: CubeOrange copter with `SPARE_FLASH_KB
+256` (sectors 14-15) ends 44 KB short of it; MatekH743 copter with
+`SPARE_FLASH_KB 128` (sector 13) is 704 B too large, plane fits with
+9 KB to spare. Without a reservation an H7 now has no spare pages.
 
 ## Measured and rejected
 
@@ -86,6 +96,9 @@ Spare flash: CubeOrange 256 KB (sectors 14-15); MatekH743 copter 128 KB
 | Trim without re-anchoring long names (`7498b7ac62`) | Frees the scanner table's strings once their functions are in flash | Locals and upvalues longer than 40 bytes compiled as globals after a trim (review repro, `cases/long_names.lua`); fixed `d57ecb63ab` |
 | Cache: last caller takes a slot, idle counted per run (`58cfeaa1bd`) | Simple | A rarely called function could lock the hottest out; a 1 Hz script's copies were freed before every use (review host repro); replaced by scores and a fixed pool (`660cc934ce`) |
 | Images on by default in SITL (`7bfac255de`) | CI runs every script from an image | Leaves the heap path boards use untested; Andy chose off (`d700df6635`) |
+| Pages after the firmware on an H7 | No hwdef change | The bootloader erases the whole firmware for an ECC error there, and an older one leaves the firmware to fault on it; replaced by `SPARE_FLASH_KB` (`afdd663dfd`) |
+| Put numeric constants back after a trim | Saves duplicate constants after a trim | Raised the 1500-goto case's build peak 406 -> 444 KB; strings only |
+| Skip erasing pages that read as erased (`744440dd65`) | Saves wear when a build fails the same way at every start | Reading an H7 page a power cut left half-written faults; the blind erase recovers. Reverted `0b46e42a10` |
 
 ## Review
 
@@ -97,15 +110,45 @@ linker and the driver number pages differently; an STM32L4+ erase left the
 bank select set (a driver bug, fixed in its own commit `95714a23b4`); a
 header cut short by a reset passed as valid; later erases in a build were
 not checked against arming. Fixed in nine commits ending `ae49c2f361`.
-Round two (Codex audit of all 34, cold reads of the fixes, a Claude reader
-of the fix commits) was running when this was written.
+Round two, 2026-12-02 (Codex audit of round one, Codex cold reads of five
+fix commits, a Claude reader of the fix round): the audit found 21 closed
+and 9 partial. New must-fixes: images on a board with flash storage, or
+with crash dumps in flash, did not build; a file that changed while
+compiled kept its code, which the loader ran if its own read failed; a
+failed read looked like the end of the file, so a truncated script could
+be stored under the whole file's CRC (an AP_Filesystem bug, `2ba6b26c11`);
+a flipped bit in a table count could wrap past validation; the SITL flash
+accepted writes an H7 refuses; a trim's threshold outlived its function.
+Fixed `19ff514bcf` to `ad5f1b14eb`, with the should-fixes (write
+protection read from the option bytes, an armed check at every write,
+the string hash in the fingerprint, a net call count per cache slot, a
+minimum score to copy, the generator deleting other modules).
 
-Not fixed, by decision: on an STM32H7 the bootloader erases the whole
-firmware for an ECC error anywhere in its application area. A board that
-reserves its spare flash with `SPARE_FLASH_KB` and runs a bootloader built
-from that hwdef has it checked apart (`e6604dad97`, `e134507294`); a board
-using the pages after the firmware keeps the risk, documented on
-`get_spare_pages()`.
+Answered rather than changed:
+
+- Damage to a complete image's body: the same exposure as the firmware
+  itself, which is not checked at run time either. An interrupted build
+  leaves no valid header (magic last, page 0 erased first), and on an H7
+  the bootloader erases a reserved region with an ECC error.
+- Arming between the armed check and an erase: the same check-then-act
+  parameter storage uses (`Storage::_flash_erase_ok`).
+- The cache pool taken at the first update: a fixed budget the build
+  sets, off by default; a fixed pool is what keeps copies from
+  fragmenting the heap.
+- The script checksum read after loading: master reads it the same way.
+- Two SITL instances in one directory, `-w` ignoring an unlink failure,
+  `-wC` repeating the wipe: as SITL's `flash.dat` and `eeprom.bin`.
+- A storage hole hiding a larger run of spare pages: only where the
+  linker and the driver number pages differently.
+- Enclosing functions' constants not put back after a trim: stock Lua
+  already loses them when a nested function reuses a string.
+
+The H7 bootloader item: a board reserves its spare flash with
+`SPARE_FLASH_KB`, and a bootloader built from that hwdef checks it apart
+(`e6604dad97`, `e134507294`); since `afdd663dfd` an H7 without the
+reservation has no spare pages. An H7 with the reservation and an older
+bootloader can still fault on an ECC error a power cut left, as
+parameter storage can.
 
 ## Local test caveat
 
@@ -117,15 +160,17 @@ scripting autotest passed with images on and off.
 ## Open
 
 - The H7 hardware test: boot-time build time, erase stalls, the image size
-  on 32-bit, whether the cache is worth anything on H7 flash.
+  on 32-bit, whether the cache is worth anything on H7 flash. It needs
+  `SPARE_FLASH_KB` in the board's hwdef and its bootloader rebuilt from
+  it; MatekH743 copter is 704 B too large for 128 KB.
 - `uploader.py --verify-firmware-is` includes the pages after the firmware
-  in its CRC, so a board using them without `SPARE_FLASH_KB` reports a CRC
-  mismatch once an image is written.
+  in its CRC, so an F4 or F7 using them without `SPARE_FLASH_KB` reports a
+  CRC mismatch once an image is written.
 - macOS SITL cannot map the emulated flash at its fixed address below 4 GB,
   so it has no spare flash.
 - The fix commits sit on top of the commits they fix; folding them needs a
   rebase, and `7498b7ac62`'s message quotes the 75 KB figure measured one
-  commit later.
+  commit later. Four subjects are over 72 characters.
 
 ## Files
 
@@ -133,7 +178,8 @@ scripting autotest passed with images on and off.
 (compile peak against held), `img32.c` (a program's image size on a 32-bit
 board), `imgtest.c` (build an image, run plain and from the image, compare;
 see `build.sh` for its environment knobs), `cases/` (edge cases, the cache
-workload and the long-name repro). Build with `AP=<checkout> tools/build.sh`.
+workload, the long-name repro, round 2's trim, label and cache stress
+cases, and `make_trim_cases.py`). Build with `AP=<checkout> tools/build.sh`.
 In the branch: `Tools/scripts/lua_large_program.py` makes the test
 programs, `Tools/autotest/arducopter.py` `LuaHeapNeeded` (run by name)
 measures, and `ScriptingLuaImage` tests (run by name on a build with
