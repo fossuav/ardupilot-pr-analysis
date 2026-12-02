@@ -191,6 +191,14 @@ int main(int argc, char **argv)
     lua_close(B);
     fprintf(stderr, "image %zu bytes, valid=%d, entries=%u, build peak %ld\n", size,
             lua_imagevalid(region, 7, region_size), lua_imagecount(region), build_peak);
+    if (getenv("LP_CORRUPT")) {
+        /* flip one bit of the image body and check it is no longer valid */
+        size_t at = (size_t)atol(getenv("LP_CORRUPT"));
+        region[at] ^= 0x10;
+        fprintf(stderr, "flipped a bit at %zu: valid=%d\n", at, lua_imagevalid(region, 7, region_size));
+        region[at] ^= 0x10;
+        fprintf(stderr, "restored: valid=%d\n", lua_imagevalid(region, 7, region_size));
+    }
 
     cur = peak = 0;
     lua_State *P = lua_newstate(count_alloc, NULL);

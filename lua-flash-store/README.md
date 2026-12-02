@@ -168,6 +168,24 @@ Answered rather than changed:
 - Enclosing functions' constants not put back after a trim: stock Lua
   already loses them when a nested function reuses a string.
 
+Round three, 2026-12-02, a quick pass before opening the PR: a Codex
+audit of round two's answers (6 closed, 8 partial) and a Codex cold read
+of everything since round one, which a false-positive content flag cut
+short after it had found the first item below. Fixed as fixups of the
+squashed series: the bootloader read SPARE_FLASH_KB as decimal only and
+took FLASH_RESERVE_START_KB from its own hwdef, so on a board with storage
+before the firmware (MatekF405) it refused the reservation, and with a
+hex value it had none while the firmware had one; HAL_USE_EMPTY_STORAGE
+with STORAGE_FLASH_PAGE still hit -Werror=undef; arming during an erase
+was followed by that chunk's write; the hash probe could not tell
+LUAI_HASHLIMIT 6 from 7 (now 256 bytes, distinct for 0 to 8); the image
+body had no check value (now FNV-1a over it, checked at every start; one
+flipped bit in a host image makes it invalid); the generator deleted any
+large_program_*.lua. Left as notes: a file edited and reverted while it
+compiles; a constructed cache access pattern that keeps a busy function
+from a slot; protection bits a firmware without HAL_FLASH_PROTECTION
+leaves.
+
 The H7 bootloader item: a board reserves its spare flash with
 `SPARE_FLASH_KB`, and a bootloader built from that hwdef checks it apart
 (`e6604dad97`, `e134507294`); since `afdd663dfd` an H7 without the
