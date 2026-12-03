@@ -280,6 +280,8 @@ board), `imgtest.c` (build an image, run plain and from the image, compare;
 see `build.sh` for its environment knobs), `cases/` (edge cases, the cache
 workload, the long-name repro, round 2's trim, label and cache stress
 cases, and `make_trim_cases.py`). Build with `AP=<checkout> tools/build.sh`.
+`carve_series.py` cuts the cache (and the code/constants accessors) out of
+final-state files, to rebuild the PR's commit series from its final tree.
 In the branch: `Tools/scripts/lua_large_program.py` makes the test
 programs, `Tools/autotest/arducopter.py` `LuaHeapNeeded` (run by name)
 measures, and `ScriptingLuaImage` tests (run by name on a build with
