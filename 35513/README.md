@@ -2,7 +2,9 @@
 
 https://github.com/ArduPilot/ardupilot/pull/35513, opened 2026-12-02 from
 andyp1per `lua-flash-store`, base upstream master `ed68f4e6aa`, head
-`aa86ffa6a6`, 15 commits; made a draft on 2026-12-03 to keep discussion
+`aa86ffa6a6` at opening, `1fa845dd2e` from 2026-12-03 with the cache
+rework folded in (old head kept as local branch `lua-flash-store-r4`),
+15 commits; made a draft on 2026-12-03 to keep discussion
 down while the change is this large. Recorded as `lua-flash-store/` until
 the PR existed. The 44 commits before the squash, which most hashes below name,
 are on the local branch `lua-flash-store-r2`, whose tree is the PR's
@@ -138,6 +140,19 @@ B, against 7 before, so equally busy functions now keep slots. Building
 the cache in, unused, costs 3-5% on straight-line code against the image
 build; as the active cache adds nothing there, that looks like code
 layout, not the cache's work (not proven).
+
+A Codex cold read of the rework found: an owner unseated by one call of
+another in the next callback, as the contest compared only the last run;
+a function too large to copy taking a slot from one that fits; the
+table-size comment 512 B low (now about 1.8 KB on 32-bit). Fixed before
+folding: a challenger must beat the owner's averaged score, and a
+function too large to copy gives its slot up. Left as a note: with a
+light owner and two near-equal busy challengers interleaving in one slot,
+their votes cancel and the light owner keeps it; no worse than no cache,
+and a better rule is new mechanism before the RP2350 shows the cache is
+worth keeping. Host stress case over 300 runs: 394 copies, 285
+evictions, 615 handovers (1,139 handovers before). Per-call cost
+unchanged (the fixes run only at updates); not re-measured on hardware.
 
 Host measurements (tools below, 64-bit host, Lua sizes computed for a
 32-bit board where stated):
