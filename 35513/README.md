@@ -115,6 +115,30 @@ the VM loop is compiled (a hypothesis, not measured). On an H7 there is
 nothing for the cache to win. The 200 equally busy functions, about three
 to a slot, cancel each other's net counts, so none was copied.
 
+Cache rework, 2026-12-03 (local commit `5becfd3ea7` on lua-flash-store, not yet pushed): one
+lookup a call that sets both code and constants, the constants kept in
+the frame for the return, and one elected challenger per slot. Same
+board and benchmark. "Cache off" and "cache on" are one firmware, the
+cache kept from starting by a test-only switch (SCR_USER6, in the
+uncommitted counter patch), so their difference is the cache's own
+work, free of layout changes between firmwares.
+
+| Entry | Image (rework) | Cache off | Cache on | On vs off | On vs image |
+|---|---|---|---|---|---|
+| arith loop x100 | 87.0 | 91.3 | 91.5 | +0.2% | +5.1% |
+| lua calls x100 | 626.5 | 652.2 | 746.0 | +14.4% | +19.1% |
+| table keys x100 | 153.2 | 156.8 | 157.8 | +0.6% | +3.0% |
+| big function | 871.7 | 905.3 | 906.0 | +0.1% | +3.9% |
+| 200 functions | 430.9 | 475.6 | 572.9 | +20.5% | +33.0% |
+
+The active cache's cost is now per call only: about 0.19 us a call for a
+slot's function (55% before the rework, 14% now on the call-heavy entry)
+and about 0.5 us for functions contending a slot. Copies: 33 made, 1,200
+B, against 7 before, so equally busy functions now keep slots. Building
+the cache in, unused, costs 3-5% on straight-line code against the image
+build; as the active cache adds nothing there, that looks like code
+layout, not the cache's work (not proven).
+
 Host measurements (tools below, 64-bit host, Lua sizes computed for a
 32-bit board where stated):
 
