@@ -86,6 +86,35 @@ SITL heap figures are a lower bound for a board, with images or without.
 With 128 KB reserved, Lucid H7 Rover has 110 KB of flash left with the
 program embedded, plane 3 KB, and copter does not fit.
 
+Speed, 2026-12-03, tier 1: the same Lucid H7, Rover built with
+`--enable-stats` three ways from `aa86ffa6a6` - images off, images on,
+images on with an 8 KB cache - each embedding `img_bench.lua` from
+`tools/cases/make_img_bench.py`. SCR_HEAP_SIZE 200 KB, SCR_VM_I_COUNT
+1000000, SCR_DEBUG_OPTS 64. Each entry is the fastest of 7 batches of 20
+calls, less an empty closure, in us per call; the table gives the median
+over 3 passes of 4 consecutive runs (12 values each). The images-on boot
+confirmed it ran from an 87 KB image (host estimate 94 KB).
+
+| Entry | Heap | Image | Image + cache | Image | Cache |
+|---|---|---|---|---|---|
+| arith loop x100 | 86.8 | 86.8 | 93.9 | -0.1% | +8.2% |
+| lua calls x100 (500 calls) | 636.5 | 629.7 | 988.7 | -1.1% | +55.3% |
+| table keys x100 | 154.4 | 153.5 | 159.9 | -0.6% | +3.5% |
+| big function (17 KB of code, over the 16 KB D-cache) | 851.3 | 846.9 | 930.3 | -0.5% | +9.3% |
+| 200 functions (over the 64 slots) | 421.2 | 431.2 | 675.0 | +2.4% | +60.2% |
+
+Running from the image costs nothing measurable on an H7, even for code
+larger than the data cache. The cache, with temporary counters (not in
+the PR) reporting every 5 s, worked as designed - 13 copies made, 6
+dropped, 5 moved, at most 7 resident in 352 B of the 8 KB - but made
+every entry slower, the big function too, which is never copied. So its
+cost is not in running copies: every call and return goes through slot
+lookups (about 0.7 us a call on the call-heavy entries), and straight-line
+code is 4-9% slower as well, which suggests the accessor calls change how
+the VM loop is compiled (a hypothesis, not measured). On an H7 there is
+nothing for the cache to win. The 200 equally busy functions, about three
+to a slot, cancel each other's net counts, so none was copied.
+
 Host measurements (tools below, 64-bit host, Lua sizes computed for a
 32-bit board where stated):
 
