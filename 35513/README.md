@@ -2,8 +2,9 @@
 
 https://github.com/ArduPilot/ardupilot/pull/35513, opened 2026-12-02 from
 andyp1per `lua-flash-store`, base upstream master `ed68f4e6aa`, head
-`aa86ffa6a6`, 15 commits. Recorded as `lua-flash-store/` until the PR
-existed. The 44 commits before the squash, which most hashes below name,
+`aa86ffa6a6`, 15 commits; made a draft on 2026-12-03 to keep discussion
+down while the change is this large. Recorded as `lua-flash-store/` until
+the PR existed. The 44 commits before the squash, which most hashes below name,
 are on the local branch `lua-flash-store-r2`, whose tree is the PR's
 without round three's fixes; `lua-flash-store-r3` holds the series with
 those fixes as fixup commits, its tree the PR's own.
