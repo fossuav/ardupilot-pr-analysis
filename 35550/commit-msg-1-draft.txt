@@ -1,0 +1,29 @@
+AP_NavEKF3: compute the covariance prediction for the structure of F
+
+The covariance prediction was SymPy's fully expanded F*P*F' + G*Q*G',
+over 500 statements of straight-line code. Only rows 0..9 of F differ
+from the identity, each depending on at most eight states, so F*P is now
+short loops over those rows, and the second product is done only for the
+10x10 block they cover. That saves 20,120 B of flash on CubeOrange and
+MatekH743 and 14,504 B on MatekF405.
+
+The computation is a free function in its own file, built at O2 like the
+rest of EKF3, so that a unit test can call it without a NavEKF3_core. It
+reads whole rows of P, so it relies on P being exactly symmetric, as
+every writer of P keeps it.
+
+generate_1.py emits the coefficients of F's quaternion and velocity rows
+instead of the expanded product, and checks that F and G keep the
+structure the code relies on.
+
+The equations are the same, summed in a different order, so results
+differ from the old code by rounding only. Seven flight logs and a SITL
+Plane log replayed through both give identical EKF3 outputs and
+variances with the double precision EKF; with single precision the
+differences are no larger than those between master's own single and
+double precision runs.
+
+The loops take longer than the expanded code. Timed against master with
+interrupts held off, CovariancePrediction takes 8% longer on an F405
+(13.5 us per prediction, 0.11% of the CPU at 80 Hz) and under 1% longer
+on an H743.

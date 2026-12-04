@@ -1,0 +1,48 @@
+   2.0 Rate CPU normal, rate set to 1611Hz
+   2.0 Rate CPU normal, rate set to 1611Hz
+   2.9 EKF3 IMU0 initialised
+   2.9 CP total 25830 block 10559 cyc (1 calls) lim 21
+   2.9 AHRS: EKF3 active
+   3.9 EKF3 IMU0 MAG0 initial yaw alignment complete
+   4.6 EKF3 IMU0 tilt alignment complete
+   9.0 GPS 1: probing for u-blox at 230400 baud
+   9.1 u-blox 1 HW: 000A0000 SW: ROM SPG 5.10 (7b202e)
+   9.1 GPS 1: u-blox protocol: 34.10
+   9.1 GPS 1: u-blox protocol supports CFG-VALGET/VALSET
+   9.2 GPS 1: detected u-blox
+  13.4 CP total 24250 block 10571 cyc (1000 calls) lim 21
+  15.3 EKF3 IMU0 forced reset
+  15.3 EKF3 IMU0 initialised
+  15.4 EKF3 IMU0 MAG0 initial yaw alignment complete
+  16.1 EKF3 IMU0 tilt alignment complete
+  23.2 PreArm: RC not found
+  23.2 PreArm: EKF attitude is bad
+  23.2 PreArm: Compass not calibrated
+  23.2 PreArm: AHRS: Waiting for 3D fix
+  23.2 PreArm: Battery 1 below minimum arming voltage
+  23.2 CP total 24248 block 10568 cyc (1001 calls) lim 21
+  26.9 EKF3 IMU0 forced reset
+  26.9 EKF3 IMU0 initialised
+  27.0 EKF3 IMU0 MAG0 initial yaw alignment complete
+  27.7 EKF3 IMU0 tilt alignment complete
+  33.0 CP total 24246 block 10569 cyc (1000 calls) lim 21
+  39.4 EKF3 IMU0 forced reset
+  39.4 EKF3 IMU0 initialised
+  39.5 EKF3 IMU0 MAG0 initial yaw alignment complete
+  40.3 EKF3 IMU0 tilt alignment complete
+  43.7 CP total 24248 block 10574 cyc (1000 calls) lim 21
+  51.0 EKF3 IMU0 forced reset
+  51.0 EKF3 IMU0 initialised
+  51.1 EKF3 IMU0 MAG0 initial yaw alignment complete
+  51.7 EKF3 IMU0 tilt alignment complete
+  53.2 CP total 24252 block 10575 cyc (1000 calls) lim 21
+  54.2 PreArm: RC not found
+  54.2 PreArm: Compass not calibrated
+  54.2 PreArm: Battery 1 below minimum arming voltage
+  62.5 EKF3 IMU0 forced reset
+  62.5 EKF3 IMU0 initialised
+  62.6 EKF3 IMU0 MAG0 initial yaw alignment complete
+  63.0 CP total 24286 block 10570 cyc (1000 calls) lim 21
+  63.3 EKF3 IMU0 tilt alignment complete
+  73.8 CP total 24312 block 10570 cyc (1000 calls) lim 21
+  75.2 EKF3 IMU0 forced reset

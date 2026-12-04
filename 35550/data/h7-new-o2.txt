@@ -1,0 +1,13 @@
+   1.8 EKF3 IMU0 initialised
+   1.8 EKF3 IMU1 initialised
+   1.8 AHRS: EKF3 active
+   3.1 EKF3 IMU0 tilt alignment complete
+   3.1 EKF3 IMU1 tilt alignment complete
+   4.7 CP total 34580 block 14764 cyc (239 calls) lim 15
+  14.5 CP total 33604 block 15211 cyc (801 calls) lim 15
+  25.1 CP total 33595 block 15208 cyc (800 calls) lim 15
+  25.1 PreArm: RC not found
+  25.1 PreArm: Compass 1 not healthy
+  25.1 PreArm: Battery 1 low voltage failsafe
+  34.9 CP total 33595 block 15209 cyc (800 calls) lim 15
+  44.6 CP total 33596 block 15205 cyc (800 calls) lim 15

@@ -1,0 +1,7 @@
+   2.2 EKF3 IMU0 tilt alignment complete
+   3.8 CP total 27658 block 5715 cyc (234 calls) lim 15
+  13.6 CP total 26923 block 6026 cyc (798 calls) lim 15
+  24.1 CP total 26923 block 6026 cyc (797 calls) lim 15
+  24.4 PreArm: Need Position Estimate
+  33.9 CP total 26922 block 6026 cyc (798 calls) lim 15
+  43.7 CP total 26922 block 6026 cyc (797 calls) lim 15

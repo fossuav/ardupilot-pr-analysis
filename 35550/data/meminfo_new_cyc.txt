@@ -1,0 +1,3 @@
+MEMINFO freemem 65535 freemem32 163424
+MEMINFO freemem 65535 freemem32 163424
+MEMINFO freemem 65535 freemem32 163424

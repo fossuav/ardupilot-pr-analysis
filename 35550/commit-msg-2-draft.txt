@@ -1,0 +1,8 @@
+AP_NavEKF3: test the covariance prediction against the process model
+
+Compares EKF3_predict_covariance() with F*P*F' + G*Q*G' computed densely
+in double precision, F and G taken by differencing the process model of
+derivation/generate_1.py, written out again in the test, so the
+reference depends on neither the structured code nor SymPy's
+differentiation and code generation. It covers every stateIndexLim the
+EKF uses and the quaternion covariance reset.

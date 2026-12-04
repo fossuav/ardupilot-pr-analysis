@@ -1,0 +1,41 @@
+   2.0 Rate CPU normal, rate set to 1611Hz
+   2.0 Rate CPU normal, rate set to 1611Hz
+   3.0 EKF3 IMU0 initialised
+   3.0 AHRS: EKF3 active
+   3.0 CP total 26001 block 9545 cyc (1 calls) lim 21
+   3.0 EKF3 IMU0 MAG0 initial yaw alignment complete
+   3.7 EKF3 IMU0 tilt alignment complete
+   8.8 GPS 1: probing for u-blox at 230400 baud
+   8.9 u-blox 1 HW: 000A0000 SW: ROM SPG 5.10 (7b202e)
+   8.9 GPS 1: u-blox protocol: 34.10
+   8.9 GPS 1: u-blox protocol supports CFG-VALGET/VALSET
+   9.0 GPS 1: detected u-blox
+  13.4 CP total 23381 block 9639 cyc (1000 calls) lim 21
+  15.3 EKF3 IMU0 forced reset
+  15.3 EKF3 IMU0 initialised
+  15.4 EKF3 IMU0 MAG0 initial yaw alignment complete
+  16.1 EKF3 IMU0 tilt alignment complete
+  23.2 PreArm: RC not found
+  23.2 PreArm: EKF attitude is bad
+  23.2 PreArm: Compass not calibrated
+  23.2 PreArm: AHRS: Waiting for 3D fix
+  23.2 PreArm: Battery 1 below minimum arming voltage
+  23.2 CP total 23387 block 9639 cyc (1000 calls) lim 21
+  27.0 EKF3 IMU0 forced reset
+  27.0 EKF3 IMU0 initialised
+  27.0 EKF3 IMU0 MAG0 initial yaw alignment complete
+  27.7 EKF3 IMU0 tilt alignment complete
+  33.0 CP total 23375 block 9638 cyc (1000 calls) lim 21
+  38.6 EKF3 IMU0 forced reset
+  38.6 EKF3 IMU0 initialised
+  38.7 EKF3 IMU0 MAG0 initial yaw alignment complete
+  40.1 EKF3 IMU0 tilt alignment complete
+  43.5 CP total 23377 block 9638 cyc (999 calls) lim 21
+  50.9 EKF3 IMU0 forced reset
+  50.9 EKF3 IMU0 initialised
+  51.0 EKF3 IMU0 MAG0 initial yaw alignment complete
+  51.7 EKF3 IMU0 tilt alignment complete
+  53.3 CP total 23378 block 9639 cyc (1000 calls) lim 21
+  54.3 PreArm: RC not found
+  54.3 PreArm: Compass not calibrated
+  54.3 PreArm: Battery 1 below minimum arming voltage

@@ -1,0 +1,51 @@
+   1.9 Rate CPU normal, rate set to 1611Hz
+   1.9 Rate CPU normal, rate set to 1611Hz
+   2.9 EKF3 IMU0 initialised
+   2.9 AHRS: EKF3 active
+   2.9 CP total 23054 block 6798 cyc (1 calls) lim 21
+   3.0 EKF3 IMU0 MAG0 initial yaw alignment complete
+   3.7 EKF3 IMU0 tilt alignment complete
+   8.2 GPS 1: probing for u-blox at 230400 baud
+   8.2 u-blox 1 HW: 000A0000 SW: ROM SPG 5.10 (7b202e)
+   8.2 GPS 1: u-blox protocol: 34.10
+   8.2 GPS 1: u-blox protocol supports CFG-VALGET/VALSET
+   8.3 GPS 1: detected u-blox
+  12.8 CP total 20559 block 6803 cyc (1000 calls) lim 21
+  15.5 EKF3 IMU0 forced reset
+  15.5 EKF3 IMU0 initialised
+  15.7 EKF3 IMU0 MAG0 initial yaw alignment complete
+  16.4 EKF3 IMU0 tilt alignment complete
+  23.4 PreArm: RC not found
+  23.4 PreArm: EKF attitude is bad
+  23.4 PreArm: Compass not calibrated
+  23.4 PreArm: AHRS: Waiting for 3D fix
+  23.4 PreArm: Battery 1 below minimum arming voltage
+  23.4 CP total 20575 block 6804 cyc (1000 calls) lim 21
+  27.0 EKF3 IMU0 forced reset
+  27.0 EKF3 IMU0 initialised
+  27.1 EKF3 IMU0 MAG0 initial yaw alignment complete
+  27.8 EKF3 IMU0 tilt alignment complete
+  33.0 CP total 20551 block 6797 cyc (1000 calls) lim 21
+  38.6 EKF3 IMU0 forced reset
+  38.6 EKF3 IMU0 initialised
+  38.8 EKF3 IMU0 MAG0 initial yaw alignment complete
+  39.4 EKF3 IMU0 tilt alignment complete
+  42.8 CP total 20555 block 6797 cyc (1000 calls) lim 21
+  51.1 EKF3 IMU0 forced reset
+  51.1 EKF3 IMU0 initialised
+  51.2 EKF3 IMU0 MAG0 initial yaw alignment complete
+  51.9 EKF3 IMU0 tilt alignment complete
+  53.5 CP total 20561 block 6798 cyc (1000 calls) lim 21
+  54.5 PreArm: RC not found
+  54.5 PreArm: Compass not calibrated
+  54.5 PreArm: Battery 1 below minimum arming voltage
+  62.7 EKF3 IMU0 forced reset
+  62.7 EKF3 IMU0 initialised
+  62.8 EKF3 IMU0 MAG0 initial yaw alignment complete
+  63.1 CP total 20594 block 6798 cyc (1000 calls) lim 21
+  63.4 EKF3 IMU0 tilt alignment complete
+  72.9 CP total 20599 block 6799 cyc (1000 calls) lim 21
+  74.1 EKF3 IMU0 forced reset
+  74.1 EKF3 IMU0 initialised
+  74.2 EKF3 IMU0 MAG0 initial yaw alignment complete
+  75.0 EKF3 IMU0 tilt alignment complete

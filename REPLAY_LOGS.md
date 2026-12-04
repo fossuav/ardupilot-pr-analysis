@@ -101,6 +101,7 @@ Recorded so nobody looks for one. "No log" here is a conclusion, not a gap.
 | [33338](33338/) | closed experiment |
 | [33497](33497/) | needs a DroneCAN flow node, which SITL does not have |
 | [34363](34363/) | logging only, no estimator behaviour |
+| [35550](35550/) | a refactor with no defect to expose. Checked instead as a regression set: seven real flights (O4-log94, log200, log18, log5, log66, log7, throw-log13) and a SITL Plane log give identical EKF3 outputs and variances in double precision at `5cdbd3f87c` (tree of `c7661045c6`), 2026-12-04 |
 
 Two entries above say "not applicable" rather than "no log", because a log
 does exist and Replay still cannot answer:
