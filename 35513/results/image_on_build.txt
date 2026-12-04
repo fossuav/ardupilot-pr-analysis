@@ -1,0 +1,85 @@
+## images-on build, image, SCR_HEAP_SIZE 120KB 2026-12-04 12:33:09
+0    0.9 Scripting: stopped
+0    1.5 GPS 1: probing for u-blox at 230400 baud
+0    1.5 u-blox 1 HW: 000A0000 SW: ROM SPG 5.10 (7b202e)
+0    1.5 GPS 1: u-blox protocol: 34.10
+0    1.5 GPS 1: u-blox protocol supports CFG-VALGET/VALSET
+0    1.5 GPS 1: detected u-blox
+0    1.9 Scripting: restarted
+0    2.2 BV: start bench
+0   11.1 BV bench arith min 7128.0 med 8787.0 us
+0   11.1 BV bench calls min 8577.0 med 9880.0 us
+0   11.1 BV bench table min 10391.0 med 10726.0 us
+0   11.1 BV bench bigfn min 2558.0 med 4004.0 us
+0   11.1 BV bench fns200 min 11796.0 med 13636.0 us
+0   11.1 BV: done bench sink 4285542.0
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    2.1 BV: start bench
+1   10.8 BV bench arith min 7198.0 med 8654.0 us
+1   10.8 BV bench calls min 8361.0 med 9891.0 us
+1   10.8 BV bench table min 10347.0 med 10804.0 us
+1   10.9 BV bench bigfn min 2619.0 med 3959.0 us
+1   10.9 BV bench fns200 min 11533.0 med 13156.0 us
+1   10.9 BV: done bench sink 4285542.0
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    2.1 BV: start bench
+2   13.1 BV bench arith min 7244.0 med 8661.0 us
+2   13.1 BV bench calls min 8183.0 med 9808.0 us
+2   13.1 BV bench table min 10313.0 med 10748.0 us
+2   13.1 BV bench bigfn min 2575.0 med 3972.0 us
+2   13.1 BV bench fns200 min 11789.0 med 13203.0 us
+2   13.1 BV: done bench sink 4285542.0
+3    1.0 Scripting: stopped
+3    2.0 Scripting: restarted
+3    2.3 BV: start bench
+3   11.1 BV bench arith min 6947.0 med 8852.0 us
+3   11.1 BV bench calls min 8598.0 med 9983.0 us
+3   11.1 BV bench table min 10355.0 med 11145.0 us
+3   11.1 BV bench bigfn min 2601.0 med 3738.0 us
+3   11.1 BV bench fns200 min 11621.0 med 13309.0 us
+3   11.1 BV: done bench sink 4285542.0
+4    0.9 Scripting: stopped
+4    1.8 Scripting: restarted
+4    2.1 BV: start bench
+4   10.8 BV bench arith min 7067.0 med 8669.0 us
+4   10.8 BV bench calls min 8132.0 med 9845.0 us
+4   10.8 BV bench table min 10276.0 med 10822.0 us
+4   10.8 BV bench bigfn min 2600.0 med 3835.0 us
+4   10.8 BV bench fns200 min 11607.0 med 13048.0 us
+4   11.6 BV: done bench sink 4285542.0
+## images-on build, image, variant big 2026-12-04 12:50:41
+0    0.4 Scripting: stopped
+0    1.4 Scripting: restarted
+0    2.5 Lua: image of 1/1 files, 39 KB
+0    2.7 BV: start bench
+0    9.0 BV bench bigfn min 12665.0 med 14564.0 us
+0    9.0 BV: done bench sink 15599.99
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    2.0 BV: start bench
+1    8.3 BV bench bigfn min 12523.0 med 14547.0 us
+1    8.3 BV: done bench sink 15599.99
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    2.0 BV: start bench
+2    8.2 BV bench bigfn min 12818.0 med 14563.0 us
+2    8.3 BV: done bench sink 15599.99
+## images-on build, image, variant fns48 2026-12-04 12:51:20
+0    0.1 Scripting: stopped
+0    1.1 Scripting: restarted
+0    1.5 Lua: image of 1/1 files, 20 KB
+0    1.5 BV: start bench
+0    7.8 BV bench fns48 min 1698.0 med 1997.0 us
+0    7.8 BV: done bench sink 56.92152
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    1.9 BV: start bench
+1    8.1 BV bench fns48 min 1657.0 med 1974.0 us
+1    8.1 BV: done bench sink 56.92152
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    1.9 BV: start bench
+2    8.3 BV bench fns48 min 1646.0 med 1702.0 us
+2    8.3 BV: done bench sink 56.92152

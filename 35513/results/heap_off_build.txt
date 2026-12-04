@@ -1,0 +1,78 @@
+## images-off build, heap, SCR_HEAP_SIZE 120KB 2026-12-04 12:30:50
+0    0.6 Scripting: stopped
+0    1.5 Scripting: restarted
+0    2.2 BV: start bench
+0   10.4 BV bench arith min 7040.0 med 8720.0 us
+0   10.4 BV bench calls min 8137.0 med 9900.0 us
+0   10.4 BV bench table min 10408.0 med 10988.0 us
+0   10.4 BV bench bigfn min 1928.0 med 2969.0 us
+0   10.4 BV bench fns200 min 6307.0 med 7755.0 us
+0   10.4 BV: done bench sink 4285542.0
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    2.5 BV: start bench
+1   10.9 BV bench arith min 7018.0 med 8779.0 us
+1   10.9 BV bench calls min 8172.0 med 9966.0 us
+1   10.9 BV bench table min 10400.0 med 11146.0 us
+1   10.9 BV bench bigfn min 1934.0 med 2944.0 us
+1   10.9 BV bench fns200 min 6270.0 med 7787.0 us
+1   10.9 BV: done bench sink 4285542.0
+2    1.0 Scripting: stopped
+2    2.0 Scripting: restarted
+2    2.7 BV: start bench
+2   13.1 BV bench arith min 7076.0 med 8674.0 us
+2   13.1 BV bench calls min 8100.0 med 9882.0 us
+2   13.1 BV bench table min 10349.0 med 11180.0 us
+2   13.1 BV bench bigfn min 1870.0 med 2028.0 us
+2   13.1 BV bench fns200 min 6240.0 med 8022.0 us
+2   13.1 BV: done bench sink 4285542.0
+3    0.9 Scripting: stopped
+3    1.8 Scripting: restarted
+3    2.4 BV: start bench
+3   10.7 BV bench arith min 7318.0 med 8720.0 us
+3   10.7 BV bench calls min 8227.0 med 9946.0 us
+3   10.7 BV bench table min 10473.0 med 11084.0 us
+3   10.7 BV bench bigfn min 1901.0 med 2993.0 us
+3   10.7 BV bench fns200 min 6332.0 med 7815.0 us
+3   10.7 BV: done bench sink 4285542.0
+4    0.9 Scripting: stopped
+4    1.8 Scripting: restarted
+4    2.5 BV: start bench
+4   10.9 BV bench arith min 7122.0 med 8750.0 us
+4   10.9 BV bench calls min 8268.0 med 9948.0 us
+4   10.9 BV bench table min 10391.0 med 10892.0 us
+4   10.9 BV bench bigfn min 1923.0 med 2923.0 us
+4   10.9 BV bench fns200 min 6318.0 med 7716.0 us
+4   10.9 BV: done bench sink 4285542.0
+## images-off build, heap, variant big 2026-12-04 13:03:53
+0    0.1 Scripting: stopped
+0    1.1 Scripting: restarted
+0    1.4 BV: start bench
+0    7.7 BV bench bigfn min 9853.0 med 10198.0 us
+0    7.7 BV: done bench sink 15599.99
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    2.1 BV: start bench
+1    8.5 BV bench bigfn min 9865.0 med 10168.0 us
+1    8.5 BV: done bench sink 15599.99
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    2.2 BV: start bench
+2   11.0 BV bench bigfn min 9945.0 med 10264.0 us
+2   11.1 BV: done bench sink 15599.99
+## images-off build, heap, variant fns48 2026-12-04 13:04:31
+0    0.1 Scripting: stopped
+0    1.0 Scripting: restarted
+0    1.1 BV: start bench
+0    7.4 BV bench fns48 min 1321.0 med 1492.0 us
+0    7.4 BV: done bench sink 56.92152
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    1.9 BV: start bench
+1    8.2 BV bench fns48 min 1322.0 med 2461.0 us
+1    8.2 BV: done bench sink 56.92152
+2    1.0 Scripting: stopped
+2    4.2 Scripting: restarted
+2    4.4 BV: start bench
+2   10.9 BV bench fns48 min 1316.0 med 2380.0 us
+2   10.9 BV: done bench sink 56.92152

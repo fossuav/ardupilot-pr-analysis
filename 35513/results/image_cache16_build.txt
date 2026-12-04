@@ -1,0 +1,80 @@
+## images-on build, image + 16KB RAM cache, SCR_HEAP_SIZE 120KB 2026-12-04 12:37:40
+0    0.8 Scripting: stopped
+0    1.7 Scripting: restarted
+0    2.0 BV: start bench
+0   11.1 BV bench arith min 7695.0 med 9161.0 us
+0   11.1 BV bench calls min 10495.0 med 10971.0 us
+0   11.1 BV bench table min 10868.0 med 11425.0 us
+0   11.1 BV bench bigfn min 2716.0 med 4136.0 us
+0   11.1 BV bench fns200 min 12342.0 med 14207.0 us
+0   11.1 BV: done bench sink 4285542.0
+1    1.0 Scripting: stopped
+1    2.0 Scripting: restarted
+1    2.3 BV: start bench
+1   13.7 BV bench arith min 7559.0 med 9070.0 us
+1   13.7 BV bench calls min 10501.0 med 11249.0 us
+1   13.7 BV bench table min 10786.0 med 11855.0 us
+1   13.7 BV bench bigfn min 2772.0 med 4053.0 us
+1   13.7 BV bench fns200 min 12210.0 med 14077.0 us
+1   13.7 BV: done bench sink 4285542.0
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    2.1 BV: start bench
+2   11.0 BV bench arith min 7693.0 med 9165.0 us
+2   11.0 BV bench calls min 10583.0 med 10953.0 us
+2   11.0 BV bench table min 10897.0 med 11685.0 us
+2   11.0 BV bench bigfn min 2681.0 med 4018.0 us
+2   11.0 BV bench fns200 min 12507.0 med 14004.0 us
+2   11.0 BV: done bench sink 4285542.0
+3    0.9 Scripting: stopped
+3    1.8 Scripting: restarted
+3    2.1 BV: start bench
+3   11.3 BV bench arith min 7606.0 med 9122.0 us
+3   11.3 BV bench calls min 10490.0 med 11055.0 us
+3   11.3 BV bench table min 11025.0 med 12061.0 us
+3   11.3 BV bench bigfn min 2784.0 med 4109.0 us
+3   11.3 BV bench fns200 min 12576.0 med 13957.0 us
+3   11.4 BV: done bench sink 4285542.0
+4    3.0 Scripting: stopped
+4    4.0 Scripting: restarted
+4    4.3 BV: start bench
+4   13.5 BV bench arith min 7743.0 med 9124.0 us
+4   13.5 BV bench calls min 10456.0 med 11046.0 us
+4   13.6 BV bench table min 10876.0 med 12016.0 us
+4   13.6 BV bench bigfn min 2714.0 med 4119.0 us
+4   13.6 BV bench fns200 min 12235.0 med 13902.0 us
+4   13.6 BV: done bench sink 4285542.0
+## images-on build, image + 16KB cache, variant big 2026-12-04 12:40:20
+0    0.6 Scripting: stopped
+0    1.6 Scripting: restarted
+0    2.6 Lua: image of 1/1 files, 39 KB
+0    2.7 BV: start bench
+0   12.3 BV bench bigfn min 10360.0 med 10690.0 us
+0   12.3 BV: done bench sink 15599.99
+1    1.0 Scripting: stopped
+1    2.2 Scripting: restarted
+1    2.4 BV: start bench
+1    8.8 BV bench bigfn min 10333.0 med 10638.0 us
+1    8.8 BV: done bench sink 15599.99
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    2.0 BV: start bench
+2    8.2 BV bench bigfn min 10362.0 med 10815.0 us
+2    8.3 BV: done bench sink 15599.99
+## images-on build, image + 16KB cache, variant fns48 2026-12-04 12:40:59
+0    0.7 Scripting: stopped
+0    3.3 Scripting: restarted
+0    3.8 Lua: image of 1/1 files, 20 KB
+0    3.9 BV: start bench
+0   10.5 BV bench fns48 min 1817.0 med 2147.0 us
+0   10.5 BV: done bench sink 56.92152
+1    0.9 Scripting: stopped
+1    1.8 Scripting: restarted
+1    1.9 BV: start bench
+1    8.2 BV bench fns48 min 1832.0 med 2225.0 us
+1    8.2 BV: done bench sink 56.92152
+2    0.9 Scripting: stopped
+2    1.8 Scripting: restarted
+2    1.9 BV: start bench
+2    8.4 BV bench fns48 min 1789.0 med 2966.0 us
+2    8.4 BV: done bench sink 56.92152

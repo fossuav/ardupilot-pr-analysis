@@ -1,0 +1,16 @@
+# XIP cache counters (xipctr.py 8 x 2 s) and SYS_STATUS.load (load.py 17 s), taken together.
+# bench_loop.lua = bench_vm.lua with RUNS 1000000, so it never stops.
+# images-on build (72047fff0b, --define AP_SCRIPTING_LUA_IMAGE_ENABLED=1)
+img_scripting_stopped: main loop load mean 23.8% median 23.8% max 25.7% (n=38); freemem32 min 149136
+img_scripting_stopped: hit 85.28% (sd 0.09, min 85.11, max 85.38) over 8x2s; accesses 6.1 M/s; misses 0.90 M/s
+img_bench_loop: main loop load mean 24.1% median 24.1% max 24.6% (n=33); freemem32 min 26072
+img_bench_loop: hit 98.21% (sd 0.01, min 98.20, max 98.22) over 8x2s; accesses 73.7 M/s; misses 1.32 M/s
+# (img_bench_loop used the first bench_loop.lua, which appended every sample; with 105 KB of
+#  heap spare it was still running at the end of the window)
+# images-off build (72047fff0b, default)
+heap_scripting_stopped: main loop load mean 23.1% median 23.1% max 23.7% (n=32); freemem32 min 149184
+heap_scripting_stopped: hit 85.15% (sd 0.11, min 85.01, max 85.32) over 8x2s; accesses 5.5 M/s; misses 0.82 M/s
+# heap_bench_loop and heap_bench_loop2 are void: the looping script had run out of heap
+# ("not enough mem"), then failed to compile (a %% typo), so scripting was idle
+heap_bench_loop3: main loop load mean 24.2% median 24.2% max 24.7% (n=38); freemem32 min 26008
+heap_bench_loop3: hit 98.73% (sd 0.01, min 98.72, max 98.74) over 8x2s; accesses 87.5 M/s; misses 1.11 M/s

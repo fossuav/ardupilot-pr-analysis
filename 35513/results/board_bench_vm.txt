@@ -1,0 +1,220 @@
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7070.0 us med   8720.0 us  min  589.2 ns/instr
+calls   min   8379.0 us med   9940.0 us  min  598.5 ns/instr
+table   min  10459.0 us med  10742.0 us  min  747.1 ns/instr
+bigfn   min   1627.0 us med   1883.0 us  min  527.6 ns/instr
+fns200  min   6346.0 us med   7857.0 us  min  661.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7024.0 us med   8724.0 us  min  585.3 ns/instr
+calls   min   8077.0 us med   9899.0 us  min  576.9 ns/instr
+table   min  10456.0 us med  11127.0 us  min  746.9 ns/instr
+bigfn   min   1933.0 us med   2977.0 us  min  537.5 ns/instr
+fns200  min   6245.0 us med   7604.0 us  min  650.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7040.0 us med   8720.0 us  min  586.7 ns/instr
+calls   min   8137.0 us med   9900.0 us  min  581.2 ns/instr
+table   min  10408.0 us med  10988.0 us  min  743.4 ns/instr
+bigfn   min   1928.0 us med   2969.0 us  min  536.2 ns/instr
+fns200  min   6307.0 us med   7755.0 us  min  657.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7018.0 us med   8779.0 us  min  584.8 ns/instr
+calls   min   8172.0 us med   9966.0 us  min  583.7 ns/instr
+table   min  10400.0 us med  11146.0 us  min  742.9 ns/instr
+bigfn   min   1934.0 us med   2944.0 us  min  537.8 ns/instr
+fns200  min   6270.0 us med   7787.0 us  min  653.1 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7076.0 us med   8674.0 us  min  589.7 ns/instr
+calls   min   8100.0 us med   9882.0 us  min  578.6 ns/instr
+table   min  10349.0 us med  11180.0 us  min  739.2 ns/instr
+bigfn   min   1870.0 us med   2028.0 us  min  520.0 ns/instr
+fns200  min   6240.0 us med   8022.0 us  min  650.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7318.0 us med   8720.0 us  min  609.8 ns/instr
+calls   min   8227.0 us med   9946.0 us  min  587.6 ns/instr
+table   min  10473.0 us med  11084.0 us  min  748.1 ns/instr
+bigfn   min   1901.0 us med   2993.0 us  min  528.6 ns/instr
+fns200  min   6332.0 us med   7815.0 us  min  659.6 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7122.0 us med   8750.0 us  min  593.5 ns/instr
+calls   min   8268.0 us med   9948.0 us  min  590.6 ns/instr
+table   min  10391.0 us med  10892.0 us  min  742.2 ns/instr
+bigfn   min   1923.0 us med   2923.0 us  min  534.8 ns/instr
+fns200  min   6318.0 us med   7716.0 us  min  658.1 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7128.0 us med   8787.0 us  min  594.0 ns/instr
+calls   min   8577.0 us med   9880.0 us  min  612.6 ns/instr
+table   min  10391.0 us med  10726.0 us  min  742.2 ns/instr
+bigfn   min   2558.0 us med   4004.0 us  min  711.3 ns/instr
+fns200  min  11796.0 us med  13636.0 us  min 1228.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7198.0 us med   8654.0 us  min  599.8 ns/instr
+calls   min   8361.0 us med   9891.0 us  min  597.2 ns/instr
+table   min  10347.0 us med  10804.0 us  min  739.1 ns/instr
+bigfn   min   2619.0 us med   3959.0 us  min  728.3 ns/instr
+fns200  min  11533.0 us med  13156.0 us  min 1201.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7244.0 us med   8661.0 us  min  603.7 ns/instr
+calls   min   8183.0 us med   9808.0 us  min  584.5 ns/instr
+table   min  10313.0 us med  10748.0 us  min  736.6 ns/instr
+bigfn   min   2575.0 us med   3972.0 us  min  716.1 ns/instr
+fns200  min  11789.0 us med  13203.0 us  min 1228.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   6947.0 us med   8852.0 us  min  578.9 ns/instr
+calls   min   8598.0 us med   9983.0 us  min  614.1 ns/instr
+table   min  10355.0 us med  11145.0 us  min  739.6 ns/instr
+bigfn   min   2601.0 us med   3738.0 us  min  723.3 ns/instr
+fns200  min  11621.0 us med  13309.0 us  min 1210.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7067.0 us med   8669.0 us  min  588.9 ns/instr
+calls   min   8132.0 us med   9845.0 us  min  580.9 ns/instr
+table   min  10276.0 us med  10822.0 us  min  734.0 ns/instr
+bigfn   min   2600.0 us med   3835.0 us  min  723.0 ns/instr
+fns200  min  11607.0 us med  13048.0 us  min 1209.1 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7260.0 us med   8803.0 us  min  605.0 ns/instr
+calls   min   8240.0 us med   9993.0 us  min  588.6 ns/instr
+table   min  10450.0 us med  11176.0 us  min  746.4 ns/instr
+bigfn   min   2586.0 us med   4011.0 us  min  719.1 ns/instr
+fns200  min  11908.0 us med  13439.0 us  min 1240.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7652.0 us med   9110.0 us  min  637.7 ns/instr
+calls   min  10643.0 us med  11112.0 us  min  760.2 ns/instr
+table   min  10800.0 us med  11856.0 us  min  771.4 ns/instr
+bigfn   min   2694.0 us med   4103.0 us  min  749.2 ns/instr
+fns200  min  12468.0 us med  14097.0 us  min 1298.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7579.0 us med   9305.0 us  min  631.6 ns/instr
+calls   min  10565.0 us med  11394.0 us  min  754.6 ns/instr
+table   min  10895.0 us med  11744.0 us  min  778.2 ns/instr
+bigfn   min   2711.0 us med   3975.0 us  min  753.9 ns/instr
+fns200  min  12445.0 us med  14119.0 us  min 1296.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7695.0 us med   9161.0 us  min  641.3 ns/instr
+calls   min  10495.0 us med  10971.0 us  min  749.6 ns/instr
+table   min  10868.0 us med  11425.0 us  min  776.3 ns/instr
+bigfn   min   2716.0 us med   4136.0 us  min  755.3 ns/instr
+fns200  min  12342.0 us med  14207.0 us  min 1285.6 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7559.0 us med   9070.0 us  min  629.9 ns/instr
+calls   min  10501.0 us med  11249.0 us  min  750.1 ns/instr
+table   min  10786.0 us med  11855.0 us  min  770.4 ns/instr
+bigfn   min   2772.0 us med   4053.0 us  min  770.9 ns/instr
+fns200  min  12210.0 us med  14077.0 us  min 1271.9 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7693.0 us med   9165.0 us  min  641.1 ns/instr
+calls   min  10583.0 us med  10953.0 us  min  755.9 ns/instr
+table   min  10897.0 us med  11685.0 us  min  778.4 ns/instr
+bigfn   min   2681.0 us med   4018.0 us  min  745.6 ns/instr
+fns200  min  12507.0 us med  14004.0 us  min 1302.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7606.0 us med   9122.0 us  min  633.8 ns/instr
+calls   min  10490.0 us med  11055.0 us  min  749.3 ns/instr
+table   min  11025.0 us med  12061.0 us  min  787.5 ns/instr
+bigfn   min   2784.0 us med   4109.0 us  min  774.2 ns/instr
+fns200  min  12576.0 us med  13957.0 us  min 1310.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7743.0 us med   9124.0 us  min  645.3 ns/instr
+calls   min  10456.0 us med  11046.0 us  min  746.9 ns/instr
+table   min  10876.0 us med  12016.0 us  min  776.9 ns/instr
+bigfn   min   2714.0 us med   4119.0 us  min  754.7 ns/instr
+fns200  min  12235.0 us med  13902.0 us  min 1274.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  10360.0 us med  10690.0 us  min  720.2 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  10333.0 us med  10638.0 us  min  718.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  10362.0 us med  10815.0 us  min  720.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1817.0 us med   2147.0 us  min  788.6 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1832.0 us med   2225.0 us  min  795.1 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1789.0 us med   2966.0 us  min  776.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1905.0 us med   3190.0 us  min  826.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  10445.0 us med  11565.0 us  min  726.2 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7474.0 us med   9288.0 us  min  622.8 ns/instr
+calls   min  10544.0 us med  11412.0 us  min  753.1 ns/instr
+table   min  10912.0 us med  12170.0 us  min  779.4 ns/instr
+bigfn   min   2708.0 us med   4127.0 us  min  753.1 ns/instr
+fns200  min  12412.0 us med  14427.0 us  min 1292.9 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7743.0 us med   9611.0 us  min  645.3 ns/instr
+calls   min  10793.0 us med  11736.0 us  min  770.9 ns/instr
+table   min  11056.0 us med  12541.0 us  min  789.7 ns/instr
+bigfn   min   2797.0 us med   4200.0 us  min  777.8 ns/instr
+fns200  min  12002.0 us med  13528.0 us  min 1250.2 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7510.0 us med   9130.0 us  min  625.8 ns/instr
+calls   min  10562.0 us med  11452.0 us  min  754.4 ns/instr
+table   min  10769.0 us med  12073.0 us  min  769.2 ns/instr
+bigfn   min   2706.0 us med   3976.0 us  min  752.5 ns/instr
+fns200  min  11635.0 us med  13145.0 us  min 1212.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7455.0 us med   9177.0 us  min  621.3 ns/instr
+calls   min  10609.0 us med  11313.0 us  min  757.8 ns/instr
+table   min  10796.0 us med  11439.0 us  min  771.1 ns/instr
+bigfn   min   2752.0 us med   4160.0 us  min  765.3 ns/instr
+fns200  min  11500.0 us med  13010.0 us  min 1197.9 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7553.0 us med   9235.0 us  min  629.4 ns/instr
+calls   min  10615.0 us med  11213.0 us  min  758.2 ns/instr
+table   min  10806.0 us med  11701.0 us  min  771.9 ns/instr
+bigfn   min   2765.0 us med   3962.0 us  min  768.9 ns/instr
+fns200  min  11572.0 us med  13220.0 us  min 1205.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7553.0 us med   9299.0 us  min  629.4 ns/instr
+calls   min  10594.0 us med  11178.0 us  min  756.7 ns/instr
+table   min  10879.0 us med  11623.0 us  min  777.1 ns/instr
+bigfn   min   2727.0 us med   3982.0 us  min  758.3 ns/instr
+fns200  min  11592.0 us med  13182.0 us  min 1207.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7625.0 us med   9251.0 us  min  635.4 ns/instr
+calls   min  10579.0 us med  11308.0 us  min  755.6 ns/instr
+table   min  10782.0 us med  11665.0 us  min  770.1 ns/instr
+bigfn   min   2803.0 us med   4063.0 us  min  779.5 ns/instr
+fns200  min  11595.0 us med  13158.0 us  min 1207.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7556.0 us med   9150.0 us  min  629.7 ns/instr
+calls   min  10512.0 us med  11365.0 us  min  750.9 ns/instr
+table   min  10806.0 us med  11739.0 us  min  771.9 ns/instr
+bigfn   min   2672.0 us med   3878.0 us  min  743.0 ns/instr
+fns200  min  11509.0 us med  13181.0 us  min 1198.9 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7379.0 us med   8861.0 us  min  614.9 ns/instr
+calls   min   8489.0 us med  10306.0 us  min  606.4 ns/instr
+table   min  10541.0 us med  11379.0 us  min  752.9 ns/instr
+bigfn   min   2637.0 us med   4110.0 us  min  733.3 ns/instr
+fns200  min  12172.0 us med  14302.0 us  min 1267.9 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  12665.0 us med  14564.0 us  min  880.5 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  12523.0 us med  14547.0 us  min  870.6 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min  12818.0 us med  14563.0 us  min  891.1 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1698.0 us med   1997.0 us  min  737.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1657.0 us med   1974.0 us  min  719.2 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1646.0 us med   1702.0 us  min  714.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+arith   min   7260.0 us med   8790.0 us  min  605.0 ns/instr
+calls   min   8205.0 us med  10067.0 us  min  586.1 ns/instr
+table   min  10373.0 us med  11193.0 us  min  740.9 ns/instr
+bigfn   min   1849.0 us med   3172.0 us  min  514.2 ns/instr
+fns200  min   6382.0 us med   7618.0 us  min  664.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min   9853.0 us med  10198.0 us  min  685.0 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min   9865.0 us med  10168.0 us  min  685.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+bigfn   min   9945.0 us med  10264.0 us  min  691.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1321.0 us med   1492.0 us  min  573.4 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1322.0 us med   2461.0 us  min  573.8 ns/instr
+# bench runs=60 warmup=30, us per batch and ns per VM instruction
+fns48   min   1316.0 us med   2380.0 us  min  571.2 ns/instr

@@ -11,7 +11,9 @@ are on the local branch `lua-flash-store-r2`, whose tree is the PR's
 without round three's fixes; `lua-flash-store-r3` holds the series with
 those fixes as fixup commits, its tree the PR's own.
 Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
-for scripting, generic to any board.
+for scripting, generic to any board. On 2026-12-04 the RAM cache came out
+of the PR, with its plumbing commit `a1ac438582`, after the RP2350 bench
+below ("RP2350 bench", Decision).
 
 ## What and why
 
@@ -43,7 +45,8 @@ runs them from it:
   pages in `spare_flash.bin`.
 - An optional RAM cache (`AP_SCRIPTING_LUA_IMAGE_CACHE_BYTES`, default 0)
   keeps copies of the busiest functions, for flash that is slow to execute
-  from (RP2350 XIP).
+  from (RP2350 XIP). Taken out of the PR on 2026-12-04; see "RP2350
+  bench" below.
 
 ## Measured
 
@@ -181,6 +184,167 @@ With images on at `ad5f1b14eb`: CubeOrange copter with `SPARE_FLASH_KB
 `SPARE_FLASH_KB 128` (sector 13) is 704 B too large, plane fits with
 9 KB to spare. Without a reservation an H7 now has no spare pages.
 
+## RP2350 bench (2026-12-04)
+
+Written on 2026-12-04 apart from the record above, and joined to it the
+same day when the two histories were rebased together; the PR then had
+`1fa845dd2e`'s 15 commits, cache included (see Builds). It records the
+RP2350 measurements the PR description left open
+("the RP2350, where it is still to be measured"). All are bench measurements
+on hardware (no flight), taken 2026-12-04.
+
+### Conclusions
+
+1. **Memory: the PR does what it says on the RP2350.** A 79 KB program
+   (`lua_large_program.py --size-kb 70`, 79,473 bytes, the size of the
+   PR's H7 figure) does not load from the heap at any size the board can
+   allocate (fails at 120, 132 and 140 KB, against ~150 KB free with
+   scripting off). From the image it loads in a 16 KB heap (the smallest
+   tried) and holds 7.2 KB. Building its 93 KB image needs a 77 KB heap
+   (fails at 74). The benchmark program below holds 89.8 KB of heap when
+   compiled into it and 15.3 KB when run from its image.
+2. **Speed: running from the image costs nothing for tight loops and up to
+   1.84x for code that does not fit the XIP cache.** The Lua interpreter
+   itself runs from XIP flash on both builds; what changes is whether the
+   bytecode, constants and Proto headers come through the same 16 KB XIP
+   cache.
+3. **The RAM cache (`AP_SCRIPTING_LUA_IMAGE_CACHE_BYTES=16384`) is a net
+   loss on the RP2350 as written.** Every Lua call pays about 1.1 us for
+   the slot lookup (calls +28%), workloads with no calls in the timed loop
+   are 4-9% slower, and it wins only where one large function dominates
+   (14 KB function alone: image +28%, cache +5% over the heap). Two
+   findings for the PR:
+   - The slot hash `(address >> 3) & 63` clusters: the benchmark's 200
+     same-sized functions sit in the image at a fixed stride and took
+     14 of the 64 slots (7 copies, 344 bytes). A Fibonacci hash
+     (`(addr * 0x9E3779B1) >> 26`) fills all 64 slots (59 copies), which
+     takes fns200 from +96% back to +83%, level with the image without a
+     cache, but no better.
+   - A copy moves code and constants, not the Proto header that every call
+     reads (`numparams`, `maxstacksize`, `is_vararg`), so a small function
+     still misses in flash on every call even when copied.
+4. **Running from the image does not measurably load the flight code.**
+   With the benchmark looping (lowest priority, core0), XIP misses are
+   1.32 M/s from the image against 1.11 M/s from the heap (0.82-0.90 M/s
+   with scripting stopped); main loop load is 24.1% against 24.2%. Core1's
+   rate thread was not measured directly.
+5. **Building an image parks core1 for about a second.** Every erase and
+   page program parks core1 (rate thread, IMU bus, rcout) in SRAM. Over the
+   1.8 s build of the 93 KB image, core1 was parked for ~1.0 s in 234 parks:
+   23 long ones (the image spans 24 4 KB sectors, so these are the erases)
+   of median 33 ms, at most 39 ms each, and 211 short ones, the page
+   programs, of about 1 ms. The build runs only disarmed, as the PR says, but
+   on an RP2350 that is a stall of both the rate loop and IMU sampling, not
+   only of the scripting thread.
+
+### Decision
+
+2026-12-04, Andy: the RAM cache (`6e2ce82e6e`) comes out of the PR, and with
+it `a1ac438582`, which only routed a function's code and constants through
+macros so the cache could substitute them. The measurements above are left
+as taken.
+
+### Benchmark results
+
+`bench_vm.lua` from `tools/rp2350_bench/make_bench.py` (defaults): the five
+workloads of the PR's H7 measurement, every one timed once per run so the
+cache sees every function called every run; 30 warm-up runs, then the min
+and median of 60. Each cell is the median over scripting restarts (n) of
+each restart's min batch time, and its change against the heap.
+
+| workload | heap | image | image + 16 KB cache | cache + Fibonacci hash |
+|---|---|---|---|---|
+| arith (12,000 instr) | 7076 us | 7128 us +1% | 7693 us +9% | 7553 us +7% |
+| calls (2000 calls) | 8172 us | 8361 us +2% | 10495 us +28% | 10594 us +30% |
+| table | 10400 us | 10347 us -1% | 10876 us +5% | 10806 us +4% |
+| bigfn (14 KB, 1 call) | 1923 us | 2600 us +35% | 2716 us +41% | 2752 us +43% |
+| fns200 (800 calls) | 6307 us | 11621 us +84% | 12342 us +96% | 11572 us +83% |
+| bigfn alone, 4 calls | 9865 us | 12665 us +28% | 10360 us +5% | - |
+| 48 small functions | 1321 us | 1657 us +25% | 1817 us +38% | - |
+
+n = 5 for the full benchmark, 3 for the two variants. Restart-to-restart
+spread of the mins is within about 2%. The arith and table changes on the
+cache builds come with no calls in the timed loop, so they are the cost of
+the cache build's VM (frame-held constants, code layout), not of lookups.
+
+The cache's behaviour was read from a bench-only diagnostic (slots owned,
+copies, bytes used, top score each run, with `SCR_DEBUG_OPTS` 2):
+
+- full benchmark, PR hash: 14 slots owned, 7 copies, 344 bytes
+- full benchmark, Fibonacci hash: 64 slots owned, 59 copies, 3256 bytes
+- 14 KB function alone: copied (14,384 bytes) after 5 runs, when its score
+  reached 16; run time fell from ~15.5 ms to ~11.5 ms
+
+### Caveats
+
+- **bigfn is 14 KB, not the H7's 17 KB.** 15.5 KB does not compile in a
+  120 KB heap on the images-off build (past 4096 instructions the parser
+  doubles its code and line-info buffers to 32 KB each), so the heap column
+  could not be measured at 17 KB. It is still close to the 16 KB XIP cache,
+  which the firmware shares.
+- The single-call bigfn min (1.9 ms on the heap) is lower than the 4-call
+  variant's per call (2.47 ms): a one-call batch is more often missed by
+  preemption. Compare within a row, not across rows.
+- Heap figures use `SCR_HEAP_SIZE` 120 KB on every build, so the benchmark
+  loads from the heap; the board default is 50 KB.
+- Core1's rate thread timing was not measured under the image workload,
+  only main loop load and the XIP counters for both cores together.
+- The bench has no GPS fix or compass calibration and resets EKF3 every
+  ~12 s regardless of firmware (see the bench notes); nothing here depends
+  on it.
+
+### Builds
+
+All from branch `rp2350-lua-image-bench` in the worktree
+`~/github/rp2350-lua-image`: the RP2350 branch at beb7d760b8 with the PR's
+15 commits cherry-picked (one trivial conflict, `AP_Scripting_config.h`),
+board RPI_UAVFC, Copter.
+
+| build | commit | waf defines | flash |
+|---|---|---|---|
+| images off (heap) | 72047fff0b | - | 1,420,388 |
+| images on | 72047fff0b | `AP_SCRIPTING_LUA_IMAGE_ENABLED=1` | 1,427,508 (+7,120) |
+| images on + cache | 72047fff0b | `+ AP_SCRIPTING_LUA_IMAGE_CACHE_BYTES=16384` | 1,428,592 |
+| cache + diagnostic | 73f2650040 (bench only) | as above | - |
+| cache + hash | ad427cf6f6 (bench experiment) | as above | - |
+
+73f2650040 and ad427cf6f6 are bench-only commits, not for the PR. The
+"image + 16 KB cache" column, variants included, ran on 72047fff0b itself;
+the slot counts came from 73f2650040, which adds only the diagnostic
+message, and the hash column from ad427cf6f6, which has both.
+
+### Files
+
+- `tools/rp2350_bench/make_bench.py` - writes `bench_vm.lua` and its
+  variants (`--workloads`, `--bigfn-n`, `--nfns`, `--runs`); the default
+  output is the file measured above.
+- `tools/rp2350_bench/run_bench.py` - N scripting restarts, every
+  STATUSTEXT to a results file.
+- `tools/rp2350_bench/heap_needed.py` - bisects the smallest
+  `SCR_HEAP_SIZE` a program loads in, optionally rebuilding the image each
+  try.
+- `tools/rp2350_bench/park.py` - samples core1's PCSR through OpenOCD and
+  counts samples in `c1_xip_lockout_handler`.
+- `tools/rp2350_bench/load.py`, `xipctr.py` - main loop load and XIP
+  counters.
+- `tools/rp2350_bench/oocd_release.py` - releases OpenOCD safely before a
+  reboot; `stop_bridge.sh` frees COM15 for an upload.
+- `tools/rp2350_bench/bridge.py`, `mav.py`, `param_dump.py` - bench access
+  (see the bench notes in the 32995 tools).
+- `results/` - raw outputs: `heap_off_build.txt`, `image_on_build.txt`,
+  `image_cache16_build.txt`, `image_cache16_hash_build.txt`,
+  `heap_needed.txt`, `xip_load.txt`, `park_core1_image_build*.txt`,
+  `board_bench_vm.txt` (the board's own result file).
+
+### Reproduction
+
+Bridge COM15 to 127.0.0.1:5770 with Windows Python (`bridge.py`), set
+`SCR_ENABLE 1`, `SCR_HEAP_SIZE 122880`, `SCR_VM_I_COUNT 1000000`, put
+`bench_vm.lua` in `/APM/scripts`, and run `run_bench.py OUT 5 LABEL` on
+each build. For the image builds, change the file once (a trailing comment)
+with `SCR_DEBUG_OPTS 2` set to see the build and "running from" messages.
+Stop OpenOCD with `oocd_release.py` before any upload or reboot.
+
 ## Measured and rejected
 
 | Change | Argument for it | Why not |
@@ -195,6 +359,7 @@ With images on at `ad5f1b14eb`: CubeOrange copter with `SPARE_FLASH_KB
 | Pages after the firmware on an H7 | No hwdef change | The bootloader erases the whole firmware for an ECC error there, and an older one leaves the firmware to fault on it; replaced by `SPARE_FLASH_KB` (`afdd663dfd`) |
 | Put numeric constants back after a trim | Saves duplicate constants after a trim | Raised the 1500-goto case's build peak 406 -> 444 KB; strings only |
 | Skip erasing pages that read as erased (`744440dd65`) | Saves wear when a build fails the same way at every start | Reading an H7 page a power cut left half-written faults; the blind erase recovers. Reverted `0b46e42a10` |
+| RAM cache of the busiest functions (`6e2ce82e6e`, with `a1ac438582` routing code and constants through it) | Flash that is slow to execute from (RP2350 XIP) runs its hottest functions from RAM copies | Lucid H7 2026-12-03: slower on every entry, before the rework (up to +60%) and after it (up to +33% against the image). RP2350 2026-12-04: about 1.1 us a call (calls +28%) and a net loss on every mixed workload, winning only where one 14 KB function dominates; its slot hash clusters, and a Fibonacci hash fills the slots but is no better than no cache. Taken out by Andy's decision 2026-12-04, from `609c1a19b7` (see "RP2350 bench") |
 
 ## Review
 
@@ -283,11 +448,16 @@ scripting autotest passed with images on and off.
   CRC mismatch once an image is written.
 - macOS SITL cannot map the emulated flash at its fixed address below 4 GB,
   so it has no spare flash.
+- 2026-12-04: the RP2350 bench below measured the cache on hardware (it
+  came out of the PR) and the image build's heap on the RP2350.
 - Squashed 2026-12-02 into 15 commits, each building SITL with images on
   and off, and MatekH743 with images and the cache at the HAL and Lua
   commits.
 
 ## Files
+
+The RP2350 bench's tools (`tools/rp2350_bench/`) and raw output
+(`results/`) are listed in its own section above.
 
 `tools/`: `meas.c` (compiled-code breakdown in 32-bit sizes), `peak.c`
 (compile peak against held), `img32.c` (a program's image size on a 32-bit

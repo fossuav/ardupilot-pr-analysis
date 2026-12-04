@@ -1,0 +1,1 @@
+36215 samples at 3018/s; parked in 3070 (8.48%), ~1017 ms; 234 parked runs between 1.79s and 3.58s; longest run 120 samples, at most 38.8 ms
