@@ -1,0 +1,45 @@
+# TBS_LUCID_H7, Copter, 2026-12-04: heap_needed.py lp70/large_program.lua 30 130 rebuild
+# build: ./waf configure --board TBS_LUCID_H7 --extra-hwdef=<file with 'SPARE_FLASH_KB 128'>
+#   --define AP_SCRIPTING_LUA_IMAGE_ENABLED=1 --define MODE_ZIGZAG_ENABLED=0
+#   --define MODE_SYSTEMID_ENABLED=0 --define MODE_FLOWHOLD_ENABLED=0
+# program: lua_large_program.py --size-kb 70 (79,473 bytes), on the SD card
+
+== PR head 51d9533ca1, with the board's modules/crsf_helper.lua also in the image
+ 130 KB: loads, holds 7109 bytes  [2.8s Lua: image of 2/2 files, 106 KB]
+  30 KB: does not load  [9.3s Lua: image of 1/2 files, 77 KB; 9.3s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  80 KB: loads, holds 7109 bytes  [3.0s Lua: image of 2/2 files, 106 KB]
+  55 KB: loads, holds 7109 bytes  [8.5s Lua: image of 2/2 files, 106 KB]
+  42 KB: does not load  [8.3s Lua: image of 1/2 files, 77 KB; 8.3s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7109 bytes  [3.3s Lua: image of 2/2 files, 106 KB]
+  45 KB: loads, holds 7109 bytes  [9.0s Lua: image of 2/2 files, 106 KB]
+needs 45 KB (fails at 42 KB), image rebuilt each try
+
+== PR head 51d9533ca1, program alone
+ 130 KB: loads, holds 7176 bytes  [3.0s Lua: image of 1/1 files, 94 KB]
+  30 KB: does not load  [8.8s Lua: image of 0/1 files, 65 KB; 8.8s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  80 KB: loads, holds 7176 bytes  [2.8s Lua: image of 1/1 files, 94 KB]
+  55 KB: loads, holds 7176 bytes  [8.7s Lua: image of 1/1 files, 94 KB]
+  42 KB: does not load  [8.4s Lua: image of 0/1 files, 65 KB; 8.4s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7176 bytes  [2.7s Lua: image of 1/1 files, 94 KB]
+  45 KB: loads, holds 7176 bytes  [8.6s Lua: image of 1/1 files, 94 KB]
+needs 45 KB (fails at 42 KB), image rebuilt each try
+
+== PR head + bench-only build timer (6bf713d180), program alone
+ 130 KB: loads, holds 7176 bytes  [7.4s Lua: image of 1/1 files, 94 KB; 7.4s Lua: image build 754 ms]
+  30 KB: does not load  [9.7s Lua: image of 0/1 files, 65 KB; 9.7s Lua: image build 525 ms; 9.7s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  80 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 94 KB; 3.5s Lua: image build 756 ms]
+  55 KB: loads, holds 7176 bytes  [8.6s Lua: image of 1/1 files, 94 KB; 8.6s Lua: image build 773 ms]
+  42 KB: does not load  [8.4s Lua: image of 0/1 files, 65 KB; 8.4s Lua: image build 534 ms; 8.4s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7176 bytes  [2.7s Lua: image of 1/1 files, 94 KB; 2.7s Lua: image build 766 ms]
+  45 KB: loads, holds 7176 bytes  [8.5s Lua: image of 1/1 files, 94 KB; 8.5s Lua: image build 767 ms]
+needs 45 KB (fails at 42 KB), image rebuilt each try
+
+== before the two fixes, 609c1a19b7 + build timer (699a310c04), program alone
+ 130 KB: loads, holds 7176 bytes  [3.2s Lua: image of 1/1 files, 93 KB; 3.2s Lua: image build 756 ms]
+  30 KB: does not load  [9.1s Lua: image of 0/1 files, 13 KB; 9.1s Lua: image build 173 ms; 9.1s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  80 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 93 KB; 3.5s Lua: image build 762 ms]
+  55 KB: does not load  [9.6s Lua: image of 0/1 files, 36 KB; 9.6s Lua: image build 335 ms; 9.6s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  67 KB: does not load  [2.5s Lua: image of 0/1 files, 65 KB; 2.5s Lua: image build 533 ms; 2.5s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  73 KB: does not load  [3.2s Lua: image of 0/1 files, 82 KB; 3.2s Lua: image build 653 ms; 3.2s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  76 KB: loads, holds 7176 bytes  [3.6s Lua: image of 1/1 files, 93 KB; 3.6s Lua: image build 762 ms]
+needs 76 KB (fails at 73 KB), image rebuilt each try

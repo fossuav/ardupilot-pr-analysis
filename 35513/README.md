@@ -94,6 +94,11 @@ SITL heap figures are a lower bound for a board, with images or without.
 With 128 KB reserved, Lucid H7 Rover has 110 KB of flash left with the
 program embedded, plane 3 KB, and copter does not fit.
 
+2026-12-04: the 72-80 KB build figure above is from `b00b38d1b2`, before
+the two build-heap fixes. On the same board (Copter, the program on the
+SD card, `heap_needed.py`) the build needs 76 KB without them and 45 KB
+with them; see "The same on the H7" under "RP2350 bench" below.
+
 Speed, 2026-12-03, tier 1: the same Lucid H7, Rover built with
 `--enable-stats` three ways from `aa86ffa6a6` - images off, images on,
 images on with an 8 KB cache - each embedding `img_bench.lua` from
@@ -203,8 +208,9 @@ on hardware (no flight), taken 2026-12-04.
    PR's H7 figure) does not load from the heap at any size the board can
    allocate (fails at 120, 132 and 140 KB, against ~150 KB free with
    scripting off). From the image it loads in a 16 KB heap (the smallest
-   tried) and holds 7.2 KB. Building its 93 KB image needs a 77 KB heap
-   (fails at 74). The benchmark program below holds 89.8 KB of heap when
+   tried) and holds 7.2 KB. Building its 93 KB image needed a 77 KB heap
+   (fails at 74) as first pushed, 45 KB with the two fixes below, on the
+   H7 as well. The benchmark program below holds 89.8 KB of heap when
    compiled into it and 15.3 KB when run from its image.
 2. **Speed: running from the image costs nothing for tight loops and up to
    1.84x for code that does not fit the XIP cache.** The Lua interpreter
@@ -316,6 +322,34 @@ the 79 KB program, branch `rp2350-lua-gc` with a bench-only build timer:
   so the peak is now the function being compiled.
 - Raw output: `results/build_heap/rp2350_fix_variants.txt`,
   `rp2350_gc_time.txt`.
+
+#### The same on the H7 (2026-12-04)
+
+TBS_LUCID_H7 (COM29, bootloader COM27), Copter, the same 79 KB program on
+the SD card, `heap_needed.py ... rebuild` from 30/130 KB. `SPARE_FLASH_KB
+128` came from `--extra-hwdef`, not the tree: with storage in sectors
+14-15 it leaves the firmware 1536 KB, and Copter with images on overran
+that by 6 KB, so ZigZag, SystemID and FlowHold were compiled out (Copter
+keeps the board's parameters; Rover would have wiped them).
+
+| | heap to build (fails at) | build time |
+|---|---|---|
+| before the fixes (`609c1a19b7` + timer) | 76 KB (73) | 756-762 ms |
+| PR head (`51d9533ca1` + timer) | 45 KB (42) | 754-773 ms |
+
+- Same as the RP2350 to the KB, and the old setup's 72-80 KB (Rover, the
+  script in ROMFS) matches the 76 KB before the fixes, so the method
+  agrees with the original figure. The collections cost no build time
+  that shows on the H7.
+- The image also holds `scripts/modules`: with the board's
+  `crsf_helper.lua` left in, the image was 2 files, 106 KB, and the heap
+  figure still 45 KB.
+- Some tries took ~8.5 s from the restart command to the image message,
+  others ~3 s, on both builds and at any heap; the timer puts the build at
+  0.76 s every time, so the wait is outside the build.
+- Raw output: `results/build_heap/h7_heap_needed.txt`. The board was put
+  back on `e87d40e0f3` master (as found), its scripts restored and its
+  1284 parameters checked against the backup.
 
 ### Benchmark results
 
