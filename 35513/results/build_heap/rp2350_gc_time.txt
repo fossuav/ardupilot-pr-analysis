@@ -1,0 +1,4 @@
+# rp2350-lua-gc 7405b3e053: V2 (collect after each function, trim at 256) with the
+# collections timed (bench only); 120 KB heap; build_time.py, 3 builds each
+lp70 (79 KB, 77 functions):  image build 2106/2109/2105 ms, gc 29/36/39 ms
+lp200 (209 KB, 204 functions): image build 5052/5076/5077 ms, gc 90/94/95 ms

@@ -32,7 +32,10 @@ runs them from it:
 - The compiler hands each function to the image as it closes it and the
   scanner table is emptied as it grows, so building needs the heap for a
   file's strings and its open functions, not the whole file
-  (`lua/src/lparser.c` trimscanner).
+  (`lua/src/lparser.c` trimscanner). Since 2026-12-04 the table is
+  emptied at 256 nodes, not 512 (`51d9533ca1`), and the build collects
+  its garbage after each function goes in (`e4dc3a6fa8`); see "Fixes
+  measured" below.
 - The image is rebuilt only when a script, the firmware or (if a file ran
   out of memory) a larger heap calls for it, only while disarmed, and is
   reused across reboots. Scripts that do not fit compile into the heap as
@@ -286,6 +289,34 @@ the live set.
   `rp2350_heap_needed_fullgc.txt`); `tools/rp2350_bench/lbp_summary.py`
   summarises one.
 
+#### Fixes measured (2026-12-04)
+
+Both went onto the PR branch as `e4dc3a6fa8` (a full collection after each
+function is written to the image, after the scanner trim) and `51d9533ca1`
+(`LUA_IMAGE_TRIM_NODES` 512 -> 256). Measured on the RP2350 with
+`variant.sh` (3 timed builds at 120 KB, then `heap_needed.py ... rebuild`),
+the 79 KB program, branch `rp2350-lua-gc` with a bench-only build timer:
+
+| | heap to build (fails at) | build time, median of 3 |
+|---|---|---|
+| V0 as pushed (`609c1a19b7`) | 76 KB (73) | 2059 ms |
+| V1 + collect after each function | 48 KB (45) | 2079 ms |
+| V2 + trim at 256 nodes (now the PR) | 45 KB (42) | 2079 ms |
+| V3 + trim at 128 nodes | 45 KB (42) | 2094 ms |
+
+- With V2 a 209 KB program (`--size-kb 200`) builds its 222 KB image in an
+  83 KB heap (fails at 80), in 5.1 s. V0 could not be compared: at 140 KB
+  the scripting heap starves the rest of the board (MAVFTP and the
+  scripts directory fail), so that run is void.
+- The collections cost 29-39 ms of the 79 KB program's 2.1 s build (77 of
+  them) and 90-95 ms of the 209 KB program's 5.1 s (204): ~0.46 ms each,
+  flat, as the live set does not grow with the file.
+- With the trim at 256 the image is 94 KB, not 93; at 128 the failing
+  build stops at 65 KB of image, where the open 322-constant applet is,
+  so the peak is now the function being compiled.
+- Raw output: `results/build_heap/rp2350_fix_variants.txt`,
+  `rp2350_gc_time.txt`.
+
 ### Benchmark results
 
 `bench_vm.lua` from `tools/rp2350_bench/make_bench.py` (defaults): the five
@@ -402,6 +433,7 @@ Stop OpenOCD with `oocd_release.py` before any upload or reboot.
 | Put numeric constants back after a trim | Saves duplicate constants after a trim | Raised the 1500-goto case's build peak 406 -> 444 KB; strings only |
 | Skip erasing pages that read as erased (`744440dd65`) | Saves wear when a build fails the same way at every start | Reading an H7 page a power cut left half-written faults; the blind erase recovers. Reverted `0b46e42a10` |
 | RAM cache of the busiest functions (`6e2ce82e6e`, with `a1ac438582` routing code and constants through it) | Flash that is slow to execute from (RP2350 XIP) runs its hottest functions from RAM copies | Lucid H7 2026-12-03: slower on every entry, before the rework (up to +60%) and after it (up to +33% against the image). RP2350 2026-12-04: about 1.1 us a call (calls +28%) and a net loss on every mixed workload, winning only where one 14 KB function dominates; its slot hash clusters, and a Fibonacci hash fills the slots but is no better than no cache. Taken out by Andy's decision 2026-12-04, from `609c1a19b7` (see "RP2350 bench") |
+| Empty the image build's scanner table at 128 nodes, not 256 | A smaller table at its rehash lowers the build's peak further | RP2350 2026-12-04: 45 KB to build (fails at 42), the same as 256, and 2094 ms against 2079 ms; the peak is then the function being compiled. 256 went in as `51d9533ca1` (see "Fixes measured") |
 
 ## Review
 

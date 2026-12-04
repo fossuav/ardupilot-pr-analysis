@@ -1,0 +1,79 @@
+### v0
+scripts: []
+SCR_ENABLE -> 1.0 
+SCR_DEBUG_OPTS -> 64.0 
+SCR_HEAP_SIZE -> 122880.0 
+reboot result 0
+== v0 build time at 120 KB
+build 0: 1191 ms, loaded
+build 1: 2059 ms, loaded
+build 2: 2072 ms, loaded
+3 builds: min 1191 median 2059 max 2072 ms
+== v0 build heap
+  80 KB: loads, holds 7176 bytes  [8.4s Lua: image of 1/1 files, 93 KB; 8.4s Lua: image build 2061 ms]
+  30 KB: does not load  [7.8s Lua: image of 0/1 files, 13 KB; 7.8s Lua: image build 404 ms; 7.8s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  55 KB: does not load  [2.1s Lua: image of 0/1 files, 36 KB; 2.1s Lua: image build 829 ms; 2.1s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  67 KB: does not load  [2.7s Lua: image of 0/1 files, 65 KB; 2.7s Lua: image build 1412 ms; 2.7s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  73 KB: does not load  [3.1s Lua: image of 0/1 files, 82 KB; 3.1s Lua: image build 1746 ms; 3.1s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  76 KB: loads, holds 7176 bytes  [3.1s Lua: image of 1/1 files, 93 KB; 3.1s Lua: image build 2074 ms]
+needs 76 KB (fails at 73 KB), image rebuilt each try
+### v1
+== v1 build time at 120 KB
+build 0: 2091 ms, loaded
+build 1: 2074 ms, loaded
+build 2: 2079 ms, loaded
+3 builds: min 2074 median 2079 max 2091 ms
+== v1 build heap
+  80 KB: loads, holds 7176 bytes  [9.5s Lua: image of 1/1 files, 93 KB; 9.5s Lua: image build 2078 ms]
+  30 KB: does not load  [8.3s Lua: image of 0/1 files, 21 KB; 8.3s Lua: image build 564 ms; 8.3s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  55 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 93 KB; 3.5s Lua: image build 2075 ms]
+  42 KB: does not load  [9.4s Lua: image of 0/1 files, 82 KB; 9.4s Lua: image build 1764 ms; 9.4s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7176 bytes  [3.7s Lua: image of 1/1 files, 93 KB; 3.7s Lua: image build 2087 ms]
+  45 KB: does not load  [9.3s Lua: image of 0/1 files, 82 KB; 9.3s Lua: image build 1760 ms; 9.3s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+needs 48 KB (fails at 45 KB), image rebuilt each try
+### v2
+== v2_trim256 build time at 120 KB
+build 0: 2086 ms, loaded
+build 1: 2072 ms, loaded
+build 2: 2079 ms, loaded
+3 builds: min 2072 median 2079 max 2086 ms
+== v2_trim256 build heap
+  80 KB: loads, holds 7176 bytes  [9.3s Lua: image of 1/1 files, 94 KB; 9.3s Lua: image build 2081 ms]
+  30 KB: does not load  [9.0s Lua: image of 0/1 files, 65 KB; 9.0s Lua: image build 1438 ms; 9.0s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  55 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 94 KB; 3.5s Lua: image build 2083 ms]
+  42 KB: does not load  [8.9s Lua: image of 0/1 files, 65 KB; 8.9s Lua: image build 1435 ms; 9.0s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7176 bytes  [3.8s Lua: image of 1/1 files, 94 KB; 3.8s Lua: image build 2078 ms]
+  45 KB: loads, holds 7176 bytes  [9.6s Lua: image of 1/1 files, 94 KB; 9.6s Lua: image build 2089 ms]
+needs 45 KB (fails at 42 KB), image rebuilt each try
+### v3
+== v3_trim128 build time at 120 KB
+build 0: 2094 ms, loaded
+build 1: 2074 ms, loaded
+build 2: 2094 ms, loaded
+3 builds: min 2074 median 2094 max 2094 ms
+== v3_trim128 build heap
+  80 KB: loads, holds 7176 bytes  [9.3s Lua: image of 1/1 files, 94 KB; 9.3s Lua: image build 2091 ms]
+  30 KB: does not load  [9.0s Lua: image of 0/1 files, 65 KB; 9.0s Lua: image build 1441 ms; 9.0s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  55 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 94 KB; 3.5s Lua: image build 2089 ms]
+  42 KB: does not load  [9.0s Lua: image of 0/1 files, 65 KB; 9.0s Lua: image build 1436 ms; 9.0s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  48 KB: loads, holds 7176 bytes  [3.6s Lua: image of 1/1 files, 94 KB; 3.6s Lua: image build 2098 ms]
+  45 KB: loads, holds 7176 bytes  [9.7s Lua: image of 1/1 files, 94 KB; 9.7s Lua: image build 2093 ms]
+needs 45 KB (fails at 42 KB), image rebuilt each try
+### v2, 200 KB program
+/tmp/claude-1000/s/512742464708/scratchpad/lp200/large_program.lua: 209060 bytes
+== v2 200KB build time at 120 KB
+build 0: 3874 ms, loaded
+build 1: 5018 ms, loaded
+build 2: 5021 ms, loaded
+3 builds: min 3874 median 5018 max 5021 ms
+== v2 200KB build heap
+ 130 KB: loads, holds 7139 bytes  [16.3s Lua: image of 1/1 files, 222 KB; 16.3s Lua: image build 5017 ms]
+  30 KB: does not load  [3.1s Lua: image of 0/1 files, 69 KB; 3.1s Lua: image build 1691 ms; 3.1s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  80 KB: does not load  [Lua: Insufficent memory loading /APM/scripts/large]
+ 105 KB: loads, holds 7139 bytes  [7.0s Lua: image of 1/1 files, 222 KB; 7.0s Lua: image build 5003 ms]
+  92 KB: loads, holds 7139 bytes  [6.8s Lua: image of 1/1 files, 222 KB; 6.8s Lua: image build 5045 ms]
+  86 KB: loads, holds 7139 bytes  [6.6s Lua: image of 1/1 files, 222 KB; 6.6s Lua: image build 5031 ms]
+  83 KB: loads, holds 7139 bytes  [6.7s Lua: image of 1/1 files, 222 KB; 6.7s Lua: image build 5022 ms]
+needs 83 KB (fails at 80 KB), image rebuilt each try
+
+[exited with code 0]
