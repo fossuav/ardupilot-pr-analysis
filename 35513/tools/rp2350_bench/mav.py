@@ -12,6 +12,9 @@
   mav.py arm|disarm               forced
   mav.py reboot
   mav.py watch SECS               print STATUSTEXT and the armed state
+
+The bridge's TCP port is 5770, or MAV_PORT from the environment; every tool
+here connects through this module, so MAV_PORT=5795 tool.py works for all.
 """
 import json
 import logging
@@ -22,7 +25,7 @@ import time
 from pymavlink import mavutil
 from pymavlink.mavftp import MAVFTP
 
-PORT = 5770
+PORT = int(os.environ.get("MAV_PORT", 5770))
 MAV = mavutil.mavlink
 FORCE = 21196
 
