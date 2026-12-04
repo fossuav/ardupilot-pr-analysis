@@ -1,0 +1,46 @@
+## before beb7d760 (heap) 2026-12-04 21:58:21
+0    0.6 Scripting: stopped
+0    1.6 Scripting: restarted
+0    2.3 BV: start bench
+0   11.0 BV bench arith min 7322.0 med 8823.0 us
+0   11.0 BV bench calls min 8814.0 med 9974.0 us
+0   11.0 BV bench table min 10396.0 med 11098.0 us
+0   11.0 BV bench bigfn min 1927.0 med 3195.0 us
+0   11.0 BV bench fns200 min 6517.0 med 7209.0 us
+0   11.0 BV: done bench sink 4285542.0
+1    1.0 Scripting: stopped
+1    1.9 Scripting: restarted
+1    2.6 BV: start bench
+1   11.3 BV bench arith min 7238.0 med 8806.0 us
+1   11.3 BV bench calls min 8299.0 med 9904.0 us
+1   11.3 BV bench table min 10466.0 med 10897.0 us
+1   11.3 BV bench bigfn min 1911.0 med 3118.0 us
+1   11.3 BV bench fns200 min 6561.0 med 7834.0 us
+1   11.4 BV: done bench sink 4285542.0
+2    0.9 Scripting: stopped
+2    1.9 Scripting: restarted
+2    2.6 BV: start bench
+2   11.9 BV bench arith min 7181.0 med 8712.0 us
+2   11.9 BV bench calls min 8414.0 med 9862.0 us
+2   11.9 BV bench table min 10509.0 med 10895.0 us
+2   11.9 BV bench bigfn min 1922.0 med 3112.0 us
+2   11.9 BV bench fns200 min 6485.0 med 7748.0 us
+2   11.9 BV: done bench sink 4285542.0
+3    0.9 Scripting: stopped
+3    1.9 Scripting: restarted
+3    2.6 BV: start bench
+3   11.1 BV bench arith min 7199.0 med 8743.0 us
+3   11.1 BV bench calls min 9408.0 med 9802.0 us
+3   11.1 BV bench table min 10414.0 med 10931.0 us
+3   11.1 BV bench bigfn min 1928.0 med 2165.0 us
+3   11.1 BV bench fns200 min 6525.0 med 7955.0 us
+3   11.2 BV: done bench sink 4285542.0
+4    0.9 Scripting: stopped
+4    1.9 Scripting: restarted
+4    2.7 BV: start bench
+4   11.3 BV bench arith min 7151.0 med 8854.0 us
+4   11.3 BV bench calls min 8614.0 med 10053.0 us
+4   11.4 BV bench table min 10546.0 med 11063.0 us
+4   11.4 BV bench bigfn min 1887.0 med 2970.0 us
+4   11.4 BV bench fns200 min 6245.0 med 7361.0 us
+4   11.4 BV: done bench sink 4285542.0

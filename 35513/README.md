@@ -13,7 +13,11 @@ those fixes as fixup commits, its tree the PR's own.
 Goal set 2026-12-02: run a 200 KB Lua program within the RAM an RP2350 has
 for scripting, generic to any board. On 2026-12-04 the RAM cache came out
 of the PR, with its plumbing commit `a1ac438582`, after the RP2350 bench
-below ("RP2350 bench", Decision).
+below ("RP2350 bench", Decision). Head `564cb23d39` from 2026-12-04, 18
+commits: the 13 left after that, two that cut the image build's heap
+(`e4dc3a6fa8`, `51d9533ca1`) and three that keep AP_Param's parameter
+count as a script adds parameters (`900c3e7bf7`, `7b1d82ac59`, test
+`564cb23d39`).
 
 ## What and why
 
@@ -50,6 +54,14 @@ runs them from it:
   keeps copies of the busiest functions, for flash that is slow to execute
   from (RP2350 XIP). Taken out of the PR on 2026-12-04; see "RP2350
   bench" below.
+- Added 2026-12-04, apart from images: `add_param()` no longer throws
+  away AP_Param's cached parameter count. It adjusts a current count by
+  one for a hidden parameter made visible, and leaves a stale one to the
+  recount already due (`7b1d82ac59`). Before, the IO thread recounted
+  every parameter after each one a script added, 364 ms a recount on an
+  RP2350 at a higher priority than scripting, so a script adding 52 took
+  20 s to load (from the commit message; measured below, 19.86 s ->
+  0.93 s).
 
 ## Measured
 
@@ -195,11 +207,52 @@ With images on at `ad5f1b14eb`: CubeOrange copter with `SPARE_FLASH_KB
 ## RP2350 bench (2026-12-04)
 
 Written on 2026-12-04 apart from the record above, and joined to it the
-same day when the two histories were rebased together; the PR then had
-`1fa845dd2e`'s 15 commits, cache included (see Builds). It records the
-RP2350 measurements the PR description left open
+same day when the two histories were rebased together. Conclusions,
+Decision and Benchmark results were taken on `1fa845dd2e`'s 15 commits,
+cache included (see Builds); the other subsections name their own heads.
+It records the RP2350 measurements the PR description left open
 ("the RP2350, where it is still to be measured"). All are bench measurements
 on hardware (no flight), taken 2026-12-04.
+
+### Back to back on the RP2350 (2026-12-04, PR head 564cb23d39)
+
+The RP2350 branch (#32995) at `beb7d760b8` against the same commit with the
+PR's 18 commits on top (`b564c49a73`, the PR at `564cb23d39`; 17 identical
+by `git range-diff`, one with a resolved context line), images on. Both on
+one RPI_UAVFC Copter, flashed one after the other, with the same parameters
+(`SCR_HEAP_SIZE 122880`, `SCR_VM_I_COUNT 1000000`) and nothing else in
+`/APM/scripts`. No bench-only code in either build.
+
+| | before | after |
+|---|---|---|
+| firmware | 1,420,556 B | 1,427,744 B (+7,188) |
+| 79 KB program: heap to load | does not load (120, 132 KB run out; 140 KB cannot be allocated) | 12 KB (fails at 8) |
+| its heap once loaded | - | 7,176 B |
+| heap to build its image, once per change | - | 46 KB (fails at 43) |
+| its first run | - | 1.7-3.0 ms |
+| script adding 52 parameters as it loads | 19.86 s | 0.93 s |
+| VM benchmark: heap held | 93,751 B | 19,352 B |
+| arith (median of 5 restarts' best) | 7,199 us | 7,118 us (-1.1%) |
+| calls | 8,614 us | 8,573 us (-0.5%) |
+| table | 10,466 us | 10,382 us (-0.8%) |
+| bigfn (one 14 KB function) | 1,922 us | 2,614 us (+36%) |
+| fns200 (200 small functions) | 6,517 us | 11,755 us (+80%) |
+
+- The 79 KB program is `lua_large_program.py --size-kb 70` (79,473 bytes,
+  built from applets). Its 37 `add_param` calls are inside functions its
+  load does not call, so its first run does not show the parameter fix;
+  `params52.lua` does: `add_table` and 52 `add_param` at load, timed in
+  the script. Before, each add made the IO thread recount every parameter
+  (364 ms on this board, at a higher priority than scripting); after, one
+  recount for `add_table`, then about 10 ms an add.
+- The speed rows match the earlier runs below (arith +1%, calls +2%, table
+  -1%, bigfn +35%, fns200 +84%): code that fits the 16 KB XIP cache runs
+  at heap speed from the image, code that does not pays for it.
+- Raw output: `results/b2b/` (`vm_before.txt`, `vm_after.txt`,
+  `lp70_after_load.txt`, `lp70_after_build.txt`, `other.txt`); script
+  `tools/rp2350_bench/params52.lua`.
+- The board was put back on `72047fff` with its parameters (checked
+  against a backup) and `LED_roll.lua`, `SCR_ENABLE 0`.
 
 ### Conclusions
 

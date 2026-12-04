@@ -1,0 +1,19 @@
+# RPI_UAVFC back to back, 2026-12-04: before beb7d760b8 (RP2350 branch), after b564c49a73
+# (beb7d760b8 + PR #35513's 18 commits to 564cb23d39, AP_SCRIPTING_LUA_IMAGE_ENABLED=1)
+# firmware size: before 1420556 B, after 1427744 B
+
+== params52.lua (add_table + 52 add_param at load, timed in the script), SCR_DEBUG_OPTS 0
+before: PRM 52 params added in 19861730 us; 19849911 us
+after:  PRM 52 params added in 942136 us; 933534 us; 927004 us; 930477 us
+
+== 79 KB program (lua_large_program.py --size-kb 70), before, heap_needed.py
+ 140 KB: does not load  [Scripting: Unable to allocate memory]
+ 132 KB: does not load  [Lua: Insufficent memory loading /APM/scripts/large]
+ 120 KB: does not load  [Lua: Insufficent memory loading /APM/scripts/large]
+
+== 79 KB program, after, first run from the image (SCR_DEBUG_OPTS 2, 120 KB heap)
+Lua: Time: 2766 / 3012 / 1685 us, Mem: 6587 + 2048; "LARGE_PROGRAM: loaded 12 functions"
+
+== VM benchmark heap held after "BV: done" (SCR_DEBUG_OPTS 2), 120 KB heap
+before: 93751 B
+after:  19352 B (image of 1/1 files, 84 KB)

@@ -1,0 +1,46 @@
+## after b564c49a (image) 2026-12-04 22:06:39
+0    0.8 Scripting: stopped
+0    1.7 Scripting: restarted
+0    2.0 BV: start bench
+0   11.7 BV bench arith min 7032.0 med 8748.0 us
+0   11.7 BV bench calls min 9410.0 med 9922.0 us
+0   11.7 BV bench table min 10385.0 med 10837.0 us
+0   11.7 BV bench bigfn min 2585.0 med 3899.0 us
+0   11.7 BV bench fns200 min 11551.0 med 13315.0 us
+0   11.7 BV: done bench sink 4285542.0
+1    1.0 Scripting: stopped
+1    1.9 Scripting: restarted
+1    2.2 BV: start bench
+1   11.1 BV bench arith min 7142.0 med 8742.0 us
+1   11.1 BV bench calls min 8597.0 med 10022.0 us
+1   11.1 BV bench table min 10382.0 med 10842.0 us
+1   11.1 BV bench bigfn min 2587.0 med 3907.0 us
+1   11.1 BV bench fns200 min 11756.0 med 13204.0 us
+1   11.2 BV: done bench sink 4285542.0
+2    1.0 Scripting: stopped
+2    1.9 Scripting: restarted
+2    2.2 BV: start bench
+2   11.7 BV bench arith min 7078.0 med 8561.0 us
+2   11.7 BV bench calls min 8503.0 med 9798.0 us
+2   11.7 BV bench table min 10339.0 med 10861.0 us
+2   11.7 BV bench bigfn min 2655.0 med 4008.0 us
+2   11.7 BV bench fns200 min 11755.0 med 13326.0 us
+2   11.7 BV: done bench sink 4285542.0
+3    0.9 Scripting: stopped
+3    1.9 Scripting: restarted
+3    2.2 BV: start bench
+3   12.3 BV bench arith min 7173.0 med 8747.0 us
+3   12.3 BV bench calls min 8420.0 med 9893.0 us
+3   12.3 BV bench table min 10408.0 med 10715.0 us
+3   12.3 BV bench bigfn min 2672.0 med 3953.0 us
+3   12.3 BV bench fns200 min 11830.0 med 13446.0 us
+3   12.3 BV: done bench sink 4285542.0
+4    0.9 Scripting: stopped
+4    1.8 Scripting: restarted
+4    2.1 BV: start bench
+4   11.1 BV bench arith min 7118.0 med 8601.0 us
+4   11.1 BV bench calls min 8573.0 med 9848.0 us
+4   11.1 BV bench table min 10380.0 med 10917.0 us
+4   11.1 BV bench bigfn min 2614.0 med 3972.0 us
+4   11.1 BV bench fns200 min 11582.0 med 12825.0 us
+4   11.2 BV: done bench sink 4285542.0

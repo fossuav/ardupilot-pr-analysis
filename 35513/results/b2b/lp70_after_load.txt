@@ -1,0 +1,7 @@
+ 120 KB: loads, holds 7176 bytes  [3.5s Lua: image of 1/1 files, 94 KB]
+  12 KB: loads, holds 7176 bytes  []
+loads in the lowest heap tried, 12 KB
+  12 KB: loads, holds 7176 bytes  []
+   4 KB: does not load  []
+   8 KB: does not load  []
+needs 12 KB (fails at 8 KB)
