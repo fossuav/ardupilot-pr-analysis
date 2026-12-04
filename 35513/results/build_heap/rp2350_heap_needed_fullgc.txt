@@ -1,0 +1,7 @@
+  80 KB: loads, holds 7176 bytes  [15.3s Lua: image of 1/1 files, 93 KB]
+  40 KB: does not load  [8.3s Lua: image of 0/1 files, 65 KB; 8.3s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  60 KB: loads, holds 7176 bytes  [4.5s Lua: image of 1/1 files, 93 KB]
+  50 KB: loads, holds 7176 bytes  [9.3s Lua: image of 1/1 files, 93 KB]
+  45 KB: does not load  [11.2s Lua: image of 0/1 files, 82 KB; 11.2s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+  47 KB: does not load  [4.0s Lua: image of 0/1 files, 82 KB; 4.0s Lua: 1 files short of memory, increase SCR_HEAP_SI; Lua: Insufficent memory loading /APM/scripts/large]
+needs 50 KB (fails at 47 KB), image rebuilt each try

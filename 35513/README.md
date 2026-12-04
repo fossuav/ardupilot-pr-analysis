@@ -244,6 +244,48 @@ it `a1ac438582`, which only routed a function's code and constants through
 macros so the cache could substitute them. The measurements above are left
 as taken.
 
+### Build heap profile (2026-12-04, after the cache came out)
+
+Building the image of the 79 KB program needs a 77 KB heap on the RP2350
+and 67 KB in SITL, though it runs in 16 KB. A bench-only profiler
+(`a41ec4b406` on branch `lua-image-buildprof`, `d5446a8a9a` on
+`rp2350-lua-buildprof`) writes `lbp.csv` at every function handed to the
+image: heap in use, the highest point and largest single allocation since
+the last line, and what the live objects hold. It takes a full collection
+first (always on the board, with `LBP_FULLGC` in SITL), so each line is
+the live set.
+
+| | SITL (64-bit) | RP2350 |
+|---|---|---|
+| Heap the build needs, as the PR stands | 67 KB | 77 KB (fails at 74) |
+| Same, with a full collection at each hand-off | 67 KB | 50 KB (fails at 47) |
+| Lua's own peak, full collection at each hand-off | 65.8 KB | 41.9 KB |
+| Largest live set at a hand-off | 49.2 KB | 31.5 KB |
+| Largest single allocation at the peak | 16,384 B | 10,240 B |
+
+- The peak is the live set plus the compiler's scanner/constant table
+  (`ls->h`) growing from 256 to 512 nodes: every jump of more than ~10 KB
+  comes with that one allocation (512 nodes x 32 B in SITL, x 20 B on the
+  board), and the table is 1-2 KB again after the next trim. `trimscanner()`
+  only empties it once it has reached `LUA_IMAGE_TRIM_NODES` (512), so it
+  always grows to that first, holding the old array during the rehash.
+- On the board 27 KB of the 77 is garbage left between collections. In
+  SITL it costs nothing, as the emergency collection on a failed allocation
+  reclaims it and the byte-counted heap never fragments; on the board that
+  collection leaves holes, and the 10 KB node array needs a contiguous
+  block. A full collection per hand-off made no difference in SITL (67 KB
+  with and without), which was first read as "no garbage"; the board shows
+  otherwise. Its cost in build time was not measured.
+- The rest of the 50 KB is ~8 KB of allocator overhead over Lua's 41.9 KB.
+- Live set on the board at its largest (report 70, line 2306): open
+  functions 10.3 KB (mostly the open applet: 322 constants, 4 KB of
+  constant array at capacity 512), strings 7.9 KB, the scanner table
+  5.2 KB, the builder's userdata 4.3 KB (1024 string buckets of 4 B, sized
+  from the source at 128 B a bucket), global string table 1 KB.
+- Raw lines: `results/build_heap/` (`rp2350_fullgc.csv`, `sitl_fullgc.csv`,
+  `rp2350_heap_needed_fullgc.txt`); `tools/rp2350_bench/lbp_summary.py`
+  summarises one.
+
 ### Benchmark results
 
 `bench_vm.lua` from `tools/rp2350_bench/make_bench.py` (defaults): the five
