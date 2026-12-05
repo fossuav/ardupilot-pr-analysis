@@ -13,6 +13,15 @@ e87d40e0f3 after the pre-submission review was squashed in (2026-12-04
 - `c7661045c6` AP_HAL_ChibiOS: keep the EKF3 covariance prediction in RAM
   on H730 (new, from the review)
 
+State 2026-12-05: CI 112 of 112 checks pass at `c7661045c6`. AP-Review
+ACCEPT at `c7661045c6` (2026-12-04 21:44): matches the old code to
+rounding, the unit test catches seeded errors; it did not re-run Replay,
+the autotests or the bench timing. Size bot: -20,120 B on Durandal and
+MatekH743-bdshot, -20,104 MambaH743v4, -14,508 KakuteF7, -14,488
+Pixhawk1-1M, about -21,240 disco. No human review yet. timtuxworth
+(2026-12-04 23:33) suggested "a couple of renode tests"; Andy asked what
+renode would cover beyond the existing tests (23:49); no answer yet.
+
 Drafts: `commit-msg-*-draft.txt` (as committed) and
 `pr-description-draft.md`. Replay A/B re-run at the reviewed head
 (`5cdbd3f87c`, tree identical to `c7661045c6`): zero difference in every
