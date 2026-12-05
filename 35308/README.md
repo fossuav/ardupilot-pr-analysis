@@ -129,3 +129,18 @@ not corrected for the EKF's gyro bias, and is taken at arrival while the
 flow is back-dated by `EK3_FLOW_DELAY` - both as master's newest-sample path
 was. It also notes the 100 Hz Replay check runs with zero flow offsets, so
 it covers the averaging but not Z; Z's evidence is the fleet Replay.
+
+## 2026-12-05: both code commits flown, SFD-O4 log114 (tier 1, 1b)
+
+First flight audited with this PR (the SFD beta at `69aede6522`, a GPS
+acro with the flow lane on core 1; the beta has carried it since
+2026-11-20). Replay with each reverted at the tip: without the averaging
+(`e9ceac93ec`) core 1 differs from take-off, by up to 2.0 m/s, 21 m and
+8 m of AGL KF height; without the Z rate (`1361a2f678`) by at most 3 mm/s
+and 2 cm. So both have flown, and the Z rate can fold into the averaging
+commit, with `ed842aef96` into `c25c9811aa`.
+
+The flow lane against the GPS lane over the acro: median 1.17 m/s with
+the averaging and without, p95 4.30 against 4.12, max 7.11 against 6.73,
+yaw p95 6.75 against 5.49 deg. One flight whose cores diverge once they
+differ, so no verdict either way next to the fleet Replay above.

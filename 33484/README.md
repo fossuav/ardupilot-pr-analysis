@@ -2049,3 +2049,15 @@ EK3_FlowAxisLockoutRecovery and OpticalFlowTiltNoTimeout pass here, and at
 #35312's head EK3_FlowAxisLockoutRecovery, OSDEKFLanes,
 EK3_FlowVelocityAtAidingStart and #34941's three tilt tests. Pushed
 `255fe24724` -> `2d41aa6397` (force).
+
+## 2026-12-05: the restart after a spell flown, SFD-O4 log114 (tier 1b)
+
+A GPS acro with the flow lane on core 1, 38 % of it past 45 deg of tilt,
+on the SFD beta at `69aede6522`. Replay without `14b992c7ca` (with
+`3eca060946`'s dip-only restart in its place, or with neither) detects
+three more lockouts after tilt spells, each "flow recovery deferred, range
+stale" above the range finder; no state differs, as each would have been
+deferred. So the spell restart acted and removed three false lockouts;
+`3eca060946` and `14b992c7ca` can fold into `3838e6a196`, and their tests
+into `59cdee1b11`, at the next restack of #34630, #35147, #35307 and
+#35312. `3e9dde14e1` and `8bc7c75b9e` ran with no difference.
