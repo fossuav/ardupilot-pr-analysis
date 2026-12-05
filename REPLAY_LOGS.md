@@ -101,7 +101,7 @@ Recorded so nobody looks for one. "No log" here is a conclusion, not a gap.
 | [33338](33338/) | closed experiment |
 | [33497](33497/) | needs a DroneCAN flow node, which SITL does not have |
 | [34363](34363/) | logging only, no estimator behaviour |
-| [35550](35550/) | a refactor with no defect to expose. Checked instead as a regression set: seven real flights (O4-log94, log200, log18, log5, log66, log7, throw-log13) and a SITL Plane log give identical EKF3 outputs and variances in double precision at `5cdbd3f87c` (tree of `c7661045c6`), 2026-12-04 |
+| [35550](35550/) | a refactor with no defect to expose. Checked instead as a regression set: seven real flights (O4-log94, log200, log18, log5, log66, log7, throw-log13) and a SITL Plane log give identical EKF3 outputs and variances in double precision at `5cdbd3f87c` (tree of `c7661045c6`), 2026-12-04. **Flown 2026-12-05** on the RP2350 quad (its log18 and log19 of that day, `STAT_BOOTCNT` 60 and 63, not the log18 above): single-precision Replay with and without the PR's commits (patch-identical to `c7661045c6`) within 2.9 mm and 0.01 in any test ratio, the flight's EKF failsafes at the same times; see `32995/bench-2026-12-05.md` |
 
 Two entries above say "not applicable" rather than "no log", because a log
 does exist and Replay still cannot answer:

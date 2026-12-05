@@ -22,6 +22,24 @@ Pixhawk1-1M, about -21,240 disco. No human review yet. timtuxworth
 (2026-12-04 23:33) suggested "a couple of renode tests"; Andy asked what
 renode would cover beyond the existing tests (23:49); no answer yet.
 
+**2026-12-05, flown:** the Copter quad flew alpha2 `8d7e3988` (RP2350,
+#32995) with this PR's two `AP_NavEKF3` commits, patch-identical to
+`c7661045c6`: two flights in Acro and Loiter, its logs 18 and 19
+(`STAT_BOOTCNT` 60 and 63), single precision EKF, GPS and compass. Replay
+built with `--ekf-single`, with and without the two commits, differs on
+both flights by at most 2.9 mm in position, 1.3 mm/s in velocity and 0.01
+in any angle or test ratio, over 24,932 and 26,934 `XKF1`-`XKF4` records.
+The flight's two EKF velocity failsafes, from the receiver's speed
+accuracy in hard Acro, come at the same times in both builds. Free heap in
+flight was 15.7 KB above the quad's 2026-11-07 flight, in line with the
+bench's 15.4 KB, but the build changed in other ways too, so the PR quotes
+the bench figure. Detail in `../32995/bench-2026-12-05.md`, sections 1
+and 3. Added to the PR description's testing section, with a
+three-sentence comment
+(https://github.com/ArduPilot/ardupilot/pull/35550#issuecomment-7444331465),
+as a description edit notifies no one and timtuxworth's "such critical
+code" point is still open.
+
 Drafts: `commit-msg-*-draft.txt` (as committed) and
 `pr-description-draft.md`. Replay A/B re-run at the reviewed head
 (`5cdbd3f87c`, tree identical to `c7661045c6`): zero difference in every
