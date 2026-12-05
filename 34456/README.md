@@ -634,3 +634,12 @@ Merged to master on 2026-11-26 (14:28Z) as eight commits, `1d6194993f` to
 `ee87dc0c30`, patch-identical to the head. #35366's test conflicted with
 its test and was rebased onto master on 2026-11-27. SFD refresh5 carries
 it in prs.txt's merged list.
+
+## 2026-12-05: the refusal in flight, SFD-O4 log114 (tier 1)
+
+First flight of the merged version, on the SFD beta (`69aede65`), with
+`EK3_SRC_OPTIONS` 8 and an RC switch still on `RCx_OPTION` 90. Twice in
+acro the pilot moved it to set 2 and back: "EKF Source Set 2 refused:
+check EK3_SRC_OPTIONS", then "Source Set 1 refused", and `XKF4.PI` stayed
+0 for the whole flight, so the lane did not move. Picking the lane in
+flight is #35366's switch, which this flight did not have set up.
