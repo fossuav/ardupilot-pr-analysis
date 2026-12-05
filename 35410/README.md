@@ -11,6 +11,15 @@ disarmed its rate logic flooded the GCS with "Rate CPU" messages. Bench
 only, on an RP2350 quad; no STM32 hardware run, no flight. Carried on the
 alpha2 branch from `6d5570e1d2`, after #35358.
 
+**2026-12-05, flown in part:** the flight wing flew alpha2 `8d7e3988`
+(RP2350, #32995) with this PR's three commits, patch-identical to
+`a8e43601f2`, and OneShot elevons (`ONESHOT_MASK` 20) driven from Plane's
+main loop. Over five logs in FBWA and TAKEOFF both elevons followed their
+commands throughout (`../32995/bench-2026-12-05-wing.md`). The last launch
+crashed from Plane's fixed-wing input shaping (#35564), not the outputs.
+The rate-thread part, which is what the PR is for, needs OneShot motors on
+Copter or QuadPlane and has not flown. Added to the PR description.
+
 ## Conclusion
 
 A push from the fast rate loop no longer waits. It writes its widths under
