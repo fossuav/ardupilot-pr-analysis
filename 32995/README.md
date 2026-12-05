@@ -2,6 +2,66 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-05, squash:** pushed as `8d92a7ba72`, 100 commits, where
+`dddd252319` had 119. The tree is byte-identical, and `git diff` is empty.
+Review fixes, notes and docs went into the commits they amend, and three
+ChibiOS pin bumps became one pin, #113's head `ed1d9582b3`, at #1. The
+fold map, old number into old number:
+
+- 57 and 117 into 1; 53 into 8; 52 into 11; 63 into 13; 54 into 32;
+- 78 into 34, which now says it changes one DShot instruction;
+- 56 into 55; 64 and 66 into 60; 67 into 65; 70 into 69;
+- 95, 96 and 97 into 86, reworded; 102 into 100; 111 into 110;
+- 115 into 113; 116 into 114.
+
+The old head is local branch `pre-squash/rp2350-v5-squashed-20261205`.
+
+Checked before the push:
+
+- Every commit whose files feed a build built with no warnings:
+  - RPI_UAVFC copter and plane at 60 commits from #29;
+  - Pico2 copter at 62 and Laurel copter at 61;
+  - SITL copter at 51;
+  - the RPI_UAVFC bootloader at 27, and Pico2's and Laurel's at their
+    first and last.
+
+  The commits skipped touch only docs, tools or the committed bootloader
+  binaries.
+- STM32 output is byte-identical to master `caa5f0d272` at the new #1
+  (the newer pin), #13 (the SPI fold) and #76 (old #87, the end of the
+  STM32-neutral range): MatekH743 and MatekF405 copter, and the
+  CubeRedPrimary bootloader, all with `--consistent-builds`.
+- `git range-diff`: 85 commits identical, 14 changed by a fold, 20
+  absorbed.
+
+The per-commit builds were run with `tools/commit_sweep.py`: one
+worktree per board, incremental builds, and a commit list from
+`git rev-list --reverse`. The STM32 checks were plain `--consistent-builds`
+builds hashed at each commit.
+
+**2026-12-05, flights:** alpha2 `8d7e3988`, carrying the PR at
+`dddd252319`, flew on the Copter quad, and on the flight wing in the first
+Plane flights on the port. See [bench-2026-12-05.md](bench-2026-12-05.md)
+and [bench-2026-12-05-wing.md](bench-2026-12-05-wing.md). The port was
+clean on both. These commits now have flight evidence:
+
+- RXDELAY 3: #117-#118.
+- The log buffer cap with scripting on: #73-#74, 64 KB in flight.
+- Copter's loop rate from the hwdef: #81-#82.
+- Outputs 5 and 8 as NeoPixels: #107-#108.
+- OneShot elevons: #112.
+- Output 8 at function 0 at boot: #113-#114. Whether the buzzer sounded
+  was not checked.
+- Plane's SRAM placement: #87.
+
+The quad had two EKF velocity failsafes in hard Acro. They came from the
+GPS receiver's speed accuracy, and single-precision Replay gives the same
+failsafes without #35550. The wing's last launch crashed: in a
+near-vertical hand launch, the Euler roll read past 90 deg, and Plane's
+fixed-wing pitch input shaping (upstream `7e7960e032`) reset to
+error/tau. Its target then overshot to -67 deg. That is upstream, not the
+port.
+
 **2026-11-27, evening:** rebased onto master `caa5f0d272`, 265 commits
 on from `321896137f`, so CI runs again: PR head `beb7d760b8`, 116
 commits, the old head kept as local branch
@@ -419,6 +479,16 @@ commits used to make.
   All three are `815f847a85`, under the `[arduplane]` marker of
   `5c1eacaf48`..`4f20652cea`; the elevons follow Plane's mix to the
   pins.
+- [bench-2026-12-05.md](bench-2026-12-05.md) - the Copter quad on alpha2
+  `8d7e3988`. The port was clean, the notch did -29 to -45 dB in the air,
+  and #35550's 15 KB of heap shows in flight. Two EKF velocity failsafes in hard Acro
+  came from the receiver's speed accuracy on 9 satellites. Replay gives
+  them with and without #35550.
+- [bench-2026-12-05-wing.md](bench-2026-12-05-wing.md) - the first Plane
+  flights on the port, on the flight wing. The port was clean, with
+  OneShot elevons. A near-vertical TAKEOFF launch crashed when the
+  fixed-wing pitch shaper, reset in the controller's "inverted" branch,
+  sent its target to -67 deg.
 
 ## Status (one line)
 
