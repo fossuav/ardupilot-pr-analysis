@@ -144,3 +144,8 @@ The flow lane against the GPS lane over the acro: median 1.17 m/s with
 the averaging and without, p95 4.30 against 4.12, max 7.11 against 6.73,
 yaw p95 6.75 against 5.49 deg. One flight whose cores diverge once they
 differ, so no verdict either way next to the fleet Replay above.
+
+Squashed and pushed 2026-12-05: `ed842aef96` -> `70e8cc8dcc`, four commits
+to two (`97e1502809` the averaging with the Z rate, `70e8cc8dcc` its test
+with the 100 Hz Replay leg), the tree unchanged. Backup
+`pre-squash/35308-1205`.
