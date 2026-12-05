@@ -1,0 +1,112 @@
+diff --git a/libraries/AP_HAL_ChibiOS/Scheduler.cpp b/libraries/AP_HAL_ChibiOS/Scheduler.cpp
+index 9b97e7d274..fa0696973f 100644
+--- a/libraries/AP_HAL_ChibiOS/Scheduler.cpp
++++ b/libraries/AP_HAL_ChibiOS/Scheduler.cpp
+@@ -470,6 +470,96 @@ bool Scheduler::in_expected_delay(void) const
+ }
+ 
+ #if HAL_MONITOR_THREAD_ENABLED
++// STALL DEBUG (scratch, not for commit): where is the main thread while the loop is stuck
++struct stall_sample {
++    uint32_t up_ms;
++    uint32_t delay_ms;
++    int16_t task;
++    uint16_t mavmsg;
++    uint8_t state;
++    uint8_t owner_state;
++    uint32_t pc, lr;
++    char owner[12];
++    uint8_t n;
++    uint32_t addr[28];
++};
++static stall_sample stall_samples[2];
++static uint8_t stall_nsamples;
++static uint32_t stall_last_report_ms;
++
++static bool stall_is_code(uint32_t w)
++{
++    if ((w & 1U) == 0) {
++        return false;
++    }
++    return (w >= 0x10010000U && w < 0x10143500U) || (w >= 0x20000000U && w < 0x20014370U) ||
++           (w >= 0x20080120U && w < 0x200818d0U);
++}
++
++static uint8_t stall_scan(thread_t *tp, uint32_t *out, uint8_t max)
++{
++    const uint32_t *sp = (const uint32_t *)tp->ctx.sp;
++    const uint32_t *end = (tp == get_main_thread()) ? (const uint32_t *)&__main_thread_stack_end__ : (const uint32_t *)tp;
++    uint8_t n = 0;
++    for (uint16_t i = 0; i < 1024 && sp + i < end && n < max; i++) {
++        const uint32_t w = sp[i];
++        if (stall_is_code(w)) {
++            out[n++] = w;
++        }
++    }
++    return n;
++}
++
++static void stall_record(uint32_t now, uint32_t loop_delay)
++{
++    if (stall_nsamples >= ARRAY_SIZE(stall_samples)) {
++        return;
++    }
++    stall_sample &s = stall_samples[stall_nsamples++];
++    s.up_ms = now;
++    s.delay_ms = loop_delay;
++    s.task = hal.util->persistent_data.scheduler_task;
++    s.mavmsg = hal.util->persistent_data.last_mavlink_msgid;
++    thread_t *mt = get_main_thread();
++    chSysLock();
++    s.state = mt->state;
++    const struct port_extctx *ctx = mt->ctx.sp;
++    if (ctx != nullptr) {
++        s.pc = ctx->pc;
++        s.lr = ctx->lr_thd;
++    }
++    thread_t *scan = mt;
++    if (mt->state == CH_STATE_WTMTX && mt->u.wtmtxp != nullptr && mt->u.wtmtxp->owner != nullptr) {
++        scan = mt->u.wtmtxp->owner;
++        s.owner_state = scan->state;
++        strncpy(s.owner, scan->name ? scan->name : "?", sizeof(s.owner) - 1);
++    }
++    s.n = stall_scan(mt, s.addr, 20);
++    if (scan != mt) {
++        s.n += stall_scan(scan, &s.addr[s.n], 8);
++    }
++    chSysUnlock();
++}
++
++static void stall_report(uint32_t now)
++{
++    if (stall_nsamples == 0 || now - stall_last_report_ms < 10000) {
++        return;
++    }
++    stall_last_report_ms = now;
++    for (uint8_t i = 0; i < stall_nsamples; i++) {
++        const stall_sample &s = stall_samples[i];
++        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "STL%u up%lu d%lu t%d st%u m%u o%s/%u",
++                      i, (unsigned long)s.up_ms, (unsigned long)s.delay_ms, s.task, s.state, s.mavmsg, s.owner, s.owner_state);
++        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "STL%u pc %08lx lr %08lx", i, (unsigned long)s.pc, (unsigned long)s.lr);
++        for (uint8_t j = 0; j < s.n; j += 4) {
++            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "STL%u a%u %08lx %08lx %08lx %08lx", i, j,
++                          (unsigned long)s.addr[j], (unsigned long)(j+1 < s.n ? s.addr[j+1] : 0),
++                          (unsigned long)(j+2 < s.n ? s.addr[j+2] : 0), (unsigned long)(j+3 < s.n ? s.addr[j+3] : 0));
++        }
++    }
++}
++
+ void Scheduler::_monitor_thread(void *arg)
+ {
+     Scheduler *sched = (Scheduler *)arg;
+@@ -502,6 +592,10 @@ void Scheduler::_monitor_thread(void *arg)
+             continue;
+         }
+ #endif
++        if (loop_delay >= 250) {
++            stall_record(now, loop_delay);
++        }
++        stall_report(now);
+         if (loop_delay >= 200) {
+             // the main loop has been stuck for at least
+             // 200ms. Starting logging the main loop state

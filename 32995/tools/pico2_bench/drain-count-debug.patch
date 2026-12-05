@@ -1,0 +1,115 @@
+diff --git a/libraries/AP_HAL_ChibiOS/Scheduler.cpp b/libraries/AP_HAL_ChibiOS/Scheduler.cpp
+index 9b97e7d274..2233541737 100644
+--- a/libraries/AP_HAL_ChibiOS/Scheduler.cpp
++++ b/libraries/AP_HAL_ChibiOS/Scheduler.cpp
+@@ -470,6 +470,44 @@ bool Scheduler::in_expected_delay(void) const
+ }
+ 
+ #if HAL_MONITOR_THREAD_ENABLED
++// STALL DEBUG (scratch, not for commit)
++extern "C" {
++extern volatile uint32_t dbg_drain_calls, dbg_drain_full, dbg_drain_us, dbg_drain_max_us, dbg_drain_max_caller;
++extern volatile uint32_t dbg_drain_callers[4], dbg_drain_caller_calls[4];
++}
++struct drain_snap { uint32_t up_ms, delay_ms, calls, full, us; };
++static drain_snap dbg_snaps[3];
++static uint8_t dbg_nsnaps;
++static uint32_t dbg_last_report_ms;
++
++static void dbg_stall_tick(uint32_t now, uint32_t loop_delay)
++{
++    if (loop_delay >= 250 && dbg_nsnaps < 2) {
++        dbg_snaps[dbg_nsnaps++] = {now, loop_delay, dbg_drain_calls, dbg_drain_full, dbg_drain_us};
++    } else if (loop_delay < 250 && dbg_nsnaps == 2) {
++        dbg_snaps[dbg_nsnaps++] = {now, loop_delay, dbg_drain_calls, dbg_drain_full, dbg_drain_us};
++    }
++    if (now - dbg_last_report_ms < 10000) {
++        return;
++    }
++    dbg_last_report_ms = now;
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "DRN up%lu n%lu full%lu ms%lu max%lu",
++                  (unsigned long)now, (unsigned long)dbg_drain_calls, (unsigned long)dbg_drain_full,
++                  (unsigned long)(dbg_drain_us / 1000), (unsigned long)dbg_drain_max_us);
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "DRN maxc %08lx c0 %08lx:%lu c1 %08lx:%lu",
++                  (unsigned long)dbg_drain_max_caller, (unsigned long)dbg_drain_callers[0], (unsigned long)dbg_drain_caller_calls[0],
++                  (unsigned long)dbg_drain_callers[1], (unsigned long)dbg_drain_caller_calls[1]);
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "DRN c2 %08lx:%lu c3 %08lx:%lu",
++                  (unsigned long)dbg_drain_callers[2], (unsigned long)dbg_drain_caller_calls[2],
++                  (unsigned long)dbg_drain_callers[3], (unsigned long)dbg_drain_caller_calls[3]);
++    for (uint8_t i = 0; i < dbg_nsnaps; i++) {
++        const drain_snap &d = dbg_snaps[i];
++        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "SNP%u up%lu d%lu n%lu full%lu ms%lu", i,
++                      (unsigned long)d.up_ms, (unsigned long)d.delay_ms, (unsigned long)d.calls,
++                      (unsigned long)d.full, (unsigned long)(d.us / 1000));
++    }
++}
++
+ void Scheduler::_monitor_thread(void *arg)
+ {
+     Scheduler *sched = (Scheduler *)arg;
+@@ -502,6 +540,7 @@ void Scheduler::_monitor_thread(void *arg)
+             continue;
+         }
+ #endif
++        dbg_stall_tick(now, loop_delay);
+         if (loop_delay >= 200) {
+             // the main loop has been stuck for at least
+             // 200ms. Starting logging the main loop state
+diff --git a/libraries/AP_HAL_ChibiOS/UARTDriver.cpp b/libraries/AP_HAL_ChibiOS/UARTDriver.cpp
+index 2dfb6a5d2b..1d640caa85 100644
+--- a/libraries/AP_HAL_ChibiOS/UARTDriver.cpp
++++ b/libraries/AP_HAL_ChibiOS/UARTDriver.cpp
+@@ -819,7 +819,44 @@ void UARTDriver::_end()
+  * bypasses obnotify (full-buffer only) and SOF interrupt flush entirely.
+  * Worst case spins for ~80 x 125 us = 10 ms, which covers many 64-byte packets at USB FS 12 Mbit/s.
+  */
+-static bool usb_tx_poll_drain(SerialUSBDriver *sdu)
++// STALL DEBUG (scratch, not for commit): main-thread drain accounting
++extern "C" {
++volatile uint32_t dbg_drain_calls, dbg_drain_full, dbg_drain_us, dbg_drain_max_us, dbg_drain_max_caller;
++volatile uint32_t dbg_drain_callers[4], dbg_drain_caller_calls[4];
++}
++static bool dbg_drain_exhausted;
++static bool usb_tx_poll_drain_impl(SerialUSBDriver *sdu);
++
++__attribute__((noinline)) static bool usb_tx_poll_drain(SerialUSBDriver *sdu)
++{
++    if (!hal.scheduler->in_main_thread()) {
++        return usb_tx_poll_drain_impl(sdu);
++    }
++    const uint32_t caller = (uint32_t)__builtin_return_address(0);
++    const uint32_t t0 = AP_HAL::micros();
++    dbg_drain_exhausted = false;
++    const bool ret = usb_tx_poll_drain_impl(sdu);
++    const uint32_t dt = AP_HAL::micros() - t0;
++    dbg_drain_calls++;
++    dbg_drain_us += dt;
++    if (dbg_drain_exhausted) {
++        dbg_drain_full++;
++    }
++    if (dt > dbg_drain_max_us) {
++        dbg_drain_max_us = dt;
++        dbg_drain_max_caller = caller;
++    }
++    for (uint8_t i = 0; i < 4; i++) {
++        if (dbg_drain_callers[i] == caller || dbg_drain_callers[i] == 0) {
++            dbg_drain_callers[i] = caller;
++            dbg_drain_caller_calls[i]++;
++            break;
++        }
++    }
++    return ret;
++}
++
++static bool usb_tx_poll_drain_impl(SerialUSBDriver *sdu)
+ {
+     bool started_transfer = false;
+ 
+@@ -853,6 +890,7 @@ static bool usb_tx_poll_drain(SerialUSBDriver *sdu)
+         chThdSleepMicroseconds(125); /* TX in progress -- yield and retry */
+     }
+ 
++    dbg_drain_exhausted = true;
+     return started_transfer;
+ }
+ 

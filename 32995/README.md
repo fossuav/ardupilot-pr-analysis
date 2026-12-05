@@ -2,6 +2,27 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-05, evening, Pico 2:** alpha2 `ee17c32c`, firmware identical
+to the flown `8d7e3988`, ran on a stock Pico 2: thirteen boots, RXDELAY
+3 in place, the app read back byte for byte. See
+[bench-2026-12-05-pico2.md](bench-2026-12-05-pico2.md).
+
+It found a bug in this PR's UART driver. A board that boots on USB
+before any program opens its port latches internal error 0x8000 and will
+not arm. With `HAL_USB_CDC_DIRECT_IO`, each write waited out
+`usb_tx_poll_drain()`'s 10 ms for a transfer Windows never collects: 112
+waits and 1.3 s, one main loop pass of 0.91 s.
+
+The fix is committed locally on this branch, not pushed: `ca60a620ea`
+and its `amend!` `c3e47d5798`, in the worktree
+`../ardupilot-rp2350-usbfix`. No boot in 12 latched the error with it,
+and throughput did not change. Owed:
+
+- a round-three Codex cold read;
+- a soak, because the Pico 2 twice dropped off USB after a boot, cause
+  unknown, once on a build without the fix;
+- an autosquash, the push, and alpha2's replay.
+
 **2026-12-05, squash:** pushed as `8d92a7ba72`, 100 commits, where
 `dddd252319` had 119. The tree is byte-identical, and `git diff` is empty.
 Review fixes, notes and docs went into the commits they amend, and three
@@ -499,6 +520,10 @@ commits used to make.
   OneShot elevons. A near-vertical TAKEOFF launch crashed when the
   fixed-wing pitch shaper, reset in the controller's "inverted" branch,
   sent its target to -67 deg.
+- [bench-2026-12-05-pico2.md](bench-2026-12-05-pico2.md) - alpha2 on a
+  stock Pico 2: RXDELAY 3 boots and reads back. Boots with no program on
+  the USB port latch 0x8000 from `usb_tx_poll_drain()`; the local fix and
+  its review rounds. The board twice dropped off USB, cause open.
 
 ## Status (one line)
 
