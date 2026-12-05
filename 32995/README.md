@@ -62,6 +62,16 @@ fixed-wing pitch input shaping (upstream `7e7960e032`) reset to
 error/tau. Its target then overshot to -67 deg. That is upstream, not the
 port.
 
+The quad's flights were also the first of #35395's rate thread on Copter,
+#35358's notch and #35550, all patch-identical to their PR heads except
+#35395's moved code, which carries this PR's stack size and separate-core
+overrun test and #34436's notch update rate. Their evidence went into
+those PRs' descriptions the same day: #35395's 1600 Hz with a worst period
+of 0.88 ms (0.91 ms with Copter's own thread on 2026-11-07), #35358's
+notch 29-32 dB down at the fundamental, and #35550's Replay. #35410's
+main-loop OneShot path, which the wing flew, went into its own. QuadPlane's
+rate thread and #35410's rate-thread part have not flown.
+
 **2026-11-27, evening:** rebased onto master `caa5f0d272`, 265 commits
 on from `321896137f`, so CI runs again: PR head `beb7d760b8`, 116
 commits, the old head kept as local branch
