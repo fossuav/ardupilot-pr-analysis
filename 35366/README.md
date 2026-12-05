@@ -65,3 +65,59 @@ head's, file by file.
 
 SITL (tier 2): Copter builds; EKF3PrimaryCoreSwitch and
 EKF3SRCPerCoreSelection pass. Pushed `626c4fc53d` -> `9dbd5880df` (force).
+
+## 2026-11-30: the switch selects the IMU of the primary core
+
+Pushed `9dbd5880df` -> `864528982c` (force, 2026-11-30 18:17), on the
+same master base. The rework was made outside the primary clone, and no
+branch there holds it; this entry was written from the commits on
+2026-12-05. Commits: `0f95ebacd7` AP_NavEKF3, `a4cb3e4e59` AP_AHRS,
+`caf03fca17` RC_Channel, `864528982c` autotest.
+
+- Option 188 is "EKF Primary IMU": low, middle and high prefer as primary
+  the core on IMU0, IMU1 and IMU2, the numbering the EKF's messages use.
+  `NavEKF3::setPrimaryIMU()` takes the core as the count of
+  `EK3_IMU_MASK` bits below the IMU's, as core i runs on the i-th IMU set
+  in the mask. With every IMU in the mask, as by default, the positions
+  select cores 0, 1 and 2 as before. An IMU the mask leaves out is
+  refused ("EKF3 has no core on IMU0"). Before the cores start an IMU
+  the mask names is taken; a missing one falls back to core 0, as
+  before. Derived from the source, not measured.
+- `setPrimaryIMU()` ends the DAL's current frame before
+  `set_and_notify()`. That answers the Replay result under "Evidence"
+  ("applied by Replay up to one EKF update early"): the PARM was logged
+  inside its frame, before the `RFRF` on which Replay runs the frame's
+  update. That result stands as measured at `f47655a6df`.
+- AHRS's `set_primary_core_for_configured_backend()` is now
+  `set_primary_imu_for_configured_backend()`; its refusal reads "EKF
+  primary IMU needs EKF3".
+- `EKF3PrimaryCoreSwitch` is now `EKF3PrimaryIMUSwitch`: three IMUs with
+  `EK3_IMU_MASK` 6, so core and IMU numbers differ, a check that no
+  `EK3_PRIMARY` change is logged inside a frame, and Replay of the log
+  through `check_replay.py`.
+
+CI at `864528982c`: all 113 checks pass. Its size table (copter, against
+its own rebase onto master `455f3e99d5`): +412 bytes MatekF405, +476
+Pixhawk1-1M. The +392 / +440 under "Evidence" were taken at `f47655a6df`
+against `68b1a73ef2` with `size_compare_branches.py`, a different
+measurement. No AI review of this head.
+
+## 2026-12-05: on the SFD beta; the description still says cores
+
+SITL, tier 2, on the SFD 4.7 beta, where the rework went on top of the
+11-24 version (refresh5 topup4, tip `d3425c874c`). Its net change is this
+head's line for line but for the beta's EKF3 accessor in AP_AHRS and
+4.7's `util.build_SITL()` for master's `build_replay()` in the test.
+
+- `EKF3PrimaryIMUSwitch` passes: `EK3_PRIMARY` logged 1, 0, 1, none
+  inside a frame; Replay's XKF1-5 and XKFS match on 1242 of 1242 rows.
+- With `dal.end_frame()` taken out it fails at the frame check:
+  "primary core change logged before the end of the frame: [1, 0, 1]".
+- EKF3SRCPerCore, EKF3SRCPerCoreSelection,
+  test_EKF3_option_disable_lane_switch and BaroDriftClearedOnSecondaryCore
+  pass alongside it.
+
+The PR's title and description still describe the 11-24 version: "select
+the EKF primary core", cores 0, 1 and 2, `EKF3PrimaryCoreSwitch`, and the
+11-24 flash numbers. The replacement is `pr-description-draft.md`,
+drafted 2026-12-05 and not posted.
