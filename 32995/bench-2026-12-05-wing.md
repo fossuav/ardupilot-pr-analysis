@@ -192,6 +192,132 @@ either.
 - Log 48 ran 14:00:57-14:08:36 UTC by GPS time (`ft_clock.py`). The
   telemetry log covers only the download session, an hour later.
 
+## 4. The tune, analysed 2026-12-06: trim, not gains
+
+Logs 44, 45 and 48 flew Plane's default rate gains, and
+`ChupitoTune.param` beside the logs holds the same values:
+
+| axis | P | I | D | FF | TCONST |
+|---|---|---|---|---|---|
+| roll | 0.08 | 0.15 | 0 | 0.345 | 0.5 |
+| pitch | 0.04 | 0.15 | 0 | 0.345 | 0.5 |
+
+The wing has no airspeed sensor. Its speed scaler comes from the AHRS's
+synthetic airspeed (`AETR.SS`, 0.43-1.30 in flight from the 5th to the
+95th percentile, `SCALING_SPEED` 15).
+
+`PIDR` and `PIDP` are logged at 100 Hz in logs 45 and 48, and at 25 Hz in
+44. Airborne FBWA time: 77 s in log 44, 80 s in 45, 149 s in 48.
+
+### FF is right
+
+`ft_ratetune.py` replays the FF estimate of `AP_AutoTune` over the FBWA
+manoeuvres:
+
+- An event starts when the 4 Hz-filtered target rate passes 0.4 x
+  min(attitude limit / TCONST, 120) and the attitude error exceeds 30% of
+  the limit. That is 36 deg/s in roll and 16 deg/s in pitch.
+- Each event's FF is the peak 0.75 Hz-filtered surface command, without
+  I, divided by the peak 0.75 Hz-filtered rate times the scaler.
+
+It also fits FF by least squares over every airborne sample with real
+rate.
+
+| | roll | pitch |
+|---|---|---|
+| events, log 44 (25 Hz) | 6, median 0.413 | 7, median 0.623 |
+| events, log 45 | 8, median 0.339 | 8, median 0.617, raised by events whose peak rates were 1-7 deg/s |
+| events, log 48 | 11, median 0.356 (IQR 0.336-0.492) | 21, median 0.361 (IQR 0.314-0.457) |
+| least squares, logs 44 / 45 / 48 | 0.289 / 0.300 / 0.301 | 0.429 / 0.383 / 0.341 |
+
+The flown 0.345 sits in the middle on both axes.
+
+### The trim is wrong
+
+In level FBWA flight the integrators carried the wing's trim
+(`ft_ratetune.py`):
+
+| | log 44 | log 45 | log 48 |
+|---|---|---|---|
+| roll I, deg of the +-45 output | +22.2 (7 s) | +24.0 (7 s) | +24.2 (31 s, SD 0.7) |
+| pitch I, deg | +17.7 (10 s) | +11.5 (5 s) | +10.2 (18 s) |
+| ground speed in level flight | about 16 m/s | 20-23 m/s | 17-20 m/s |
+
+The elevon mixer gives left = (elevator - aileron) x 0.5 and right =
+(elevator + aileron) x 0.5, with the right elevon reversed. From log
+48's means it puts the elevons at 1389 and 1331 us. `RCOU` in level
+flight read 1388 and 1333 (`ft_trimfit.py`). The trims are 1459 and
+1532, so the right elevon flies about 200 us off its trim.
+
+- **Not motor torque.** The roll part is there at 0% throttle: in log
+  48's level glide the right elevon sat at 1336 us at 0-20% throttle and
+  1322 us at 20-50%. It is the airframe.
+- **Pitch trim falls with speed:** 17.7 deg at about 16 m/s, 10-11 deg
+  at 19-20 m/s.
+
+What it costs: the integrators start from zero at each launch. After the
+FBWA hand launches, with no roll demanded (`ft_launchtrim.py`):
+
+| | 2 s after | 3 s after | roll I at 8 s |
+|---|---|---|---|
+| log 44 | roll -18.1 deg | -20.1 deg | +20.5 deg |
+| log 45 | -10.5 deg | -28.4 deg | +21.2 deg |
+
+Log 48's TAKEOFF is not comparable. The wing was near vertical, where
+Euler roll folds, and its integrators were held at zero.
+
+The right elevon, flying at about 1330 us, has 324 us left toward
+`SERVO5_MIN` (1006) against 676 us the other way. Logs 44 and 45 drove
+it to 1027 and 1029 us.
+
+### Proposal, not applied
+
+The best fix is the linkages. Set the right elevon where 1330 us puts
+it, and the left where 1390 us puts it, with each servo's trim back near
+its centre. Then fly a few minutes of level FBWA with `SERVO_AUTO_TRIM`
+1, which moves each trim 1 us every 0.5 s.
+
+Auto-trim cannot do the whole job alone. It only moves a trim within
+40-60% of the servo's range (`SRV_Channels::adjust_trim()`), and 1330
+us is at 32%.
+
+Electronic alternative: put the trims at the level-flight positions,
+and keep each elevon's travel symmetric about its new trim. ArduPilot
+scales trim-to-MAX and MIN-to-trim separately, so asymmetric travel
+makes a command move the elevon different distances either way. It
+costs the one extreme the right elevon was given, 1718 us in log 45;
+99.5% of its samples were at 1403 us or below.
+
+```
+SERVO3_TRIM 1390
+SERVO5_TRIM 1330
+SERVO3_MAX 1774
+SERVO5_MAX 1654
+```
+
+The trims suit 18-20 m/s, from the pitch trim above.
+
+Leave FF as it is.
+
+P and D are low, and need `AUTOTUNE` once the trim is fixed:
+
+- There is no oscillation: `Dmod` never fell below 1, and the rate
+  error's spectral peak is at 0.6-1.4 Hz, the manoeuvres.
+- P's mean contribution is under 1 deg against FF's 2.8-5.7 deg.
+- Roll rate error RMS is 12.7-23.3 deg/s against demand RMS
+  15.3-26.1 deg/s.
+
+`AUTOTUNE_LEVEL` is 8, which sets TCONST 0.2 and the rate limit to 120
+deg/s, from the 0.5 flown. Level 6 keeps 0.5 and 75 deg/s for a first
+pass.
+
+### Measured and rejected
+
+| change | argument for | what was found | why not |
+|---|---|---|---|
+| Set P from a fitted roll and pitch model (first order plus delay, one step ahead at 100 Hz) | picks P without flying AUTOTUNE | roll time constant 0.37-0.39 s and delay 20 ms, but FF 0.689 (log 48) and 1.729 (log 45) against 0.30-0.36 from every other estimate; pitch time constant 0.65-1.09 s | degenerate: the one-step coefficient is 0.97-0.99, so the gain is noise over a small lever. Discarded, and no P is proposed from it |
+| `SERVO_AUTO_TRIM` alone | built in, and moves the I term into the trims | it moves a trim only within 40-60% of the range | the right elevon needs 32% |
+
 ## Open
 
 - Upstream: ArduPilot/ardupilot#35564 resets the fixed-wing shaper to the
@@ -202,6 +328,8 @@ either.
 - Fly a script with `SCR_DEBUG_OPTS` 2 to show whether it runs from a
   flash image.
 - #35410's rate-thread part, which needs OneShot motors.
+- The elevon trim (section 4), linkages first, then `AUTOTUNE` for P and
+  D, at level 6 first.
 
 ## Tools
 
@@ -221,3 +349,15 @@ Added to `tools/`:
 - `ft_logentry.py` - the card's log list from a tlog.
 - `ft_tlogatt.py` - primary, secondary and accelerometer-only attitude
   from a tlog, with the script files a BIN logged.
+
+Added 2026-12-06 for section 4:
+
+- `ft_tuneparams.py` - the tune parameters each log flew, beside any
+  `.param` files.
+- `ft_ratetune.py` - `AP_AutoTune`'s FF estimate replayed over FBWA
+  manoeuvres, a least-squares FF, the I terms in level flight, the
+  output's terms, and the rate tracking.
+- `ft_trimfit.py` - the elevon PWM in level flight, by throttle band;
+  its plant fit was degenerate on these logs.
+- `ft_launchtrim.py` - attitude and the I terms in the seconds after
+  each launch.

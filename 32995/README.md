@@ -519,7 +519,10 @@ commits used to make.
   flights on the port, on the flight wing. The port was clean, with
   OneShot elevons. A near-vertical TAKEOFF launch crashed when the
   fixed-wing pitch shaper, reset in the controller's "inverted" branch,
-  sent its target to -67 deg.
+  sent its target to -67 deg. Section 4 (2026-12-06), its tune: FF is
+  right at the default 0.345, but the elevons fly about 70 and 200 us off
+  their trims, so the wing rolls 18-28 deg after a hand launch while the
+  integrator fills.
 - [bench-2026-12-05-pico2.md](bench-2026-12-05-pico2.md) - alpha2 on a
   stock Pico 2: RXDELAY 3 boots and reads back. Boots with no program on
   the USB port latch 0x8000 from `usb_tx_poll_drain()`; the local fix and
