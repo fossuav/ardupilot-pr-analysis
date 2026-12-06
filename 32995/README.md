@@ -2,6 +2,26 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-06, Pico 2 soak:** a probe was wired to the Pico 2, and the
+committed `Pico2_bl.bin` written over SWD.
+
+- **The fix's third version:** two 60-cycle closed-port reboot soaks
+  came back 120 of 120 with no 0x8000.
+- **The vanishing:** it did not reproduce, 0 in 120 against 2 in 31 the
+  day before. The replug and the new wiring point at the USB connection
+  or its power; not established.
+- **Round three of the fix's review:** the audit closes round two's
+  false latch and race. It leaves a stale mark across an unseen
+  reconnect, which is benign and accepted.
+
+  The cold read found that the drain reads `sdu->config` after a sleep
+  with no state check, so an `_end()` on the port meanwhile would fault.
+  That hazard also sits in the loop's existing check, already in this
+  PR. Proposed fix: check `sdu->state` first, not yet applied.
+
+See section 6 and the Review subsection of
+[bench-2026-12-05-pico2.md](bench-2026-12-05-pico2.md).
+
 **2026-12-05, evening, Pico 2:** alpha2 `ee17c32c`, firmware identical
 to the flown `8d7e3988`, ran on a stock Pico 2: thirteen boots, RXDELAY
 3 in place, the app read back byte for byte. See
