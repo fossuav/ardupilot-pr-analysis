@@ -522,7 +522,9 @@ commits used to make.
   sent its target to -67 deg. Section 4 (2026-12-06), its tune: FF is
   right at the default 0.345, but the elevons fly about 70 and 200 us off
   their trims, so the wing rolls 18-28 deg after a hand launch while the
-  integrator fills.
+  integrator fills. The roll trim is the same at any speed and throttle,
+  so it is an airframe asymmetry: inspect before trimming. The pitch trim
+  shows positive static margin.
 - [bench-2026-12-05-pico2.md](bench-2026-12-05-pico2.md) - alpha2 on a
   stock Pico 2: RXDELAY 3 boots and reads back. Boots with no program on
   the USB port latch 0x8000 from `usb_tx_poll_drain()`; the local fix and

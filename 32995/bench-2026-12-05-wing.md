@@ -318,6 +318,96 @@ pass.
 | Set P from a fitted roll and pitch model (first order plus delay, one step ahead at 100 Hz) | picks P without flying AUTOTUNE | roll time constant 0.37-0.39 s and delay 20 ms, but FF 0.689 (log 48) and 1.729 (log 45) against 0.30-0.36 from every other estimate; pitch time constant 0.65-1.09 s | degenerate: the one-step coefficient is 0.97-0.99, so the gain is noise over a small lever. Discarded, and no P is proposed from it |
 | `SERVO_AUTO_TRIM` alone | built in, and moves the I term into the trims | it moves a trim only within 40-60% of the range | the right elevon needs 32% |
 
+### 2026-12-06, later: the roll trim is in the airframe
+
+On the bench, at the proposed trims, Andy saw:
+
+- the left elevon at 1390 us in line with the wing;
+- the right elevon at 1330 us markedly trailing edge up;
+- the right at 1572 us looking like the left at 1390.
+
+The servo outputs against the commands (`AETR` against `RCOU`, logs 45
+and 48) give the directions:
+
+| | aileron +1000 cd (roll right) | elevator +1000 cd (pitch up) |
+|---|---|---|
+| left, C3 | -55 to -59 us | +53 to +56 us |
+| right, C5 (reversed) | -56 to -57 us | -56 us |
+
+So higher PWM is trailing edge up on the left and trailing edge down on
+the right. In level flight the wing flew with the left elevon about in
+line and the right well up: a right-roll trim, as the launches' roll to
+the left implies.
+
+That asymmetry is large, so the three things that could inflate it were
+tested.
+
+- **Motor torque: no** (`ft_torquecheck.py`). The torque point above
+  rested on 3 s at zero throttle, too short for the integrator to
+  unwind. Log 48's six glides under 5% throttle, 6.5-15.8 s long, kept
+  roll I at +22 to +25 deg from start to end. By throttle band, log 48
+  reads +24.2 deg at 0-5%, +24.0 deg at 5-30% and +23.6 deg at 30-60%;
+  log 45 is as flat. Only log 44 (25 Hz) shows a slope, roll I falling
+  0.15 deg per % of throttle, the wrong way for torque to be the
+  trim.
+- **A heavy wing half: no** (`ft_rollspeed.py`). A fixed moment would
+  need about three times the trim at 13 m/s as at 23 m/s. Roll I in
+  straight flight, by synthetic airspeed:
+
+  | | 13-15 m/s | 15-17 | 17-19 | 19-21 | 21-25 |
+  |---|---|---|---|---|---|
+  | log 48 | +23.8 | +23.7 | +24.1 | +24.5 | +24.6 |
+
+  Logs 44 and 45 read +22.5 to +25.2 deg across 9-25 m/s.
+- **Blowback: at most a little.** It would need more trim when fast, and
+  there is at most +0.8 deg across 13-25 m/s.
+
+What is left is a roll moment that scales with dynamic pressure as the
+elevons' own effect does. That is a geometric asymmetry:
+
+- twist between the wing halves;
+- toe on a winglet or fin;
+- a warped elevon, or hinge lines that do not match, so that "in line"
+  by eye is not the same aerodynamic zero on both sides.
+
+That follows from the scaling and is not measured; the logs cannot
+locate it.
+
+The pitch trim behaves differently: it grows as the wing slows
+(`ft_cgtrim.py`, 1,268 level samples):
+
+- pitch I = +3.7 + 9.8 x (speed scaler)^2, R2 0.63;
+- +13 to +21 deg at 10-14 m/s, against +9 to +10 deg at 16-20 m/s.
+
+Lift coefficient rises as 1/V^2 in level flight, so this is up elevator
+growing with lift coefficient: positive static margin. The CG is ahead
+of the neutral point, not tail heavy. How far ahead cannot be told
+without the surface angles; a dive test in MANUAL would.
+
+### Superseded 2026-12-06, later: the proposal
+
+The proposal above puts the trims straight at the level-flight positions.
+With an asymmetry this large and its cause not found, do this instead:
+
+1. Inspect the airframe and correct what is off:
+   - sight along the trailing edge from behind for twist between the
+     halves;
+   - check the winglets for toe;
+   - check how each elevon and its hinge sits.
+2. If nothing is visibly off, trim halfway: `SERVO3_TRIM` 1425 and
+   `SERVO5_TRIM` 1430. Then fly level FBWA with `SERVO_AUTO_TRIM` 1, which
+   can take the right elevon to about 1406 us.
+3. Judge by the next log. Roll I in level flight should sit near zero,
+   and the wing should not roll off after a hand launch. If roll I stays
+   large, trim was the wrong correction.
+
+Also check the throws. If the elevons look matched at 1459 and 1532 us,
+the right moving as far for 40 us as the left does for 69 us means
+unequal throws, and every pitch command then rolls the wing a little.
+
+The proposal is left in place because its numbers are the measured
+level-flight positions, which is what the wing needed.
+
 ## Open
 
 - Upstream: ArduPilot/ardupilot#35564 resets the fixed-wing shaper to the
@@ -328,8 +418,10 @@ pass.
 - Fly a script with `SCR_DEBUG_OPTS` 2 to show whether it runs from a
   flash image.
 - #35410's rate-thread part, which needs OneShot motors.
-- The elevon trim (section 4), linkages first, then `AUTOTUNE` for P and
-  D, at level 6 first.
+- The elevon trim (section 4). First inspect the airframe for twist,
+  winglet toe and elevon alignment, and match the elevon throws; then
+  trim, and check roll I in the next log. After that, `AUTOTUNE` for P
+  and D, at level 6 first.
 
 ## Tools
 
@@ -361,3 +453,9 @@ Added 2026-12-06 for section 4:
   its plant fit was degenerate on these logs.
 - `ft_launchtrim.py` - attitude and the I terms in the seconds after
   each launch.
+- `ft_torquecheck.py` - roll I through glides and by throttle band, and
+  its correlation with low-passed throttle.
+- `ft_rollspeed.py` - roll I in straight flight by airspeed, with fits
+  for a fixed moment and for blowback.
+- `ft_cgtrim.py` - pitch I in level flight by airspeed, and its fit
+  against the speed scaler squared.
