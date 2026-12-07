@@ -2061,3 +2061,26 @@ deferred. So the spell restart acted and removed three false lockouts;
 `3eca060946` and `14b992c7ca` can fold into `3838e6a196`, and their tests
 into `59cdee1b11`, at the next restack of #34630, #35147, #35307 and
 #35312. `3e9dde14e1` and `8bc7c75b9e` ran with no difference.
+
+## 2026-12-07: the restarts flown on log114 folded, stack pushed
+
+Both restarts flew on SFD-O4 log114 (above), so on 2026-12-05 they were
+folded into the recovery commit and their legs and the comment fix into
+the test commits, 23 commits -> 19:
+
+- `3838e6a196` with `3eca060946` and `14b992c7ca` -> `160e08aa9b`; its
+  message gains a paragraph on the restart after a spell and log114's
+  Replay result.
+- `59cdee1b11` with `d5844036c5` -> `86f27a51d4`.
+- `9cfffc26c6` with `a35f55a78e` -> `907ed2ce94`, left where the legs
+  were. They are written after the other-axis gate's leg, so moved down
+  into `86f27a51d4` they conflict with every test commit in between.
+
+The other-axis gate, the restart confirmation and its copy rule stay
+commits of their own. The new head's tree is identical to the old head's.
+Copter SITL builds at each of the seven commits whose code changed with
+the restart now under them (`160e08aa9b` to `a4aec8ab84`), and
+check_branch_conventions passes. `0be392bd9e`, which #35307's description
+cites, is now `747f6c8e9c`. #34630, #35147, #35307 and #35312 restacked
+on it, each tree unchanged. Backup `pre-squash/33484-1205`. Pushed
+`e38e350409` -> `13c9f2a221` (force).
