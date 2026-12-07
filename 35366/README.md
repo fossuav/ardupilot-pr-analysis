@@ -121,3 +121,9 @@ The PR's title and description still describe the 11-24 version: "select
 the EKF primary core", cores 0, 1 and 2, `EKF3PrimaryCoreSwitch`, and the
 11-24 flash numbers. The replacement is `pr-description-draft.md`,
 drafted 2026-12-05 and not posted.
+
+## 2026-12-07: the title and description posted
+
+The title and description were replaced with `pr-description-draft.md`
+on 2026-12-07, at head `864528982c`. The 11-24 text is in GitHub's edit
+history; no comment was posted.
