@@ -208,4 +208,5 @@ unchanged, and the tree is identical to the old head's. Backup
 `pre-squash/35307-1205`. Pushed `8d5eeed4d1` -> `a695df72ce` (force).
 
 The description's "see 0be392bd9e" was already stale; that commit is now
-`747f6c8e9c`. The one-hash edit is drafted, not posted.
+`747f6c8e9c`. The one-hash edit was posted on
+2026-12-07.
