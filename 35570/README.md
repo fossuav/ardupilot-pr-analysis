@@ -1,0 +1,86 @@
+# PR #35570 - EK3: add option to notch filter gyro for prediction step
+
+https://github.com/ArduPilot/ardupilot/pull/35570, by IamPete1, opened
+2026-12-06, head `46008ec63a` on master `aad401c9e7`. An EK3_OPTIONS bit
+(4 upstream) makes the EKF3 output predictor integrate delta angles taken
+after the gyro harmonic notch, so the attitude the controllers fly on
+carries less motor noise. Measurement fusion and the EKF's own states are
+unchanged. The DAL logs the notched delta angle in RISI so that Replay can
+run the option. For logs without it, Replay uses the raw delta angle.
+
+Not our PR. It was ported onto the SmallFastDrone beta on 2026-12-07 to
+decide whether SFD should carry it, and reviewed.
+
+## SFD port, 2026-12-07
+
+Branch `port/35570` (local, worktree `../port-35570`) on the beta at
+`5876c40e1d`: the PR's seven commits, then `d05402c33a` (below), with the
+head at `d05402c33a`. EK3_OPTIONS bit 4 is SFD's AGL KF velocity for velD,
+and bit 5 meant that on SFD 4.7.0, so the option is on bit 7 (128). The
+only conflicts were the EK3_OPTIONS docs and enum, and the autotest's
+registration in 4.7's test lists. The test sets 128.
+
+## Results (tier 1b and 2)
+
+- SITL: EKF3NotchedOutputPredictor passes on the port. ANG roll/pitch noise
+  above 30 Hz is 0.0418 deg with the option off and 0.0009 deg with it on.
+- Replay of that log, which carries the notched fields: the port's Replay
+  is bit-identical to the beta's until the option goes on at 78.69 s, the
+  time of its PARM record and of the vehicle's own switch. From 80 s it is
+  bit-identical to a Replay built with the option forced on. Over the first
+  hover, forcing it on cuts the replayed XKF1 sample-to-sample roll change
+  from 0.072 to 0.004 deg. check_replay.py fails on this log with the
+  beta's Replay as well: records sit 40 ms apart from the first one, and
+  none were dropped (DSF.Dp 0). The cause is not established, and it is
+  not the port.
+- Fleet Replay of the 1,054 logs of the #35550 sweep, none with the notched
+  fields:
+  - Beta against the port: the 1,050 that replay on both are bit-identical.
+    One support log crashed the port's Replay (below).
+  - With `d05402c33a`: 1,046 of 1,051 are bit-identical to the beta, and
+    forcing the option on changes none of 1,052. The five that differ are
+    4.3, 4.4 and 2025 support logs. The two checked log RISI instances 3
+    and 4 in their first frame, which the beta writes past its array. On
+    those two, neither build replays the flight faithfully: both are 6 to
+    18 m/s rms from the vehicle's own EKF cores. An AutoAcro log that
+    aborted on every build now replays.
+
+## Found: unchecked RISI instance in the DAL
+
+`AP_DAL_InertialSensor::handle_message(log_RISI)` indexes `_RISI` and
+`pos` with the instance from the log. On master the RASI, RBCI, RBRI, RMGI
+and RGPI handlers do the same; SFD's RISJ and RISK check theirs. One
+corrupt record in a support log carries instance 181. The beta's Replay
+survives that write. With this PR's larger RISI (51 bytes against 37) it
+corrupts the heap, and Replay crashes at exit.
+`d05402c33a` returns early on an out-of-range instance, as RISJ does. Not
+#35570's bug. Offered upstream as its own PR covering all six handlers.
+
+## Review, 2026-12-07
+
+Posted
+https://github.com/ArduPilot/ardupilot/pull/35570#issuecomment-7482117330
+with the results above, plus four suggestions:
+
+- +1 to AP-Review's 3-argument overload, which drops the AP_Mount and
+  AP_NavEKF2 commits.
+- State the cost with the option off: the accumulator runs on every raw
+  sample of every IMU, and RISI gains 14 bytes per IMU per EKF update.
+- AP_AHRS::update_state() moves the INS primary to the primary core's IMU,
+  so the lane being flown always gets the notch. The secondary-lane
+  inconsistency is only in the other cores' logged outputs.
+- Comment why the notched path keeps the raw coning correction.
+
+Earlier on the thread (2026-12-06), Andy asked for the option per core;
+IamPete1 answered that it would only act with the notch on all IMUs, and
+that a replay log allows the comparison. The results above bear that out.
+
+## Open
+
+- Whether SFD carries it: it needs a flight with the port and
+  LOG_REPLAY 1, then a Replay A/B of that log.
+- #33478 also takes EK3_OPTIONS bit 4 upstream; whichever lands second
+  moves.
+- The DAL instance bound as an upstream PR.
+
+Per-log detail, with the log names, is in the private analysis repo.
