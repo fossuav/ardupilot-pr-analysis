@@ -237,9 +237,12 @@ Replay printed. The sweep keeps no XKF2-4 or XKV rows.
 
 Correction: "nothing reaches the float log" (Key findings) and the PR
 description's "never reaches the logs" held on the eight logs measured,
-not across the fleet. The description needs an edit. Per-log results with
-the log names are in the private analysis repo; scripts in
-`tools/replay/fleet/`.
+not across the fleet. The description's Summary sentence and its first
+Testing paragraph were edited to the fleet numbers on 2026-12-07, with a
+comment giving the same
+(https://github.com/ArduPilot/ardupilot/pull/35550#issuecomment-7478377109).
+Per-log results with the log names are in the private analysis repo;
+scripts in `tools/replay/fleet/`.
 
 ## Instruction counts (emulated, Unicorn, stateIndexLim 21)
 
