@@ -492,3 +492,11 @@ covariance and the flow latch threading, both information only.
 conflict. The PR's net added and removed lines match the old head's, file
 by file. Copter builds; the tests run at #35312's head pass (see #33484).
 Pushed `59e895f182` -> `c2b2e05146` (force).
+
+## 2026-12-07: restacked on #33484's squash, pushed
+
+#33484's dip and spell restarts, flown on SFD-O4 log114, were folded into
+its recovery commit (see `../33484/README.md`). This PR's 30 commits
+picked onto it with each patch unchanged, and the tree is identical to the
+old head's. Backup `pre-squash/34630-1205`. Pushed `976953077b` ->
+`550cdfac6c` (force).
