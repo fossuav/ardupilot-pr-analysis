@@ -126,6 +126,8 @@ variances of every core, matched record by record):
   field on seven real-flight logs (O4-94, l200, log18, log5, log66, log7,
   throw13) and one SITL Plane wind log. Not bit-exact internally - the
   sums are ordered differently - but nothing reaches the float log.
+  That held on these eight logs only: across 1,051 it reaches 225 of
+  them in the last bits ("Fleet Replay, 2026-12-07" below).
 - Single precision (`--ekf-single`): branch-against-master differences
   are the size of master's own double-against-single differences, e.g.
   O4-94 PD 0.00047 against 0.00059 m, log5 PD 3.8e-6 against 2.7e-5 m.
@@ -199,6 +201,46 @@ an out-of-bounds write. C++ agent: same accuracy as master against a
 long-double reference over 4000 cases at every stateIndexLim; stack
 1,712 B against master's 2,080 B on CubeOrange.
 
+## Fleet Replay, 2026-12-07 (tier 1b)
+
+Every log on the test-log drive and in the support archive that carries
+Replay data, 1,054 once copies were dropped, was replayed through master
+`e87d40e0f3` and `c7661045c6`, each built in double and with
+`--ekf-single`, using `replay_fleet.py` (the log-analyze skill). 1,051
+replay in double on both builds and 1,049 in single; the rest abort or log
+no EKF on both builds alike. The logs total 75 h: 1,018 Copter and 33 Plane,
+ArduPilot 4.2 to 4.8-dev, from our own test vehicles and support cases.
+Compared were the replayed cores' XKF1 and XKF5 rows and the EKF3 messages
+Replay printed. The sweep keeps no XKF2-4 or XKV rows.
+
+- Double: 825 of 1,051 logs are bit-identical. The other 225 differ by at
+  most 1.2e-7 of a field's range (median 2.4e-11): at most 2 mm of
+  position, 8e-6 m/s of velocity, and no difference in attitude. The
+  exception is one Plane log with an EKF lane-switch storm (over 10,000
+  EKF3 messages). It switches lanes at different times on the two builds,
+  as it also does between double and single on master.
+- Single: the PR moves each log's estimate less than master's own change
+  from double to single. Per log, the worst position difference has a
+  median of 0.15 mm against 0.26 mm and a p95 of 0.18 m against 0.27 m.
+  On two flow-only flights, flow aiding stopped and restarted once fewer
+  with the PR, which offsets the unobservable position by 377 m and
+  460 m. The one with GPS has an unchanged p95 velocity error.
+- Against GPS (805 logs, 1,488 lanes): the PR in single changes the p95
+  horizontal velocity error by more than 0.05 m/s on 10 lanes, 7 worse
+  and 3 better. Of the summed +12 m/s (out of 7,016), +17 comes from the
+  lane-switching Plane log. Master's own change from double to single
+  also moves 10 lanes, but by far more (+753 m/s summed): one lane
+  diverges to a 700 m/s p95, and the PR's single build reproduces it.
+  The largest change outside the Plane log is +0.58 m/s on one lane.
+  There the PR's single replay equals the double replay, and it is
+  master's single replay that differs.
+
+Correction: "nothing reaches the float log" (Key findings) and the PR
+description's "never reaches the logs" held on the eight logs measured,
+not across the fleet. The description needs an edit. Per-log results with
+the log names are in the private analysis repo; scripts in
+`tools/replay/fleet/`.
+
 ## Instruction counts (emulated, Unicorn, stateIndexLim 21)
 
 | target | generated | this branch | bytecode |
@@ -237,3 +279,9 @@ board, flash, and read the "CP total ... block ..." STATUSTEXT every
 Replay: build Replay at both commits (and with `--ekf-single`), run each
 log through both, and `compare_replay.py A.bin B.bin`; cores logged by
 Replay are C >= 100.
+
+Fleet Replay: `tools/replay/fleet/build_bins.sh` builds the four Replay
+binaries; `make_list.py` lists the cached logs once each; run
+`replay_fleet.py run <bin> all.txt out/<name>` for master-double,
+pr-double, master-single and pr-single; then `sweep_compare.py out`,
+`double_final.py out <log to set aside>` and `gps_quality.py out`.
