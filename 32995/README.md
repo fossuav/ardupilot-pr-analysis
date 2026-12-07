@@ -2,6 +2,36 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-07, pushed:** the USB boot stall fix went onto the PR as one
+commit, `98ca79e10c`: 101 commits, a fast-forward from `8d92a7ba72`. It
+folds:
+
+- `ca60a620ea`;
+- the third version's `amend!`;
+- a `fixup!` with round three's state check, which tests `sdu->state`
+  before touching `sdu->config`.
+
+The fold left the tree as it was. The content is the patch that built for
+Pico2, RPI_UAVFC and Laurel with no warnings, and that ran 10 more
+closed-port boots on the Pico 2 with no 0x8000.
+
+MatekH743 Copter, built normally with and without the commit, differs
+only in 12 immediate constants in `ChibiOS::UARTDriver`, each 30
+higher: the `WITH_SEMAPHORE()` line numbers the inserted lines move.
+`--consistent-builds` fixes `__AP_LINE__` and so cannot show this.
+
+The PR description now:
+
+- says 101 commits;
+- lists the fix among the nineteen commits after the six that change
+  STM32 output;
+- counts it with the commits that change STM32 output only by line
+  numbers;
+- says a Pico 2 has run RXDELAY 3 through 163 bench boots.
+
+alpha2 was replayed onto it as `8c1e532697`, all 111 commits identical.
+The pre-fold history is local branch `pre-autosquash/rp2350-usbfix-20261207`.
+
 **2026-12-06, Pico 2 soak:** a probe was wired to the Pico 2, and the
 committed `Pico2_bl.bin` written over SWD.
 
