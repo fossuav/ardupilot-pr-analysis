@@ -123,6 +123,7 @@ clean on both. These commits now have flight evidence:
 - OneShot elevons: #112.
 - Output 8 at function 0 at boot: #113-#114. Whether the buzzer sounded
   was not checked.
+  **2026-12-07:** Andy reports it sounded in those flights.
 - Plane's SRAM placement: #87.
 
 The quad had two EKF velocity failsafes in hard Acro. They came from the

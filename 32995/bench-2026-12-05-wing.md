@@ -77,6 +77,11 @@ The boot banner, "RCOut: DS600:1-2 OneS:3-6 PWM:7", leaves output 8 out of
 every group and has no ", buzzer off". So output 8 at function 0 left the
 buzzer its slice. Whether the buzzer sounded is not in the log.
 
+**2026-12-07:** Andy reports the buzzer sounded in these flights, so
+output 8 at function 0 leaves a working buzzer in flight. It is the
+add-on module with its own switch (alpha2's `Tools/RP2350/HISTORY.md`,
+2026-11-27, later).
+
 Scripting:
 
 - `crsf-calibrate.lua` was loaded (its contents are in the `FILE` records)
@@ -414,7 +419,6 @@ level-flight positions, which is what the wing needed.
   demand at rest after a bypass, as Copter's unshaped path does, with a
   SITL test of the same reset (`../35564/`); #35565 rate-limits "Bad
   launch AUTO" (`../35565/`). Neither has flown.
-- Whether the buzzer sounds with output 8 at function 0 in flight.
 - Fly a script with `SCR_DEBUG_OPTS` 2 to show whether it runs from a
   flash image.
 - #35410's rate-thread part, which needs OneShot motors.
