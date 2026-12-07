@@ -27,6 +27,10 @@ may pick up, listed under "Issues" below.
 Review comment on GitHub; comments link to it by raw URL, so do not move
 it.
 
+[replay-ab/](replay-ab/README.md) holds the scripts that replay a flight's
+log with one commit taken out, to show whether that commit acted on the
+flight. That is the squash rule's Replay evidence.
+
 ## Conventions
 
 - One directory per PR, named by number (e.g. `32768/`).
