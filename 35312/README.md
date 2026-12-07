@@ -192,3 +192,11 @@ Plane build; EK3_FlowAxisLockoutRecovery, OSDEKFLanes,
 EK3_FlowVelocityAtAidingStart, OpticalFlowTiltNoTimeout,
 OpticalFlowTiltTurnRecovery and OpticalFlowTiltTimeoutNotFlying pass.
 Pushed `ad4a44e7af` -> `d467de19e3` (force).
+
+## 2026-12-07: restacked on #33484's squash, pushed
+
+#33484's dip and spell restarts, flown on SFD-O4 log114, were folded into
+its recovery commit (see `../33484/README.md`) and the stack above it
+restacked. This PR's four commits picked with each patch unchanged, and
+the tree is identical to the old head's. Backup `pre-squash/35312-1205`.
+Pushed `c331138ef8` -> `7949577a00` (force).
