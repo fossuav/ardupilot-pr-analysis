@@ -75,10 +75,28 @@ Earlier on the thread (2026-12-06), Andy asked for the option per core;
 IamPete1 answered that it would only act with the notch on all IMUs, and
 that a replay log allows the comparison. The results above bear that out.
 
+## On the SFD beta, 2026-12-07
+
+Added as refresh5 topup5 (`SmallFastDrone-4.7.3-refresh5-topup5`), promoted
+to the beta at Andy's word: the PR's seven commits on bit 7, `95881faeeb` to
+`621cdc5d5e`, then the bound as `7da9e83422`. The port branch's test commit
+had also taken master's DynamicRpmNotchesESCMask out of the conflict block
+(unregistered, and calling a helper 4.7 lacks). topup5's test commit does
+not carry it.
+
+The PR's first five commits do not build alone. The `get_delta_angle()`
+signature change builds only once every caller has it, which AP-Review's
+overload would also fix.
+
+At `7da9e83422`, EKF3NotchedOutputPredictor (0.0419 -> 0.0008 deg), Copter
+and Plane Replay, EKF3PrimaryIMUSwitch and the notch and rate-thread tests
+pass. Flash is 630-800 bytes less free on SmallFastDronev1, MicoAir743v2
+and TBS_LUCID_H7. Unflown; the SFD flight card has a hover that turns it on
+mid-flight with LOG_REPLAY 1, for a Replay A/B.
+
 ## Open
 
-- Whether SFD carries it: it needs a flight with the port and
-  LOG_REPLAY 1, then a Replay A/B of that log.
+- A flight with it on, then a Replay A/B of that log.
 - #33478 also takes EK3_OPTIONS bit 4 upstream; whichever lands second
   moves.
 - The DAL instance bound as an upstream PR.
