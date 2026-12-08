@@ -651,6 +651,13 @@ commits used to make.
   stock Pico 2: RXDELAY 3 boots and reads back. Boots with no program on
   the USB port latch 0x8000 from `usb_tx_poll_drain()`; the local fix and
   its review rounds. The board twice dropped off USB, cause open.
+- [bench-2026-12-08.md](bench-2026-12-08.md) - the Copter quad in Loiter
+  on `abf668fd`, alpha2 with AutoAcro's pieces. The port was clean, and
+  `autoacro.lua` ran from #35513's image in flight. GPS height drifted up
+  to about 30 m against the baro and GPS's own Doppler climb, so Loiter
+  held a wrong height and the min-alt fence fired four times with the
+  quad 4-20 m up. All four ESCs showed a telemetry error burst at arming,
+  not seen before.
 
 ## Status (one line)
 
