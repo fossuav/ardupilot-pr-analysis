@@ -1915,3 +1915,19 @@ shock leaving 0.75 m/s, none before. SITL cannot make a sub-step shock.
 423 replayed logs are unchanged; EK3HardLandingRearm passed 5 of 5. The
 description's Limits lines were corrected the same day. Replied
 (issuecomment-7051122557).
+
+## 2026-12-08: the reset at rest after a clipped impact, SFD-O4 log115 (tier 1)
+
+SFD-O4 (3408138/768), on the SFD beta at `f5dcbedb`, which carries this
+PR's 11-20 head, crashed at the end of log115: a spin past the gyro's
+2000 deg/s limit from 229.4 s, the e-stop at 230.2 s, then the impact,
+with the clip counters going from 0 to 226 and 234. On the ground after
+the disarm at 260.1 s it printed "EKF3 IMU1 vertical velocity reset at
+rest" at 260.6 and 264.6 s, from the reset at rest (`74d959814d`): the
+case this PR was written for, after a real impact. Replay with each of
+the later commits reverted - the rest re-check `641c394960`, the 2 m clip
+`3b18c31536`, the static yaw commits `94c61b4ee7` and `f0e13ec46c`, and
+the Z gyro bias across the EKF's own reset `a670655d44` - reproduces the
+whole log identically, crash included (tier 1b), so none of them is shown
+to have flown; they stay on top. The throw quad's log21 (3408138/109), a
+GPS Loiter with a landing, replays identically without them too.
