@@ -3,6 +3,31 @@
 
 Pushed 2026-11-24: `pr-agl-kf-zbias` `581ae5f429...79e11816d0` (forced, rebased onto master with #35105). Posted the same day: the reply to rmackay9 (https://github.com/ArduPilot/ardupilot/pull/33507#issuecomment-7131371380), replies in tridge's two threads and peterbarker's three (discussion_r4679921905, r4679922306, r4679922648, r4679923003, r4679923288), and the description edits (gate, flash, stack line, the new subtest, the rejected alternatives; "checks four things" became five).
 
+## 2026-12-08: the onGround gate acted on the throw quad's log21; folded
+
+The SFD beta at `f5dcbedb` (code `362ecfb687`) flew the throw quad's log21
+(3408138/109): a GPS Loiter with `EK3_OPTIONS` 222, landed, armed for
+10.8 s with the range finder at No Data, then disarmed. Replay with
+`2b3d2c0145` (beta `7f5b248989`) reverted differs from 386.6 s, on the
+ground after the disarm once the range finder read again: the AGL KF
+height by up to 0.12 m and its velocity by 0.09 m/s, the main height by
+1 mm (tier 1b). The gate, `!(onFloor || onGround)`, closed on `onGround`
+there. Armed and landed reaches the same line through #35105; it did not
+act on this flight, as the range finder read No Data. SFD-O4's log115
+(3408138/768), a GPS acro, replays the same without it, as log114 did.
+
+So the gate has flown, and it was folded into the bias estimate with its
+two tests into the test commit: `38df56c770` + `2b3d2c0145` ->
+`c21aaa2cb9`, moved back past the four build option commits, and
+`221ccecf23` + `79e11816d0` + `b32ef70b3c` -> `87574b35fc`, whose floor
+subtest figures are now the armed ones from `b32ef70b3c`. 25 commits to
+22, the tree unchanged. Copter SITL builds at every commit whose code
+changed, and OpticalFlowAGLKalmanFilter and OpticalFlowAGLKfFloorVelocity
+pass at `87574b35fc` (tier 2). Pushed 2026-12-08, force
+`8c12507850...2cef512e8d`, with the old head as the lease; backup
+`pre-squash/33507-1208`. The SFD audit is in its `FLIGHT_VALIDATION.md`,
+2026-12-08.
+
 ## 2026-11-25: rmackay9 asks to replace the floor hold with onGround. Measured: keep it
 
 rmackay9 (review 2026-11-25, changes requested, "I'd like to test this a bit more"):
