@@ -67,3 +67,12 @@ which timers the relative-entry block restarts: with flow unusable and
 body odometry usable, the body odometry ones. Reworded as `ecae1cc785`
 with the below 0.5 m qualifier (force push to `8250f3e021`, the tree
 unchanged), body updated, reply issuecomment-7287085515.
+
+## 2026-12-08: ran with no difference on SFD-O4 log115 (tier 1b)
+
+On the SFD beta at `f5dcbedb`, which carries this PR as topup2's
+`24e9c78bf4`. SFD-O4's log115 (3408138/768) started relative aiding on
+the flow lane twice, at boot and on the ground after a crash; Replay with
+the change reverted is identical, as the flow was usable each time. The
+throw quad's log21 (3408138/109) fused no flow. So neither flight shows
+the change acting; its SITL evidence and the fleet Replay above stand.
