@@ -73,3 +73,19 @@ Folded into `a64b3f7359` and `7e356a9cb3` (force push to `7e356a9cb3`,
 the tree equal to the pre-squash one). The gyro test and the rate thread
 tests pass on the PR branch and on the SFD beta, where the same changes
 are topup3's commits on top.
+
+## 2026-12-08: flown, the throw quad's log21 (tier 1)
+
+The SFD beta at `f5dcbedb` carries this PR as topup2's and topup3's
+commits. The throw quad (TBS_LUCID_H7, 3408138/109; `INS_GYRO_RATE` 2,
+`FSTRATE_ENABLE` 2, `FSTRATE_DIV` 2) switched lanes eight times with
+#35366's switch, twice disarmed and six times in flight, between gyros
+that do run at different rates: the rate thread printed "rate set to
+2018Hz" on IMU0 and "2001Hz" on IMU1 at each switch, and RTDT.dtAvg read
+495.5 us and 499.6 us with each primary. In flight FixedWhenArmed took
+the fixed divisor branch, and each switch printed one "rate set to", not
+the two the round 1 fix removed; the two disarmed switches took the
+dynamic branch. Rate errors in the 0.5 s after each switch, 4-19 deg/s,
+were within the p95 of flight with no switch, 13-24 deg/s. Not shown: a
+1 Hz PID notch refresh landing on a switch. Nothing on top of the PR to
+fold.
