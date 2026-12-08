@@ -232,6 +232,12 @@ All in the #32995 record, not repeated here:
   README, the 2026-12-05 flights), so the flight evidence belongs to that
   commit. The planned rework (AP_Math, `sincosf()`, an RP2350 version)
   has not flown.
+- Flight 2026-12-08, log 25, Loiter on alpha2 `abf668fd`, which carries
+  `bd5a581d84` and `53859c1138` patch-identical, with the same notch
+  setup: fundamental about 183 Hz down 26-31 dB, 250-400 Hz 28-36 dB,
+  400-1000 Hz 39-42 dB, under 0.18 deg/s RMS above 80 Hz
+  ([../32995/bench-2026-12-08.md](../32995/bench-2026-12-08.md) section
+  7). A second flight of the same commit.
 
 ## Bench A/B on three boards, 2026-12-08: libm, `sincosf()` and the helper
 
