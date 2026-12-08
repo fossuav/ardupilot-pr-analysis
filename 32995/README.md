@@ -73,6 +73,14 @@ velocity failsafes of 2026-12-05. Detail in `Tools/RP2350/HISTORY.md`
 (2026-12-09); the scripts are in [tools/gps_elrs/](tools/gps_elrs/),
 `timeline.py` for the table, run with pymavlink on the `PYTHONPATH`.
 
+**2026-12-08, #35358:** the dev call was lukewarm about the notch's sine
+and cosine, and tridge has asked for it in AP_Math. The plan in
+[../35358/README.md](../35358/README.md) moves it there and builds it on
+`sincosf()`, with an RP2350 version of its own. The 2026-12-05 flights
+carried `bd5a581d84`'s helper, so their notch evidence belongs to that
+commit; the reworked one is unflown here until a flight runs it. This
+PR's head is unchanged.
+
 **2026-12-07, pushed:** the USB boot stall fix went onto the PR as one
 commit, `98ca79e10c`: 101 commits, a fast-forward from `8d92a7ba72`. It
 folds:
