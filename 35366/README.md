@@ -127,3 +127,21 @@ drafted 2026-12-05 and not posted.
 The title and description were replaced with `pr-description-draft.md`
 on 2026-12-07, at head `864528982c`. The 11-24 text is in GitHub's edit
 history; no comment was posted.
+
+## 2026-12-08: flown, the throw quad's log21 (tier 1)
+
+The SFD beta at `f5dcbedb` carries this PR's 11-30 rework as topup4's
+commits on top. The throw quad (TBS_LUCID_H7, 3408138/109) flew a GPS
+Loiter with RC7 on option 188 and `EK3_OPTIONS` 222 (bit 1 set), and the
+switch was moved eight times, twice disarmed and six times in flight.
+Every low and middle position printed "EKF primary IMU0" or "EKF primary
+IMU1" and `XKF4.PI` followed about 0.2 s after the stick; both highs
+printed "EKF3 has no core on IMU2" and left the lane where it was. Each
+switch in flight stepped the attitude by the two cores' difference, at
+most 1.7 deg; rate errors in the 0.5 s after stayed within those of
+flight with no switch, and Loiter's position error did not grow after
+any. Replay reproduces the flight to float rounding through all eight
+switches (3e-6 deg, 5e-7 m/s), so the `EK3_PRIMARY` change logged after
+the end of its frame switches Replay on the vehicle's update (tier 1b).
+Nothing on top of the PR to fold; the beta's six commits go at the next
+refresh.
