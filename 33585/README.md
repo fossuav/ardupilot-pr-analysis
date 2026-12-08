@@ -2277,3 +2277,32 @@ the 22 commits `=` in range-diff; `8027730822` is now `f43e842819` and
 `2a676c10d3...a0b981f17e`; mergeable.
 
 Reply posted 2026-11-14: https://github.com/ArduPilot/ardupilot/pull/33585#issuecomment-6879718428
+
+## 2026-12-08: the arming warning's check on two flights; folded
+
+The SFD beta at `f5dcbedb` (code `362ecfb687`) flew SFD-O4 log115
+(3408138/768) and the throw quad's log21 (3408138/109), both with a 15 m
+range finder and flow in a source set. Replay of each with `018681381c`
+(beta `ade89bd648`) reverted prints "rangefinder max 15m, flow above may
+drift" 5 s into boot, the 20 m rule; as flown the check at arming ran and
+stayed quiet at 15 m (tier 1b). The warning at arming itself never went
+out, as nothing under 11 m flew. A message only.
+
+The other commits on top: `4971a50829` and `f30e5ba492` replay
+identically on both logs, though log21 switched range finder height in
+twice (`EK3_RNG_USE_HGT` 24); `0f3232f01e` cannot run on either, which
+fly `EK3_SRCn_POSZ` 1. They stay where they are.
+
+So `018681381c` was folded into `309bda65b2`, which added the warning
+(now `ed0b69e2c2`, its last paragraph rewritten from the 20 m warning at
+boot to the 11 m one at arming), and its test `63f42ce809` into
+`569b9487e6` (now `234aa3a382`), by hand at two conflicts: that commit's
+own `ekf_flags()` and `wait_terrain_loaded`, which `ff549edd4b` later
+shares out. The tree after `ff549edd4b` (now `4c8f2645e9`) is the old
+`63f42ce809`'s, and the head's is the old head's; 27 commits to 25.
+Copter SITL builds at the five code commits whose tree changed, and
+EK3_OptflowAboveRangefinder passes at `234aa3a382` (tier 2). Pushed
+2026-12-08, force `a0b981f17e...4a2f53305b`, with the old head as the
+lease; backup `pre-squash/33585-1208`. #34380, which carries this PR, was
+restacked and pushed with it (its record). The SFD audit is in its
+`FLIGHT_VALIDATION.md`, 2026-12-08.
