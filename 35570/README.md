@@ -11,6 +11,9 @@ run the option. For logs without it, Replay uses the raw delta angle.
 Not our PR. It was ported onto the SmallFastDrone beta on 2026-12-07 to
 decide whether SFD should carry it, and reviewed.
 
+Head on 2026-12-08: `aebee79c7f`, the one SFD's topup6 carries; see
+"On the SFD beta as topup6, 2026-12-08".
+
 ## SFD port, 2026-12-07
 
 Branch `port/35570` (local, worktree `../port-35570`) on the beta at
@@ -94,9 +97,84 @@ pass. Flash is 630-800 bytes less free on SmallFastDronev1, MicoAir743v2
 and TBS_LUCID_H7. Unflown; the SFD flight card has a hover that turns it on
 mid-flight with LOG_REPLAY 1, for a Replay A/B.
 
+## On the SFD beta as topup6, 2026-12-08
+
+The SFD beta carries it as refresh5 topup6, on the PR's 2026-12-08 head
+`aebee79c7f`, on bit 7, as bits 4 and 5 are taken there. The sections
+below are what the SFD flights and Replay showed.
+
+## Flights (tier 1)
+
+Both on the SFD beta at `f5dcbedb` (code `362ecfb687`), which with
+`LOG_REPLAY` 1 logs the notched delta angles in RISI.
+
+- SFD-O4 log115 (3408138/768), 2026-12-08: a GPS acro with bit 7 clear.
+- The throw quad's log21 (TBS_LUCID_H7, 3408138/109), 2026-12-08: a GPS
+  Loiter of 253 s with bit 7 set from boot (`EK3_OPTIONS` 222), fast
+  attitude logging on, and eight lane switches by #35366's switch. No
+  attitude step and no EKF message that the option could explain.
+
+Both airframes notch only the primary IMU (`INS_HNTCH_OPTS` without
+bit 3), so the option changes only the primary core, and at a lane
+switch the notches start on the new primary's gyro.
+
+## What the option removes is small on these airframes (tier 1)
+
+Integrating the primary IMU's logged delta angles, raw and notched,
+gives the attitude noise the output predictor carries with the option
+off and on. Roll and pitch rms above 30 Hz:
+
+| Flight | Raw | Notched |
+|---|---|---|
+| log21, four hover windows, IMU0 or IMU1 primary | 0.0047-0.0065 deg | 0.0034-0.0056 deg |
+| log115, Loiter, IMU0 | 0.0056 / 0.0040 deg | 0.0047 / 0.0033 deg |
+| log115, acro, IMU0 | 0.0072 / 0.0079 deg | 0.0058 / 0.0070 deg |
+
+About 10-20 % less, from about 0.005 deg. The SITL test
+EKF3NotchedOutputPredictor reads 0.0431 deg off and 0.0008 deg on, so
+SITL's motor noise does not represent these airframes.
+
+The IMU that is not primary carries 2-3 times the primary's raw noise
+above 30 Hz on both airframes (log21: 0.009-0.020 deg), and on log21 the
+difference follows the switch from one IMU to the other. It is in the
+raw delta angles, so it is not this PR's; not looked into.
+
+`ANG` at 200 Hz on log21 reads 0.003-0.006 deg above 30 Hz with IMU0
+primary and 0.009-0.016 deg with IMU1, more than the integrated gyro
+carries, so with IMU1 primary most of its high band is not gyro noise
+through the output predictor (not looked into). For a flight A/B of this
+option the RISI integrals are the cleaner measure.
+
+## Replay A/B (tier 1b)
+
+Both logs replay as flown to float rounding through topup6's Replay.
+
+- log115 replayed with bit 7 forced on: core 0's attitude moves by rms
+  0.11 deg in the acro (max 1.26) and 0.15 deg in the Loiter (max 0.60),
+  its velocity by at most 0.03 m/s and its position by 6 mm; core 1, on
+  the IMU that is not notched, is identical. The difference grows with
+  body rate (correlation 0.6): under 0.1 deg p95 below 150 deg/s, up to
+  0.8 deg at 150-800 deg/s, about 1-2 ms of rate, as a delay through the
+  notches would give (mechanism only, not measured).
+- log21 replayed with bit 7 forced off: each core moves only while it is
+  primary, rms 0.07-0.12 deg, p95 up to 0.31 deg, max 0.65 deg, velocity
+  at most 0.014 m/s; here the difference does not scale cleanly with
+  rate. Within 1 s of each lane switch, as the notches start on the new
+  primary's gyro, the two differ by at most 0.07 deg.
+- The EKF3 messages are the same in each pair.
+- log115 ends in a crash: a spin with a gyro axis at its 2000 deg/s
+  limit from 229.4 s separates the two attitudes by up to 103 deg before
+  the e-stop. Neither attitude is valid there.
+
+The attitude difference here is between XKQ quaternions, each
+normalised, taken from the vector part of the relative quaternion.
+`2 acos(dot)` of the logged float32 values reads a floor of 0.02-0.045
+deg on identical attitudes, which a first pass took for a difference.
+
 ## Open
 
-- A flight with it on, then a Replay A/B of that log.
+- A flight with it on, then a Replay A/B of that log. Done 2026-12-08:
+  log21, "Replay A/B (tier 1b)" above.
 - #33478 also takes EK3_OPTIONS bit 4 upstream; whichever lands second
   moves.
 - The DAL instance bound as an upstream PR.
