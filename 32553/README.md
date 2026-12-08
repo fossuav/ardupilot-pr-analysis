@@ -1092,3 +1092,21 @@ show the reopen as the step in Herr. Not pushed.
 
 Pushed 2026-11-24 at `987982e519`. Description and the inline reply to
 rishabsingh3003 (discussion_r4682430028) posted the same day.
+
+## 2026-12-08: the reopen at takeoff on two flights; the message drop folded
+
+The SFD beta at `f5dcbedb` (code `362ecfb687`) flew SFD-O4 log115
+(3408138/768, a GPS acro) and the throw quad's log21 (3408138/109, a GPS
+Loiter). Replay of each with `987982e519` (beta `51400ebde3`) reverted
+prints "terrain offset reopened after takeoff" for both cores at the
+takeoff, so the reopen ran on both flights; as flown the text is gone and
+nothing else differs (tier 1b).
+
+So the message drop has flown, and it was folded into the reopen with
+the XKF5 test change into the test commit: `a773bfa93f` + `987982e519`
+-> `63e3bcd391`, `a3ec1e8016` + `f74c0e33d6` -> `c583bb5b92`, four
+commits to two, the tree unchanged and both messages now giving the Herr
+evidence. The test commit's tree is the old head's. Copter SITL builds at
+the new code commit. Pushed 2026-12-08, force `987982e519...c583bb5b92`,
+with the old head as the lease; backup `pre-squash/32553-1208`. The SFD
+audit is in its `FLIGHT_VALIDATION.md`, 2026-12-08.
