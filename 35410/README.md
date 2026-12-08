@@ -20,6 +20,16 @@ crashed from Plane's fixed-wing input shaping (#35564), not the outputs.
 The rate-thread part, which is what the PR is for, needs OneShot motors on
 Copter or QuadPlane and has not flown. Added to the PR description.
 
+**2026-12-08, folded:** `b149fda726`, pushed on 2026-12-07, keeps the
+oneshot trigger timer out of IOMCU firmware: a constant false under
+`IOMCU_FW` leaves out the timer branch and its `chVTObjectInit()`, 212
+bytes the IOMCU firmware never uses, since it never sets
+`force_trigger`. It fixes this PR's own `a8e43601f2`, so it went into it:
+three commits, pushed as `87264e02ab` over `b149fda726` with the old
+head as the lease, the tree unchanged and the first two commits keeping
+their hashes. The description already gave the folded result. Backup
+`pre-fold/35410-20261208`. alpha2 carries the three patch-identical.
+
 ## Conclusion
 
 A push from the fast rate loop no longer waits. It writes its widths under
