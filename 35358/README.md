@@ -28,6 +28,7 @@ alternative the 2026-12-08 dev call raised is there with its number.
   https://github.com/ArduPilot/ardupilot/pull/35358#issuecomment-7516661389,
   text as posted in [comment-2026-12-08.md](comment-2026-12-08.md). It
   answers the alternatives with the table below and states the plan.
+  No reply to it, and head still `bd5a581d84`, at 2026-12-08 16:50 UTC.
 
 ## Plan, agreed with Andy 2026-12-08
 
@@ -227,6 +228,10 @@ All in the #32995 record, not repeated here:
   rate: fundamental (175-219 Hz) down 29-32 dB, bands above 22-45 dB,
   under 0.17 deg/s RMS above 80 Hz
   ([../32995/bench-2026-12-05.md](../32995/bench-2026-12-05.md) section 2).
+  That build carried `bd5a581d84`'s helper patch-identical (#32995's
+  README, the 2026-12-05 flights), so the flight evidence belongs to that
+  commit. The planned rework (AP_Math, `sincosf()`, an RP2350 version)
+  has not flown.
 
 ## Bench A/B on three boards, 2026-12-08: libm, `sincosf()` and the helper
 
