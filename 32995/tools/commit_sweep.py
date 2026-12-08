@@ -6,8 +6,11 @@ usage: python3 commit_sweep.py --worktree DIR --board BOARD --targets copter,pla
                         [--bootloader] [--consistent] [-j N]
 
 COMMITS.txt holds one sha per line, oldest first; positions count from 1. Each build is
-incremental on the worktree's last one; configure runs on the first build and whenever the
-commit touches the hwdef tree, waf or a submodule. A line per build goes to RESULTS.tsv:
+incremental on the worktree's last one. Configure runs on the first build and whenever the
+commits since the worktree's last build touch the hwdef tree, waf or a submodule, and
+modules/ChibiOS is updated whenever its checkout is not the commit's pin, so a jump
+(--only, --from) or a filtered commit cannot carry either past the sweep. A line per build
+goes to RESULTS.tsv:
 position, sha, targets, OK/FAIL, seconds, warning count, sha256 of each firmware output.
 Logs of failed builds are kept beside RESULTS.tsv.
 """
@@ -39,6 +42,17 @@ def run(cmd, cwd, log=None):
 def files_of(wt, sha):
     _, out = run(['git', 'diff-tree', '--no-commit-id', '--name-only', '-r', sha], wt)
     return [f for f in out.split('\n') if f]
+
+
+def files_between(wt, a, b):
+    _, out = run(['git', 'diff', '--name-only', a, b], wt)
+    return [f for f in out.split('\n') if f]
+
+
+def chibios_stale(wt):
+    _, pin = run(['git', 'rev-parse', 'HEAD:modules/ChibiOS'], wt)
+    _, have = run(['git', '-C', 'modules/ChibiOS', 'rev-parse', 'HEAD'], wt)
+    return pin.strip() != have.strip()
 
 
 def any_match(files, pats):
@@ -90,6 +104,7 @@ def main():
     wt = a.worktree
     targets = a.targets.split(',')
     configured = False
+    built = None  # the commit the worktree last checked out for a build
     logdir = os.path.splitext(a.out)[0] + '-logs'
     os.makedirs(logdir, exist_ok=True)
     with open(a.out, 'a') as res:
@@ -102,9 +117,11 @@ def main():
             log = []
             t0 = time.time()
             rc, _ = run(['git', 'checkout', '-q', '--detach', sha], wt, log)
-            if rc == 0 and any_match(files, [r'^modules/']):
+            changed = files if built is None else files_between(wt, built, sha)
+            built = sha
+            if rc == 0 and chibios_stale(wt):
                 rc, _ = run(['git', 'submodule', 'update', '--init', '--recursive', 'modules/ChibiOS'], wt, log)
-            if rc == 0 and (not configured or any_match(files, RECONF)):
+            if rc == 0 and (not configured or any_match(changed, RECONF)):
                 cmd = ['./waf', 'configure', '--board', a.board]
                 if a.bootloader:
                     cmd.append('--bootloader')

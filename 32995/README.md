@@ -73,6 +73,53 @@ velocity failsafes of 2026-12-05. Detail in `Tools/RP2350/HISTORY.md`
 (2026-12-09); the scripts are in [tools/gps_elrs/](tools/gps_elrs/),
 `timeline.py` for the table, run with pymavlink on the `PYTHONPATH`.
 
+**2026-12-08, folded:** four late commits went into the commits they
+amend, 108 commits to 104, pushed as `741d943b00` over `15126265c8` with
+the old head as the lease and the tree unchanged; #1-#8 keep their
+hashes. Log 25 had flown this code: `abf668fd` is alpha2 `7239862e92`
+with ten AutoAcro commits ([bench-2026-12-08.md](bench-2026-12-08.md)).
+
+| Folded | Into |
+|---|---|
+| `967349abf3`, refuse PIO pins above GPIO31 | #9 `c1118e2896` (`RCOutput_pico.*`) and #14 `3901f38ad7` (`RCOutput.cpp`) |
+| `5a5045c03c`, GET_CRC within a ground station's wait | #24 `355da7ee24` |
+| `f328fe4ca2`, the rebuilt bootloaders | #30 `072f1f97d7` |
+| `5d2526e4b3`, BLHeli_32 answers bidirectional DShot150 | #68 `c05bbe741e`, whose message said ESC firmware answers only at 300 and 600 |
+
+Kept apart:
+
+- `98ca79e10c`, now `207159084d`: it moves 12 `WITH_SEMAPHORE()` line
+  numbers on STM32, and #12, the UART commit it fixes, says it changes
+  no STM32 output.
+- `3f5751ccc7`, now `f2585748c9`: it moves its helpers into
+  `rp2350_pio.h`, which first appears at #34.
+- `729b318c92` (now `25aba0e482`) and `15126265c8` (now `741d943b00`):
+  features, not fixes.
+
+Every changed commit was built with `tools/commit_sweep.py`, 108 builds:
+
+- MatekH743 copter with `--consistent-builds` at #9, #13, #14, #24, #30,
+  #68 and #76, and MatekF405 copter and the CubeRedPrimary bootloader at
+  #24 and #76: every `.bin` identical to master `caa5f0d272`;
+- RPI_UAVFC copter at all 61 changed commits #29-#101, its bootloader 27,
+  Plane at #101, no warnings;
+- Pico2 and Laurel copter and bootloader at their first commit and #101.
+
+#102-#104 have the old #106-#108's trees. The description was updated
+the same day: 104 commits, twenty-two after the six, and the DShot150,
+NeoPixel, Lua and bootloader rows. Backup `pre-fold/32995-20261208`.
+alpha2 was rebuilt on it, 80 commits above, and pushed to fossuav as
+`2afdd9f4b3`. Log 25 flew #35358's helper a second time (bench note,
+section 7).
+
+The first sweep failed every folded commit in 0-3 s, at waf's submodule
+check and at "configure options have changed". `commit_sweep.py` updated
+ChibiOS and reconfigured only when the commit being built touched them,
+so `--only` and `--from` jumped past #1's pin and past waf changes. It
+now judges both against the commit the worktree last built; with the
+worktree's ChibiOS set back to master's pin, `--only 27,101` for Pico2
+updated it and reconfigured across the jump, both OK.
+
 **2026-12-08, #35358:** the dev call was lukewarm about the notch's sine
 and cosine, and tridge has asked for it in AP_Math. The plan in
 [../35358/README.md](../35358/README.md) moves it there and builds it on
@@ -673,6 +720,11 @@ commits used to make.
 (chibios-upstream trunk `c018723beb`); #793's boot sequence at 1.15 V
 bench-tested on COM15, six STM32 targets byte-identical through the
 ChibiOS refreshes, not flown.
+
+2026-12-08: four late commits folded into those they amend, PR head
+`741d943b00`, 104 commits on master `caa5f0d272`, the tree unchanged;
+STM32 `.bin` identical to master through #76, every changed commit
+building (108 builds).
 
 2026-11-27, evening: rebased onto master `caa5f0d272` as PR head
 `beb7d760b8`, 116 commits, one conflict in the bootloader commit;
