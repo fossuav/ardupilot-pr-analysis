@@ -51,3 +51,22 @@ under `-Werror`; `(void)` it, as `zrate` does.
 
 Replay re-runs only what the DAL logged. A commit acting on anything
 outside it cannot be tested this way (see `../CLAUDE.md`).
+
+## 2026-12-08: SFD-O4 log115 and the throw quad's log21
+
+The same method for the squash audit of these two flights (see
+`../33507/README.md`, `../33585/README.md`, `../32553/README.md`), on the
+SFD beta at `02e1234be4`, whose code is `362ecfb687`, the build that
+flew. Each commit was reverted alone at the tip, as `ab_revert.sh` does,
+and both logs replayed. `ab_bytes.py BASE.BIN VARIANT.BIN BASE.out
+VARIANT.out` compared the outputs: every re-run core record (C >= 100) of
+XKF1-5, XKF7, XKFA, XKFS and XKQ byte for byte, with the largest
+velocity, position and height differences where rows differ, and the
+EKF3 messages. It reads a 26 MB Replay output in under a second, and
+covers more message types than `ab_compare.py`.
+
+The binary check above, done afterwards for the reverts that showed no
+difference: all but two built a Replay binary of their own. The two that
+did not were `01f20e73d1` (#34380's flow height limit under range finder
+height, as on log114) and `a4752cc2ef` (a beta-only adaptation of
+#33507's floor hold), so neither log can show them.
