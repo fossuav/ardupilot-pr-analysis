@@ -1,0 +1,42 @@
+every float, 1e-4 to 0.96pi       sin rel      sin abs      cos abs  max ulp
+glibc sinf/cosf                  6.32e-08     3.26e-08     3.26e-08      0.6
+PR helper                        1.08e-07     6.96e-08     7.77e-08      1.5
+CMSIS arm_sin_cos_f32            2.52e-06     3.23e-07     2.66e-07 12303662.5
+CMSIS arm_sin/cos_f32            2.52e-05     1.89e-05     1.89e-05 12651627.6
+Betaflight sincosf_approx        6.00e-06     8.80e-07     8.62e-07 12303662.5
+INAV sin/cos_approx (o9)         7.52e-07     1.28e-07     1.79e-07 22929047.2
+old BF sin/cos_approx (o7)       1.70e-06     1.00e-06     1.05e-06 22929047.2
+model: CORDIC 1.9e-6 bound       1.90e-02     1.93e-06     1.96e-06 534802446.5
+
+notch centre error from cos(omega), worst over centres 10 Hz to 0.45 fs, Hz
+                                   1000       2000       4000       8000
+glibc sinf/cosf                  0.0000     0.0003     0.0009     0.0043
+PR helper                        0.0000     0.0003     0.0009     0.0043
+CMSIS arm_sin_cos_f32            0.0001     0.0004     0.0010     0.0061
+CMSIS arm_sin/cos_f32            0.0444     0.1864     0.6492     2.4960
+Betaflight sincosf_approx        0.0002     0.0003     0.0009     0.0043
+INAV sin/cos_approx (o9)         0.0001     0.0005     0.0018     0.0074
+old BF sin/cos_approx (o7)       0.0018     0.0037     0.0126     0.0919
+model: CORDIC 1.9e-6 bound       0.0048     0.0191     0.0770     0.3086
+
+worst gain at the design centre, dB, 40 dB, BW = centre/2 (defaults) (exact design -40 dB)
+                                   1000       2000       4000       8000
+glibc sinf/cosf                   -40.0      -40.0      -40.0      -40.0
+PR helper                         -40.0      -40.0      -40.0      -40.0
+CMSIS arm_sin_cos_f32             -40.0      -40.0      -40.0      -40.0
+CMSIS arm_sin/cos_f32             -39.4      -35.2      -23.7      -13.5
+Betaflight sincosf_approx         -40.0      -40.0      -40.0      -40.0
+INAV sin/cos_approx (o9)          -40.0      -40.0      -40.0      -39.9
+old BF sin/cos_approx (o7)        -40.0      -40.0      -40.0      -39.3
+model: CORDIC 1.9e-6 bound        -40.0      -39.9      -38.4      -31.0
+
+worst gain at the design centre, dB, 60 dB, BW = centre/4 (exact design -60 dB)
+                                   1000       2000       4000       8000
+glibc sinf/cosf                   -60.0      -59.9      -59.4      -53.2
+PR helper                         -60.0      -59.9      -59.4      -53.2
+CMSIS arm_sin_cos_f32             -60.0      -59.9      -58.6      -53.2
+CMSIS arm_sin/cos_f32             -41.5      -30.2      -17.1       -7.5
+Betaflight sincosf_approx         -60.0      -59.9      -59.4      -53.2
+INAV sin/cos_approx (o9)          -60.0      -59.9      -58.6      -51.8
+old BF sin/cos_approx (o7)        -59.3      -55.5      -53.7      -39.1
+model: CORDIC 1.9e-6 bound        -57.4      -48.6      -36.7      -25.0
