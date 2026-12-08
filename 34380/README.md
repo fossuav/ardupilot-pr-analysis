@@ -858,6 +858,21 @@ four of #35014, #33585, #34380 and #35147 mergeable after.
 
 Reply posted 2026-11-14: https://github.com/ArduPilot/ardupilot/pull/34380#issuecomment-6879718705. Description updated the same day: the band holds under range finder height too, FlowCeilingShortRangeFinder pins it under both height sources, and ten commits after #33585's head.
 
+## 2026-12-08: restacked on #33585's squash, pushed `decd568940`
+
+#33585 folded its arming warning and that warning's test into earlier
+commits (its record, 2026-12-08). This PR's ten commits were re-picked on
+the new #33585 head unchanged: the tree is the old head's, `2b1e09671f`
+is now `decd568940`, 37 commits to 35 with #33585's two gone. Pushed
+2026-12-08, force `2b1e09671f...decd568940`, with the old head as the
+lease; backup `pre-squash/34380-1208`.
+
+In the same audit (SFD-O4 log115, 3408138/768, and the throw quad's
+log21, 3408138/109, on the SFD beta at `f5dcbedb`): `e112f31ab8` replays
+identically without it on both; `21da65de1d` did not run, as no flow lane
+flew either vehicle, and Replay cannot see it: its revert leaves the
+Replay binary unchanged, as on log114 (tier 1b). Both stay on top.
+
 ## 2026-12-09: Randy's removal measured, the limit kept only where it is needed, pushed `893ca338bc`
 
 Taken to the 2026-12-09 dev call as the question of rmackay9's
