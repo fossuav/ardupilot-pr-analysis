@@ -121,3 +121,88 @@ both cases (GPS height with the baro 5 m off; `EK3_OGN_HGT_MASK` 5 after a
 before #35347. `EK3_NoHorizontalSourceStopsAiding` and Plane
 `EK3NoHorizontalSourceDeadReckons` pass at `718eed6734`. Description
 updated and a comment posted (issuecomment-7159907570).
+
+## 2026-12-09: dev call, a mainline case for the stop, pushed `28dadbece9`
+
+At the 2026-12-09 dev call Randy asked why the EKF should not keep aiding
+while it can. Asked for a case independent of throw mode, so the answer
+is a bad outcome of dead reckoning on master rather than a demonstration
+that the PR stops. Base master `7250f9d47a`, PR head `718eed6734`, SITL
+copter binaries built at each and swapped in one worktree.
+
+Probes (SITL, tier 2, scratch tests not committed):
+
+- Arming in LOITER on a set with nothing horizontal is not a case: master
+  drops the horizontal position on the ground within 10 s of the switch and
+  arming is refused on both builds.
+- Holding in LOITER on GPS, then switching to a compass and baro set
+  (`EK3_SRC2_POSXY` 0, `VELXY` 0, `POSZ` 1, `VELZ` 0, `YAW` 1): on master
+  the variance failsafe lands the copter 8.6 s after the switch with an
+  ideal IMU. With `SIM_ACC{1,2,3}_BIAS_X` 0.3 m/s/s set at the switch, an
+  accel error the EKF has not learned and of the size the throw quad's
+  hand-held flights showed (over 1 m/s within 7 s), the EKF reported
+  0.84 m of drift while the copter had moved 12.7 m when the failsafe
+  fired.
+
+### Measured and rejected: where the copter lands
+
+A test asserting the copter lands near the switch point does not
+discriminate. Distance from the switch to touchdown, one run each:
+
+| | ideal IMU | 0.3 m/s/s bias |
+|---|---|---|
+| master `7250f9d47a` | 5.8 m | 12.5 m |
+| PR `718eed6734` | 4.0 m | 15.5 m |
+
+In LAND without a position the copter drifts on either build. The first
+probe's table, given in the session, had the PR landing 0.0 m and 0.2 m
+from the switch; its sampling loop broke once the PR stopped sending
+`LOCAL_POSITION_NED`, and those two numbers are wrong. The case for the
+PR is the position it no longer reports, not where it lands.
+
+### The test: `EK3_NoHorizontalSourceReportsNoPosition` (`28dadbece9`)
+
+Holds in LOITER on GPS for 10 s, injects the 0.3 m/s/s bias, checks LOITER
+and an absolute position, switches to set 2, and lets the EKF failsafe
+land. A message hook sees every message from before the command; the
+clock starts at the command's ACK. It fails if any `EKF_STATUS_REPORT`
+claims a horizontal position (absolute or relative), or any
+`LOCAL_POSITION_NED` arrives, more than 1 s after the ACK, or if status
+reports stop for more than 1 s. It reports how far the claimed position's
+error grew since the switch against `SIMSTATE`.
+
+| run, committed test | position reported valid | error growth | AHRS gives a position |
+|---|---|---|---|
+| master `7250f9d47a`, two runs | 6.8, 7.0 s | 8.1, 8.2 m | 14.8, 15.0 s |
+| PR `28dadbece9`, two runs | none | none | none |
+
+Longest gap between status reports 0.20 s in every run. The test changed
+between runs as the review below found gaps; the earlier versions gave
+master 6.6-7.2 s and 7.3-8.2 m over eight runs, and the PR at most 0.2 s,
+all reports sent before the switch reached the EKF, over six. A version
+that began sampling after `run_cmd` and `get_sim_time` reported 0.0 s on
+both builds: the waits had drained the reports it needed.
+
+Logs of the final run on each build, SITL:
+`data/sitl-2026-12-09/EK3_NoHorizontalSourceReportsNoPosition-master-7250f9d47a.BIN.gz`
+(variance failsafe first, "stopped aiding" after it) and
+`...-pr-28dadbece9.BIN.gz` ("stopped aiding" first, then the failsafe).
+
+Codex cold reads, three rounds on the test. Taken: check
+`EKF_POS_HORIZ_REL` as well as `ABS`; judge validity on every status report
+rather than on `LOCAL_POSITION_NED`; a hook so `run_cmd` cannot drain
+reports; fail on how long a position is claimed, not only on its error;
+stop observing at disarm, before the new boot's clock restarts; start the
+clock at the ACK, as `run_cmd` may wait out a backlog before sending;
+fail on a gap in status reports rather than on a count; count
+`LOCAL_POSITION_NED` (master gives one for 15 s, the PR none), after
+dismissing it once; check GPS still holds just before the switch; take the
+baseline there; drop the trailing reboot, as the setup reboot already
+schedules one at context pop. Rejected: the 0.1-0.2 s quantisation of the
+cached `SYSTEM_TIME` (raised twice), as the grace is 1 s against outcomes
+of 0 and 7 s; checking `get_location()` through `UTM_GLOBAL_POSITION`
+for the fence, as outside what the test claims.
+
+Pushed `718eed6734..28dadbece9` (fast-forward). Comment posted
+(issuecomment-7553087826). Description rewritten to open with the LOITER
+case, throw mode kept as the real-flight example; "Not yet flown" kept.
