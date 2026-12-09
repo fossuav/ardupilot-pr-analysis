@@ -876,6 +876,25 @@ flat-ground commits since keep it. Two of the four full-reach landings
 failed to disarm on both the head and the removal (the touchdown
 position step #34292 deals with; 0 of 4 on the final build).
 
+#### Superseded 2026-12-09 (later) by sixteen landings
+
+The two claims in brackets above are wrong. Eight landings each after
+the same 45 s full-stick climb to about 120 m, baro and range finder
+height with and without an origin, twice (SITL, tier 2, scratch probe
+ScratchFlowHighLanding on a worktree at `893ca338bc`):
+
+| build | disarmed | on the ground, not disarmed after 240 s |
+|---|---|---|
+| `893ca338bc` (copter `011f0c5b`) | 4 of 8, after 97 s | 4 of 8 |
+| `893ca338bc` + #34292's `d553bea4b5` (copter `2ffb3078`) | 2 of 8 | 6 of 8 |
+
+So #34292 as re-scoped onto #35077 does not cover the stuck landing,
+and the 0 of 4 on the final build was a small sample. The claim rested
+on the September analysis, which predates that re-scope. Master's
+landings from its 27 m cap disarmed 8 of 8 in the probe above. The
+description's paragraph was corrected the same evening. The sentences
+above are left as written; the cause of the touchdown step is open.
+
 The full SFD set on the beta `c91baa2cd8` with the same AC_Avoid change
 (`bc9e27cc67`, scratch branch): 166 of 170. Three were tests of the
 limit itself (FlowCeilingBacksDownIntoRange, FlowCeilingShortRangeFinder,
