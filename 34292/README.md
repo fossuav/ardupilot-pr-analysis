@@ -3253,3 +3253,39 @@ read 0.36 m/s of velocity error against a limit of half the drift speed,
 (old head 0.21 at 1.12). The limit scales with a drift speed that varies
 run to run, so a slow drift leaves little margin. Pushed `3f8f6f29c1` ->
 `2fa1398001` (force).
+
+## 2026-12-09: the stuck landing after a high flow climb is back; the re-scope dropped the floor
+
+Found while reworking #34380 (record there, "2026-12-09"). After a 45 s
+full-stick climb to about 120 m on flow, a LAND reaches the ground and
+then does not disarm: at touchdown the flow sensor spikes to several
+rad/s within centimetres of the ground, the EKF fuses it with a height
+above ground near 0.1 m, and after minutes of flow-only flight those
+samples move the position 1-2 m through its coupling to the velocity
+(N 1.0 m and E 1.4 m in 0.7 s with VN/VE under 0.05 m/s in one log).
+LAND's horizontal target does not follow, the pitch demand reaches
+23-29 deg, and the land detector never completes. This is the stuck
+landing traced in September, which `6f1d116306` fixed with a floor at
+the range finder's ground clearance plus 5 cm; the 2026-11-18 re-scope
+onto #35077 replaced that floor with FLOW_ALT_MIN, which defaults to 0,
+off.
+
+SITL (tier 2), scratch probe ScratchFlowHighLanding: eight landings
+each from about 120 m, baro and range finder height, with and without
+an origin, twice, on #34380's head `893ca338bc`:
+
+| build or setting | disarmed | on the ground, not disarmed after 240 s |
+|---|---|---|
+| `893ca338bc`, FLOW_ALT_MIN 0 | 4 of 8 | 4 of 8 |
+| `893ca338bc` + this PR's `d553bea4b5`, FLOW_ALT_MIN 0 | 2 of 8 | 6 of 8 |
+| `893ca338bc`, FLOW_ALT_MIN 0.15 (SITL's 0.10 m ground clearance + 5 cm) | 8 of 8 | 0 |
+| `893ca338bc`, FLOW_ALT_MIN 0.3 | 8 of 8 | 0 |
+
+So this PR as it stands does not cover the stuck landing; a floor just
+above the ground clearance does. Master's 27 m flow height limit keeps
+flights in range, and its landings from there disarmed 8 of 8, so the
+case matters once #33585 and #34380 let flow vehicles fly long above
+the range. Open, for rmackay9: an automatic floor at the ground
+clearance plus a margin when FLOW_ALT_MIN is 0, or a non-zero default,
+landing before #33585 and #34380; and whether this PR still earns its
+place.
