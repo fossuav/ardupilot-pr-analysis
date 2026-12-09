@@ -36,11 +36,118 @@ Andy's position: other flight stacks do this, so there is precedent; a
 less; CMSIS is not a good alternative.
 
 1. Move the function into AP_Math with its unit test, as tridge asked.
+   Done 2026-12-08 on local branch `pr-notch-sinf-cosf-ap-math` (worktree
+   `../ardupilot-sincos-h7`), not pushed: `53859c1138` (test, unchanged),
+   then `03f85367eb` (AP_Math) and `3fd71e4842` (Filter).
+   - API: `sincosf_fast(float, float *, float *)`, with sincosf()'s
+     arguments at Andy's word so a platform's own sincosf() can replace
+     it. Not named `sincosf` itself: on the host GCC merges every
+     sinf/cosf pair into sincosf(), so a definition of that name would
+     change all of SITL's trig.
+   - Range: fast from 0 to pi. Other angles, infinities and NaN go to
+     sinf()/cosf() through an out-of-line tail call, so the fast path
+     keeps no stack frame. Inline, the fallback had cost a
+     push/vpush/pop on every call.
+   - Results are bit-identical to `bd5a581d84`'s helper on every float
+     from FLT_MIN to pi (1,070,141,404).
+   - Unit test: `test_sincosf_fast`, 2 s. It checks the documented bounds
+     on every float from 1e-4 to pi and on 1 in 61 below that, and
+     exact sinf()/cosf() results outside. It catches every constant
+     mutation tried, including a zeroed Cody-Waite remainder.
+   - Cost: 312 B of flash on TBS_LUCID_H7, MatekH743 and MatekF405
+     (244 B before). 73 instructions against 67.
+   - Not re-benched: the fast path is the same code plus the range check.
+   - alpha2's RAMFUNC2 line has to become
+     `libraries/AP_Math/sincosf_fast.cpp|sincosf_fast`.
+
+   **Superseded the same day by the /pr-review round:** the branch was
+   rebuilt as `pr-notch-sinf-cosf-ap-math-r3`:
+   - `746844426c`: the test, with its tolerance reason corrected, `0.1f`
+     and Q in failure messages.
+   - `f5cdf05b18`: AP_Math. The function is now in `AP_Math.cpp`, as the
+     external flash H7 linker scripts run `AP_Math.*` from ITCM and
+     matched no `sincosf_fast.*`. The range check uses quiet comparisons
+     (`isgreaterequal`/`islessequal`), so a quiet NaN no longer trips
+     SITL's FE_INVALID trap. The test adds non-finite results, absolute
+     bounds below 1e-4 from the smallest subnormal, `FastPathTaken`,
+     scalar libm references through volatile pointers, and an FE_INVALID
+     check.
+   - The Filter commit on top, its comment cut to one line.
+
+   Results:
+   - Cost: 300 B of flash on TBS_LUCID_H7, MatekH743 and MatekF405
+     (260 B function, 40 B fallback). The AP_Math commit alone leaves the
+     TBS_LUCID_H7 image unchanged but for its git hash.
+   - SPRacingH7: `sincosf_fast` in `.fastramfunc` (ITCM).
+   - SPRacingH7RF (H730): its copter build already overflows ITCM by 168 B
+     at the base, and 480 B with this. That overflow predates the PR.
+   - The RP2350 RAMFUNC2 line has to be
+     `libraries/AP_Math/AP_Math.cpp|sincosf_fast`.
+   - The H7 was re-benched with the final code (below).
+
+   **Superseded again the same evening by the H7 re-bench.** `r3` lost a
+   third of the saving. The 2026-12-08 evening A/Bs on TBS_LUCID_H7 (48
+   notches, CPU busy, idle-thread stats) show why:
+
+   | Build | Function in | Range check | Busy | vs base |
+   |---|---|---|---|---|
+   | A, base | - | - | 83.87% | |
+   | H, `bd5a581d84` helper | NotchFilter.cpp (O2) | no | 79.56% | -4.31 |
+   | R | NotchFilter.cpp (O2) | quiet float compares | 79.90% | -3.97 |
+   | Z | AP_Math.cpp (-Os) | no | 80.47% | -3.40 |
+   | N, `r3` | AP_Math.cpp (-Os) | quiet float compares | 81.08% | -2.78 |
+
+   Three boots each, from 15 alternating boots. `AP_Math.cpp` builds at
+   the boards' -Os, which reorders the branches and does not schedule the
+   FPU code for the M7; the callers are instruction-identical.
+
+   Two fixes, then measured, two boots each in an 8-boot run:
+   - **F:** AP_Math.cpp in a `push_options`/`optimize("O2")` region, with
+     the range check as one unsigned compare of the bit pattern.
+     A 83.85, H 79.72, F 79.86 (-3.99).
+   - **I:** a `static inline` header like `div1000.h`. 80.01 (-3.84) and
+     596 B of flash, as it inlines into the three template instances.
+
+   Pushed 2026-12-09 to andyp1per `pr-notch-sinf-cosf` (forced, from
+   `bd5a581d84`): PR head `11f38f81b8`, 3 commits. The title and
+   description from `pr-description-draft.md` were posted the same
+   morning (08:33Z), and the reply to tridge (`reply-draft.md`, as posted)
+   went into his review thread:
+   https://github.com/ArduPilot/ardupilot/pull/35358#discussion_r4853672336
+
+   F is adopted. Final branch `pr-notch-sinf-cosf-ap-math` = `746844426c`,
+   `0b2cc6d06d` (AP_Math, F), `11f38f81b8` (Filter, final message):
+   - 328 B of flash on TBS_LUCID_H7, MatekH743 and MatekF405.
+   - The H7 firmware equals the benched F build but for the hash, and
+     the AP_Math commit alone leaves it unchanged but for the hash.
+   - SPRacingH7: `sincosf_fast` in ITCM.
+   - All unit tests and the four notch autotests pass.
+   - A -0 angle now goes to libm, so the sine keeps its sign.
+   - /pr-review verdict APPROVE at `11f38f81b8`, with a Codex audit of
+     all 14 earlier findings: CLOSED.
+
+   **Hand-written assembler (tridge's question), RP2350, 2026-12-08:**
+   the Pico SDK 2.1.1 M33 `sincosf` (`float_sci_m33_vfp.S`, `fsin_fcos`
+   and `frrcore_v` sections, BSD-3), built into alpha2 as `.ramtext` and
+   called from the notch with the angle's bits in r0. COM15, two boots
+   each:
+
+   | Build | Core 1 busy (PC samples) | Its own time |
+   |---|---|---|
+   | libm | 67.74% | 10.3% |
+   | Helper | 60.81% | 2.5% |
+   | Pico SDK assembler | 62.27% | 3.7% (code range 0x200010c0-0x200014ac) |
+
+   It took 1.5 times as long per call as the C helper. Its accuracy was
+   not measured, as no M33 emulator is installed and the sweep would have
+   to run on the board.
 2. Build it on `sincosf()`. On the H7 newlib's `sincosf()` is a real
    one-pass implementation (see "What the boards' libm is"), so the H7 may
-   need no code of ours. **Owed: an H7 bench A/B of newlib's `sincosf()`
-   against the helper**, same setup as
-   [../32995/bench-2026-11-23.md](../32995/bench-2026-11-23.md) section 17.
+   need no code of ours. Measured 2026-12-08 (next section): on the H7
+   `sincosf()` saves 1.46 points against the helper's 4.25, a third of it,
+   with no accuracy change. The rest needs our own code on the H7 too.
+   The choice there is libm-exact at -1.46 or the helper at -4.25.
+   Not decided.
 3. An optimised version for the RP2350. Candidates: this helper, or the
    Pico SDK's `sincosf` from `float_sci_m33_vfp.S` (BSD-3-Clause, so it can
    come into a GPLv3 tree). The Pico SDK's accuracy is undocumented and
@@ -76,6 +183,108 @@ All in the #32995 record, not repeated here:
   rate: fundamental (175-219 Hz) down 29-32 dB, bands above 22-45 dB,
   under 0.17 deg/s RMS above 80 Hz
   ([../32995/bench-2026-12-05.md](../32995/bench-2026-12-05.md) section 2).
+
+## Bench A/B on three boards, 2026-12-08: libm, `sincosf()` and the helper
+
+Andy's proposal: call `sincosf()`, and write ArduPilot versions only
+where newlib's is not a real one. Three builds per board, each on one
+base, differing only in the notch's trig:
+- A: libm `sinf()` and `cosf()`;
+- S: A calling `sincosf()`;
+- H: the helper.
+
+Each board ran twelve boots, A S H H S A A S H H S A. Each was
+force-armed with no motors, fed the injected ESC RPM sweep
+(160-289 Hz), and held armed. Means of four boots (min-max):
+
+| Board, notches, measure | A | S | H |
+|---|---|---|---|
+| TBS_LUCID_H7 (480 MHz), 48, rate thread 2 kHz; idle-thread busy | 84.03% (83.92-84.12) | 82.57% (82.45-82.65), -1.46 | 79.78% (79.65-79.85), -4.25 |
+| RPI_UAVFC core1 (200 MHz), 48, rate loop 1.59 kHz; PC samples | 67.83% (67.55-68.09) | 68.25% (67.83-68.70), +0.42 | 60.80% (60.74-60.85), -7.03 |
+| SpeedyBeeF405AIO (168 MHz), 24, 400 Hz loop; idle-thread busy | 80.73% (80.42-81.03) | 80.79% (80.53-80.92), +0.06 | 79.81% (79.70-79.90), -0.92 |
+
+Builds:
+- H7 and F405: A is `53859c1138` (the PR base with its test commit), S
+  is A plus `sincosf()`, H is `bd5a581d84`.
+- RP2350: H is alpha2 `7239862e92`. A reverts its helper and SRAM-line
+  commits, and S puts newlib's `wf_sincos.o` in SRAM beside `sinf` and
+  `cosf`.
+- Each build was checked by disassembly to call only what it should.
+
+Second measures:
+- H7: `PM.Load` median 37.7 / 36.6 / 34.0%.
+- RP2350:
+  - `RPLD.C1` 65.71 / 66.19 / 57.72%;
+  - trig share of core1 samples 10.03 / 11.61 / 2.54%;
+  - worst armed rate-loop gap 0.92 / 0.93 / 0.87 ms.
+
+What it shows:
+- **H7.** `sincosf()` gives a third of the helper's saving (1.46 of
+  4.25 points).
+  - Accuracy does not change. On glibc 2.39, which is the same ARM
+    optimized-routines code, `sincosf()` returns the same bits as
+    `sinf()` and `cosf()` for all 125,262,021 floats from 1e-4 to pi
+    (`tools/bench_sincos/sincosf_same.c`). This is a host proxy, not the
+    board's own newlib binary.
+  - The rest of the helper's saving is its single-precision polynomial,
+    against optimized-routines' double-precision evaluation.
+  - Flash: S is +640 B on A, because `sincosf` joins the `sinf` and
+    `cosf` that other callers keep. H is +244 B.
+- **RP2350.** `sincosf()` costs 0.42 points more than calling `sinf()` and
+  `cosf()` directly, even with the wrapper in SRAM. The helper's 7.03
+  points match 11-23's 7.3-7.6.
+- **F405.** `sincosf()` changes nothing (+0.06, inside A's spread).
+  - The helper saves 0.92 points at 9,600 recalculations a second.
+  - The board's own setting (4 notches, fundamental only) recalculates a
+    sixth as often, so about 0.15 points. That is scaled, not measured.
+  - S is +44 B of flash and H +240 B.
+- **The load measure.** The H7's idle-thread load reads within 0.65 points
+  of section 17's J-Link PC sampling of the same notch code: 84.03 against
+  84.63 with libm, and 79.78 against 80.43 with the helper. That was
+  another session, on master `5ec9286ba1`.
+
+Setup:
+- **H7 and RP2350.** They ran the quad's set:
+  - `INS_HNTCH_MODE` 3, `OPTS` 22, `HMNCS` 15;
+  - static notches at 110 and 350 Hz;
+  - `FSTRATE_ENABLE` 2, `FSTRATE_DIV` 2, `INS_GYRO_RATE` 2;
+  - motors armed at zero output, bidirectional DShot off,
+    `BRD_IDLE_STATS` 1.
+
+  The H7 had no J-Link that day. Its load is the `ThreadsV3 LOAD=` line
+  of `@SYS/threads.txt`: one read to reset, then four 30 s windows.
+- **COM15.** It was a Simulation-on-Hardware board. It ran with its own
+  values from 2026-12-07, in place of the simulator's:
+  - `COMPASS_PRIO1_ID` 855305;
+  - `GPS1_TYPE` 1;
+  - `BATT_MONITOR` 4.
+
+  Without them a forced arm fails ("EKF3 Roll/Pitch inconsistent").
+- **F405.** It has no scripting and a 30-notch limit, and no rate thread,
+  since this build keeps three IMU instances.
+  - On this base, a triple notch on its 4 kHz gyro saturated the 400 Hz
+    loop (`SYS_STATUS` load 1000) at 12 notches. So it ran
+    `INS_GYRO_RATE` 1 with `OPTS` 22 and `HMNCS` 3: 24 notches, loop load
+    52%.
+  - Its three builds carry the same two bench-only additions: the Lua
+    sweep in C++ in `Copter::rc_loop()`, and `--define
+    AP_CPU_IDLE_STATS_ENABLED=1`.
+  - It boots in Loiter, and its battery failsafe lands on USB power. The
+    session switched to Stabilize and held `BATT_FS_*_ACT` at 0 while
+    armed.
+
+All three boards were restored:
+- H7: master `e87d40e0`.
+- COM15: the `2aa867de` Simulation-on-Hardware app, from its SWD
+  readback. Identical up to the `LUIM` Lua image store, which the
+  firmware rewrites.
+- F405: 4.6.0-beta5 `1cfc2ea1`.
+
+Their parameters match the morning's backups except those each board
+rewrites itself (gyro offsets, calibration temperatures, baro ground
+pressure, stats), and every script is back. Per-boot output, settings and
+backups are in `data/bench-2026-12-08/`, and the tools are in
+`tools/bench_sincos/`.
 
 ## What the boards' libm is (derived from the source and the toolchain)
 
@@ -147,6 +356,7 @@ Rows are added, never pruned. Each keeps its argument.
 | STM32 CORDIC (IamPete1) | 29 cycles integer, 79 with float conversion (AN5325 Table 2) | Not on the H743, H750, F4, F7 or RP2350 (AN5325 Table 1; ChibiOS device headers define `CORDIC_BASE` for G4, H56x/H573, H72x/H73x, U5 only). ST quotes 19 bits, 1.9e-6; at that bound a 60 dB notch at 4 kHz is -36.7 dB |
 | Drop the Cody-Waite low terms | `omega` is itself built from float pi, and b1 comes out 6% closer to the exact design in RMS | Coefficient sets differing from glibc go from 8.1% to 21.8% (log-spaced centres); kept (PR description) |
 | Move only libm's range reduction to SRAM on the RP2350 | No new maths to maintain | 67.0% -> 64.8%, about a third of the helper's saving (../32995/bench-2026-11-23.md section 16) |
+| Rely on newlib's `sincosf()` on the F4 and the RP2350 (Andy, 2026-12-08) | One call, no maths of ours | newlib's is a wrapper on those cores: RP2350 core1 +0.42 points, F405 +0.06, against the helper's -7.03 and -0.92 (bench, 2026-12-08). On the H7 it is real and saves 1.46 of 4.25, so the H7 is not settled by this row |
 
 Raised in review and not measured, so not rejected: fewer notches,
 updating every 2nd or 3rd sample, more low-pass filtering (rmackay9,
@@ -231,6 +441,21 @@ point; an estimate, not measured.
   function at `bd5a581d84`; `others.inc` hand transcriptions of CMSIS,
   Betaflight and INAV with their sources and licences; `cmsis_table.inc`
   CMSIS's sine table as data; `results-2026-12-08.txt` the output.
+- `tools/bench_sincos/`: the 2026-12-08 bench A/B.
+  - Builds: `build_all.sh` (H7 and RP2350) and `build_f4.sh` (F405, with
+    the bench-only RPM source and idle statistics). They build in
+    worktrees `../ardupilot-sincos-h7` and `../ardupilot-sincos-rp`.
+  - Runs: `run_seq.py` / `run_seq_f4.py` drive the boots, and
+    `bench_session.py` / `bench_session_f4.py` (Windows Python) handle
+    setup, run and restore, parking and unparking the card's scripts.
+  - Analysis: `rp_analyse.py` (PC samples, RPLD) and `load_analyse.py`
+    (idle-thread windows, PM).
+  - `sincosf_same.c` is the glibc bit-identity check.
+- `data/bench-2026-12-08/`: local only, not committed, as this repo is
+  public and `data/` is for SITL logs. It holds per-board results, each
+  boot's `loads.json` and `threads` reads, the boards' parameters before
+  and after, and the COM15 app readback as an apj. The results that
+  matter are in the tables above.
 
 ## Reproduce
 
