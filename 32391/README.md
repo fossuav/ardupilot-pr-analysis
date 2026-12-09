@@ -51,3 +51,43 @@ From the AI review (`Tools/SFD/PR_STATUS.md` in the SFD fork):
 Not decided: a one-time migration of bit 21 to 9 on the SFD branches
 (upstream never had bit 21), and whether the PR should take a free bit
 rather than share 9.
+
+## 2026-12-09: Level on its own bit 21, pushed `c15eaa1ddf`
+
+rmackay9's #32713 would have freed the safety switch bit for this PR; he
+closed it on 2026-04-14 after the dev call found plane uses for that
+check, and the same day wrote here that he was "OK with using one of
+the last remaining bits". The PR still shared bit 9 with AIRSPEED. On
+master bits 1-20 are used and `CHECK_LAST` was 21.
+
+Reworked on the same base `26c7363f64`: `beb8fb03a4` puts LEVEL on bit
+21 with `CHECK_LAST` at 22 and documents bit 20 (OSD); `7951c4a3d1` makes
+Copter check and report the lean angle under LEVEL rather than INS;
+`c15eaa1ddf` adds ArmLevelCheck. That is where the SFD 4.7.0 builds had
+it, so a 4.7.0 parameter file keeps its meaning again. The
+ARMING_CHECK conversion inverts a customised mask over bits 1-20 only,
+so a converted mask keeps the lean check (the AI review's "arms while
+rolled 90 degrees" finding); ARMING_CHECK 0 still becomes -1.
+
+ArmLevelCheck (SITL, tier 2): AHRS trim 0.15 rad on both axes against
+ATC_ANGLE_MAX 10 reads about 12 deg off level. Arming is refused with
+nothing skipped and with INS skipped, and succeeds with bit 21 alone.
+It fails on master's code (the INS leg arms) and on the old head (the
+bit 21 leg is refused). Copter, Plane, Rover and Sub build; mechanical
+gate clean.
+
+Codex cold read: the first commit's message overstated the conversion
+(fixed). Left as master's rules, and stated in the description:
+skipping any check, Level included, turns off the IMU heater
+temperature check; a saved SKIPCHK of exactly bits 1-20 no longer reads
+as everything skipped, as when OSD took bit 20.
+
+Pushed `504742adf1...c15eaa1ddf` (force, lease pinned); description
+rewritten on the PR template.
+
+### Superseded 2026-12-09 by the push above
+
+"Not decided" above is decided: bit 21 upstream, as on SFD 4.7.0. The
+SFD builds that used bit 9 (4.7.2 and 4.7.3 betas) lose a skip set
+there at the next refresh, which brings the lean check back rather than
+dropping it.
