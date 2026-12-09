@@ -342,3 +342,96 @@ reworded, 2 tests re-parented); new on top: cap restart + test, NE reset
 following + test, the GNDEFF_ALT/drift comment follow-up, the registration
 re-indent. Tree identical to the pre-squash tip (backup/34362-pre-squash).
 Description posted 2026-10-03 (title unchanged), read back and matching.
+
+## 2026-12-09: dev call; height resets, a withheld height, pushed `ada96ee43d`
+
+Head before: `6267fa7255`, from the 2026-12-08 rebase sweep onto master
+`9eebb3a8b2`. The rebases since 2026-10-03 are recorded in the SFD beta's
+`Tools/SFD/PR_STATUS.md`, not here. Title now "AP_GroundEffect: stop
+expecting a touchdown in a hover clear of the ground"; description
+rewritten to give the scenario first, then the change.
+
+At the 2026-12-09 dev call peterbarker asked whether the takeoff point
+should follow AC_PosControl's reset method (`MoveTarget`/`MoveVehicle`).
+Answered in his thread (discussion_r4854976428): the takeoff point records
+where the vehicle was, so it moves with the estimate whatever the mode;
+under `MoveVehicle` the vehicle then flies back by the reset, and the drift
+test sees that real movement.
+
+Changes, SITL only (tier 2); the four flights in the description predate
+them:
+
+- Height resets (`f7b2cc8356`, first pushed as `344ab752e6`; test
+  `9170849cf9`). Without HAGL the takeoff altitude moves with EKF height
+  resets and lane switches, and is latched only from a valid down
+  position. `TouchdownGroundEffectHeightReset`: LOITER at 15 m, a 30 m baro
+  glitch the EKF rejects and then resets onto, a slow LAND. The flag is on
+  1.6-1.7 s in the air, never above 1.02 m; without the change never; a
+  mutant that zeroes the height at the reset 28.9 s, up to 14.4 m.
+- A withheld height is unknown (`8202f6f30d`, test `2887b93f95`). While the
+  EKF withholds its height, the height since takeoff is unknown, not zero,
+  so the ground is not assumed near. `TouchdownGroundEffectNoHeight`: both
+  baros lost at 15 m, 23 s of commanded descent with no EKF height, the
+  flag never on; without the change it is set 14.4 m up.
+- Narrowed from a first version that also treated "no takeoff altitude
+  latched this flight" as unknown. A helicopter can arm in Stabilize with
+  the collective above zero, so `throttle_up` is true from arming, the
+  latch never runs, and the gate would have been off for the whole flight;
+  master measures from the EKF origin there. Codex found further edges in
+  that part every round.
+- Named heights: the two touchdown progress references, an array indexed
+  by height source in the first version, are the members
+  `touchdown_ref_hagl` and `touchdown_ref_since_takeoff`, folded into
+  `7946c1d47c`. Proposed and confirmed in aap as STYLE-13.
+
+Pushed `6267fa7255..05e7cea0c2` (fast-forward), then
+`05e7cea0c2...18d63c4cf5` (force, the names folded in).
+
+### AP-Review at `05e7cea0c2` and `18d63c4cf5`: the height step after an outage
+
+Should-fix, raised at both heads: the step was measured from the last
+height the EKF gave, so a reset that ends a height outage also took out
+any climb or descent made during it. Fixed in `f7b2cc8356`. The EKF writes
+its down position even while it withholds it (`getPosD()` fills the value
+and returns validity separately, and AHRS caches both), so the step is now
+measured from the previous update's position, given or withheld. That is
+how AC_PosControl measures its own: `get_relative_position_NED_origin(
+Vector3p&)` writes the raw value whatever its validity, and master's AHRS
+no longer has `getLastPosDownReset()`.
+
+`TouchdownGroundEffectHeightOutage` (`ada96ee43d`): both baros off at 15 m
+until the EKF times its height out (XKF4 TS bit 2), LAND, and the baros
+back at 6 m reading 5 m high (`SIM_BARO_GLITCH`, `SIM_BAR2_GLITCH` 5), so
+the EKF height steps 4.6 m.
+
+| build | touchdown_expected after the height returns |
+|---|---|
+| PR head `18d63c4cf5` | none, fails |
+| no D reset handling (scratch variant) | none, fails |
+| fix | 1.5-1.6 s in the air, at most 0.98-1.03 m up, four runs |
+
+The other eight ground-effect tests pass on the fix. XKF4 shows the
+timeout clear one sample (100 ms) before XKF1 PD shows the reset, so the
+test measures the step over the 0.5 s after the height returns.
+
+Codex cold reads, three rounds on the test. Taken: require a height
+timeout (TS bit 2), not only a clear SS bit 5; require at least 5 m of
+descent through the outage; count touchdown time only after the height
+returns, with a height at both ends of each interval and no log gap over
+0.3 s; require the disarm record; bring the baros back offset, so that
+ignoring the reset fails as well; and remove a duplicate of the test body
+left by a bad edit. Rejected: an AHRS switch to DCM with no location
+steps the takeoff altitude by the whole height, exactly as it steps
+AC_PosControl's target, and Copter only drops to DCM on an EKF3 filter
+fault (`always_use_EKF()`); the fixed 2 s wait for the disarm record, which
+the sibling no-height test also uses.
+
+Pushed `18d63c4cf5...ada96ee43d` (force): the fix folded into the unflown
+`344ab752e6`, now `f7b2cc8356`, with its message reworded, and the test on
+top. Tree identical to the pre-squash branch; the reset commit builds on
+its own. Description updated with a row for the outage landing and the
+reset paragraph corrected.
+
+Not revisited: the bot's note and minors it carries as still open (late
+HAGL, the below-launch timeout, an NE reset during a position outage, no
+gate beyond 20 m without HAGL).
