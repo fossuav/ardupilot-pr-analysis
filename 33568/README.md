@@ -779,3 +779,16 @@ p95 higher on 11 cores and lower on 8, summed +7.7 m/s, of which 5.0 is one flow
 lane going from 0.94 to 5.95 m/s p95. 12 rad/s is the same. Raising the gate does
 not help, so it stays; the answer to log111 is `EK3_FLOW_MAX` within its
 documented 1-4 range.
+
+## 2026-12-09: #34380 reworked; the merge order stands
+
+#34380 (`893ca338bc`) no longer lifts the flow height limit dynamically:
+EKF3 publishes none wherever there is a usable height source and
+`RNGFND1_MAX` is 2.86 m or more, and keeps it for shorter range finders
+and on EKF2. OpticalFlowFallbackHeightLimit flies `RNGFND1_MAX` 12 on
+baro height, so after the GPS-to-flow fall back there is no limit to
+pull the vehicle down. In the full SFD set on the beta, which carries
+this PR, with that condition in place of the old lift (`3092e67d2d`,
+scratch; SITL, tier 2) the test passed. This PR still lands after
+#33585 and #34380, and the description's paragraph on #34380 still
+reads right. Record of the rework: `../34380/README.md`, "2026-12-09".
