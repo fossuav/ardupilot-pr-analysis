@@ -895,6 +895,14 @@ landings from its 27 m cap disarmed 8 of 8 in the probe above. The
 description's paragraph was corrected the same evening. The sentences
 above are left as written; the cause of the touchdown step is open.
 
+Later the same evening the cause was found: flow fused within
+centimetres of the ground at touchdown, which drags a position left
+loosely coupled to the velocity by the long flow-only flight. With
+FLOW_ALT_MIN at 0.15 m (ground clearance + 5 cm) or 0.3 m all eight
+landings on `893ca338bc` disarmed. The floor that covered this went
+from #34292 in its re-scope onto #35077; record and table in
+`../34292/README.md`, "2026-12-09".
+
 The full SFD set on the beta `c91baa2cd8` with the same AC_Avoid change
 (`bc9e27cc67`, scratch branch): 166 of 170. Three were tests of the
 limit itself (FlowCeilingBacksDownIntoRange, FlowCeilingShortRangeFinder,
