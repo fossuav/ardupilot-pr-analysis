@@ -126,6 +126,50 @@ less; CMSIS is not a good alternative.
    - /pr-review verdict APPROVE at `11f38f81b8`, with a Codex audit of
      all 14 earlier findings: CLOSED.
 
+   **2026-12-09: widened to -pi..pi and pushed again.**
+   - Done at Andy's word ("otherwise it is only half a solution"). The
+     function uses the angle's magnitude, the sine takes its sign through
+     the sign bit, and the range check compares the magnitude's bit
+     pattern. -0 now gives -0, as libm does.
+   - Tests: each negative angle must give exactly the mirror of its
+     magnitude's results, and the fast path must be taken in all six
+     ranges. They catch a dropped sign and negatives sent to libm.
+   - Cost: +24 B of function, 340-352 B in all on MatekF405, MatekH743
+     and TBS_LUCID_H7. H7 notch: 80.09% against 80.00% busy for F, two
+     boots each, inside the noise.
+   - A Codex cold read raised the spill and sign masks on the notch's
+     path (measured as above), the store order for aliased outputs and
+     -0 under FE_DOWNWARD (both notes, left).
+   - Folded into the AP_Math commit without a rebase and force-pushed:
+     PR head `520049281d` (`746844426c`, `92a2112268`, `520049281d`).
+     The description was updated for the range and the flash cost.
+
+   **Other sinf/cosf callers, counted 2026-12-09.** A bench-only build
+   linked with `--wrap` on sinf and cosf counted calls by return address
+   into `@SYS/threads.txt`. One Stabilize boot each, armed, with the
+   notch set:
+
+   | Calls/s | H7 | F405 | RP2350 |
+   |---|---|---|---|
+   | AC_AttitudeControl::euler_derivative_to_body | 4,872 | 4,922 | 2,462 |
+   | QuaternionT<float>::from_axis_angle | 1,598 | 3,404 | 2,613 |
+   | body_to_euler_limit + body_to_euler_derivative | 3,248 | 3,282 | 1,642 |
+   | AP_AHRS_DCM::update | 812 | 820 | 410 |
+   | get_throttle_boosted | 406 | 410 | 205 |
+   | EKFGSF_yaw::update (float there) | - | - | 1,025 |
+   | Total | 11,055 | 12,981 | 8,499 |
+
+   The RP2350's loop is 200 Hz, hence its lower attitude rates. Its PC
+   samples put all of libm's sin/cos family at 0.5% of core0. Converting
+   the pairs to sincosf_fast() would save roughly (estimated from per-pair
+   costs, not measured):
+   - F405: 0.6 points;
+   - RP2350: 0.4 points of core0;
+   - H7: 0.26 points (its EKF is double).
+
+   The attitude controller and `from_axis_angle` are 80-90% of the calls.
+   Not done: a follow-up PR, if wanted.
+
    **Hand-written assembler (tridge's question), RP2350, 2026-12-08:**
    the Pico SDK 2.1.1 M33 `sincosf` (`float_sci_m33_vfp.S`, `fsin_fcos`
    and `frrcore_v` sections, BSD-3), built into alpha2 as `.ramtext` and
