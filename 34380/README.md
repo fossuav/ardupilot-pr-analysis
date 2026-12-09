@@ -16,6 +16,12 @@ Restacked on #33585's `7b5453dd35`, with the flow height limit lifted
 under range finder height too; see "2026-11-13" at the end. Earlier
 heads above are left as written.
 
+### Head superseded 2026-12-09: GitHub head `893ca338bc`
+
+Reworked after the 2026-12-09 dev call: the dynamic lift and the
+short-reach band are gone, and EKF3 drops the limit on one condition;
+see "2026-12-09" at the end. Earlier heads above are left as written.
+
 ## Status (one line)
 
 `adjust_velocity_z()` backed the vehicle down from the EKF optical-flow ceiling
@@ -837,3 +843,135 @@ Pushed 2026-11-14 with #35014 and #33585 (their records), force
 four of #35014, #33585, #34380 and #35147 mergeable after.
 
 Reply posted 2026-11-14: https://github.com/ArduPilot/ardupilot/pull/34380#issuecomment-6879718705. Description updated the same day: the band holds under range finder height too, FlowCeilingShortRangeFinder pins it under both height sources, and ten commits after #33585's head.
+
+## 2026-12-09: Randy's removal measured, the limit kept only where it is needed, pushed `893ca338bc`
+
+Taken to the 2026-12-09 dev call as the question of rmackay9's
+2026-09-15 suggestion on #33585: once flow navigation carries on above
+the range by default, remove `get_hgt_ctrl_limit()` and the vertical
+avoidance outright. #33585 now does carry on by default, and the band
+here had been waiting on a maintainer since 2026-10-07. Nothing was
+written on GitHub after the call; Andy chose to measure the removal.
+
+### The full removal (SITL, tier 2)
+
+Built on the head `008d330b9c` with AC_Avoid's EKF limit source removed
+(`4ed8f1ea5f`, its only consumer), against master `9eebb3a8b2` and the
+head itself. Probe (scratch test, not committed): flow only, no GPS,
+`RNGFND1_MAX` 40, ALT_HOLD takeoff to 5 m, 10 s in LOITER, 45 s full
+climb, 20 s centred, LAND; each of baro and range finder height, with
+and without an EKF origin, with the range finder reaching 40 m or only
+25 m (`SIM_SONAR_GLITCH` from a SIM_STATE hook past the reach).
+
+| range finder | master `9eebb3a8b2` | head `008d330b9c` | full removal |
+|---|---|---|---|
+| 40 m, reaching it | held 27.1-27.2 m, rel pos kept | 114.1-114.7 m, kept | 119.0-119.4 m, kept |
+| 40 m, reaching 25 m, no origin | held 27.2-27.3 m, lost at 26.2-27.2 m | held 27.2 m, lost at 27.2 m | 119.2 m, lost at 37.7-38.1 m |
+| 40 m, reaching 25 m, origin | lost at 26.3-27.2 m, failsafe LAND | lost at 27.1-27.2 m, failsafe LAND | lost at 37.9 m, failsafe LAND at 40 m |
+
+Every row is the same under baro and range finder height. September's
+blocker for the removal (range finder height, no origin, climbed to
+169 m with relative position lost at 44 m) no longer occurs: the
+flat-ground commits since keep it. Two of the four full-reach landings
+failed to disarm on both the head and the removal (the touchdown
+position step #34292 deals with; 0 of 4 on the final build).
+
+The full SFD set on the beta `c91baa2cd8` with the same AC_Avoid change
+(`bc9e27cc67`, scratch branch): 166 of 170. Three were tests of the
+limit itself (FlowCeilingBacksDownIntoRange, FlowCeilingShortRangeFinder,
+EK3_OptflowAboveRangefinder's bit 2 leg), all passing on the unchanged
+beta; EK3_FlowAxisLockoutRecovery timed out once and passed on rerun.
+
+### Measured and rejected: removing the limit outright
+
+A Codex cold read of the removal found the case that decided it. EKF3's
+flat-ground fallback refuses a range finder whose maximum is under
+2.86 m (`rngMaxAllowsFlatGround()`: under it the limit sits at its 1 m
+floor and a climb out of range cannot be told from a failure), so
+nothing navigates above such a range finder, and EKF2 has no navigation
+above the range at all. Probe with `RNGFND1_MAX` 2 (SITL, tier 2):
+
+| | master | full removal (`e66460a781`) |
+|---|---|---|
+| no origin | held 1.0 m, rel pos kept | climbed to 37 m, lost at 14.3 m, no failsafe |
+| origin | held 1.0 m, rel pos kept | lost at 14.5 m, failsafe LAND from 16.6 m |
+
+Short time-of-flight sensors on indoor flow copters with no origin are
+the common case. Andy chose to keep the limit only where it is needed.
+
+### The design pushed
+
+`8907ceccf8`: EKF3 publishes no limit where `flowScaleHgtUsable()` and
+`rngMaxAllowsFlatGround(RNGFND1_MAX)`, the fallback's own two tests.
+Shorter range finders, no usable height source and EKF2 keep it, so
+AC_Avoid and AHRS are unchanged. Kept from the old stack: `23496daf67`
+(comment), #34851's two commits, `ae70565748` (flat ground engages as
+range finder height ends) and its legs from `cca338d89f`. Dropped:
+`5b3ccf3aed`, `58e497d350` (the lift and the band), `a9f1e4edb9`,
+`6fa4fca3f0`, `008d330b9c` and FlowCeilingBacksDownIntoRange,
+FlowCeilingShortRangeFinder, FlowCeilingClimbsOutOnRangeHeight (the
+last duplicated by EK3_OptflowAboveRangefinderRangeHeight at default
+avoidance).
+
+Tests (`893ca338bc`): OpticalFlowLimits climbs past 51 m on EKF3 with
+relative position held from the start of the climb and 10 s up there,
+and keeps the 35 m cap on EKF2; OpticalFlowShortRangeFinderLimit holds a
+2 m range finder at 1.0 m; EK3_OptflowAboveRangefinderRangeHeight flies
+at default avoidance. The two tests of the limit move to a 2 m range
+finder rather than go: the bit 2 leg (required within 0.5-1.6 m without
+bit 2 and over 3 m with it, on true height, tiles loaded before arming) and
+#35014's EK3_FlowHeightLimitAfterRangeFallback (baro displaced -8 m, so
+a missing terrain state raises the ceiling; terrain state stepped
+5.36 m, climb held at 1.0-1.1 m, required 0.6-1.6 m).
+
+Each fails on the build it guards against (SITL, tier 2): on the full
+removal the short range finder test (lost at 14.6-15.0 m), the bit 2 leg
+(31.9 m) and #35014's test (75.7 m); without #35014's terrain state in
+the limit (scratch variant) #35014's test (ceiling at 6.6 m); before the
+change (`b24515834b`) OpticalFlowLimits (never past 51 m) and
+EK3_OptflowAboveRangefinderRangeHeight (held at 4.5 m). At the head all
+sixteen pass: the tests the stack adds or changes, MaxAltFenceAvoid,
+MinAltFenceAvoid, OpticalFlow and Replay; on EKF2
+(`--force-ahrs-type=2`) OpticalFlowLimits and the short range finder
+test pass; copter, heli, plane, rover, sub, blimp, antennatracker and
+Replay build.
+
+Probe on the final build: 40 m reaching it 118.9-119.8 m, kept; reaching
+25 m, lost at 37.6-38.1 m, failsafe LAND at 39.9-40.1 m with an origin;
+`RNGFND1_MAX` 2 held at 1.0 m with and without an origin.
+
+Full SFD set on the beta with this condition minus the height source
+term (`3092e67d2d`, scratch): 167 of 170. FlowCeilingShortRangeFinder
+and the old bit 2 leg are tests of the old design;
+ThrowTossFlowLostHoldsPosition fails 2 of 5 on the unchanged beta too.
+FlowCeilingBacksDownIntoRange and #33568's OpticalFlowFallbackHeightLimit
+pass.
+
+Codex cold reads, three rounds on the rework. Taken: the height source
+term; the short range finder test needing real flight (`takeoff(0.7)`
+returns at 0 m); OpticalFlowLimits checking relative position through
+the hand-over; converting rather than deleting the two limit tests;
+#35014's tolerance; tiles before arming. Accepted and in the
+description: a range finder short of its configured maximum, travel
+past 10 x height ending the fallback, a range finder as the only working
+height source. Left for a separate fix: the hyperbolic analog range
+finder clamps over-range readings to its maximum and reports them Good
+(`AP_RangeFinder_analog.cpp`), and Copter's EKF failsafe returns without
+an EKF origin (`ekf_check.cpp`).
+
+Pushed `008d330b9c...893ca338bc` (force, lease pinned). Title "AP_NavEKF3:
+drop the flow height limit where flow nav carries on above it",
+description rewritten, comment to rmackay9 with the SFD Review header
+(issuecomment-7560580434).
+
+### AP-Review at `893ca338bc`: REQUEST CHANGES on the short reach
+
+Blocking: a range finder whose reach falls short of 0.7 x `RNGFND1_MAX`
+(27.5 m on 40 m: master holds 27.1 m in reach; here 117 m, lost at 37 m).
+Its suggestion, the limit back once range data stops and the fallback
+refuses, was not taken: the refusal comes 5 s after the return goes,
+about 12 m past the reach at full stick, so AC_Avoid would back the
+vehicle into range and the return would lift the limit again, a cycle
+(derived from the timings and AC_Avoid's behaviour, not flown). A
+per-flight latch was offered and not chosen. Answered as an accepted
+trade-off (issuecomment-7563835310); waits on a maintainer.
