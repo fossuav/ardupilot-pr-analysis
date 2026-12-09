@@ -178,8 +178,8 @@ error grew since the switch against `SIMSTATE`.
 
 Longest gap between status reports 0.20 s in every run. The test changed
 between runs as the review below found gaps; the earlier versions gave
-master 6.6-7.2 s and 7.3-8.2 m over eight runs, and the PR at most 0.2 s,
-all reports sent before the switch reached the EKF, over six. A version
+master 6.6-7.2 s and 7.3-8.2 m over nine runs, and the PR at most 0.2 s,
+all reports sent before the switch reached the EKF, over nine. A version
 that began sampling after `run_cmd` and `get_sim_time` reported 0.0 s on
 both builds: the waits had drained the reports it needed.
 
