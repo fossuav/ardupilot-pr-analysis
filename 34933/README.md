@@ -82,3 +82,50 @@ then `FF_CSV=ff.csv build/sitl/tool/Replay <log>` in an empty `run/<label>/`
 and `clean_bin.py run/<label>/logs/00000001.BIN run/<label>/clean.BIN`. The
 log's own parameters are used throughout; `EK3_OPTIONS` 92 means the same at
 all four commits (bits 2 and 3; bits 4 and 6 are undefined on master).
+
+## 2026-12-09: SITL logs anyone can replay, with and without the fix
+
+SITL does break P the same way, only too little for `FinishFusion()` to
+refuse anything, which is why no autotest has shown the hand-launch failure.
+Four flights of master's own tests on `3607ed983c` with `--replay`, each
+replayed through `3607ed983c` and through its base `6743a33579`, both Replay
+builds configured as the flown SITL binary (`./waf configure --board sitl`),
+judged by `Tools/Replay/check_replay.py`, and replayed again through the
+`instrument.py` builds to count, from 6 s, the updates that leave P
+indefinite:
+
+| SITL flight (`data/sitl-2026-12-09/`) | updates from 6 s (flow) | check_replay: this PR / base | P indefinite: this PR / base | worst pivot: this PR / base |
+|---|---|---|---|---|
+| `OpticalFlowLimits`, flow with compass yaw (master's Replay test flies it) | 9968 (3096) | match / match | 0 / 0 | -9.7e-16 / -9.7e-16 |
+| `FlowGyroZBiasNoYawReference`, no yaw source | 5789 (3664) | match / differ | 0 / 386 | -3.1e-16 / -13.5 |
+| `FlowGyroZBiasNoYawReference`, compass lost | 5700 (3640) | match / differ | 0 / 701 | +4.3e-11 / -15.7 |
+| `FlowGyroZBiasNoYawReference`, GPS yaw lost | 5428 (3518) | differ / differ | 0 / 255 | -1.6e-15 / -27.8 |
+
+- With compass yaw the replayed EKF is bit-identical with and without the
+  change: nothing else moves. Without a yaw reference the flight is
+  reproduced only by this PR, so these logs run the changed code, and the
+  base leaves P indefinite for hundreds of updates. No update is refused in
+  any of them.
+- This record predicted, before measuring, that the X/Y accel bias axes
+  `dvelBiasAxisInhibit` holds out of the flow gain would make even a compass
+  flight differ. `OpticalFlowLimits` shows it does not.
+- The GPS-yaw-lost log does not replay exactly through either build (the
+  last digits of XKQ differ; no dropped blocks), so its check_replay result
+  says nothing either way; its P counts stand.
+- Every flight also has 9-21 indefinite results while booting, identical
+  with and without the fix, after yaw, position/height and declination
+  fusion: the `FuseVelPosNED()` short-form pattern #34932 mentions, not this
+  PR.
+- `test.Copter.Replay` itself, run on `3607ed983c`, passes all six of its
+  configurations (the harness deletes those logs, so `OpticalFlowLimits` was
+  flown again on its own for the table).
+
+To repeat: in a tree at `3607ed983c` built with `./waf configure --board
+sitl && ./waf copter`, add `LOG_DARM_RATEMAX` 0, `LOG_FILE_RATEMAX` 0 and
+`LOG_FILE_BUFSIZE` 32767 to the start of the test (so no block drops), run
+`Tools/autotest/autotest.py --replay test.Copter.FlowGyroZBiasNoYawReference`
+and copy `logs/` before the next test wipes it. Build `tool/Replay` at
+`3607ed983c` and `6743a33579` with the same configure, plain and after
+`instrument.py`, as `Replay-fix`, `Replay-base`, `Replay-fix-instr` and
+`Replay-base-instr`, then `replay-2026-12-09/judge_sitl.py TREE BINDIR
+data/sitl-2026-12-09/*.BIN.gz`.
