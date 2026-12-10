@@ -3289,3 +3289,12 @@ the range. Open, for rmackay9: an automatic floor at the ground
 clearance plus a margin when FLOW_ALT_MIN is 0, or a non-zero default,
 landing before #33585 and #34380; and whether this PR still earns its
 place.
+
+### 2026-12-09 (later): the non-zero default opened as #35614
+
+Andy chose the non-zero default: FLOW_ALT_MIN -1 on Copter and Heli,
+read by EKF3 as 0.05 m above the range it holds on the ground at the
+range finder's ground clearance. Opened as #35614 (record in
+`../35614/README.md`): on `893ca338bc` with its library commits the
+eight high landings above disarmed 8 of 8. Whether this PR still earns
+its place stays open for rmackay9.
