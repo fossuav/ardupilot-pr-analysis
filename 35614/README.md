@@ -1,8 +1,9 @@
-# PR #35614 - default Copter FLOW_ALT_MIN to just above the ground clearance (AP_NavEKF3/AP_OpticalFlow)
+# PR #35614 - default Copter FLOW_ALT_MIN to just above the ground clearance (AP_OpticalFlow/Copter)
 
 [ArduPilot/ardupilot#35614](https://github.com/ArduPilot/ardupilot/pull/35614),
 opened 2026-12-09 at `a44984e5e6` (andyp1per:pr-flow-altmin-gndclr, on
-master `0672b42626`). Four commits:
+master `0672b42626`); redesigned and force-pushed 2026-12-10 at
+`60935eaa0d` (below). The first version's four commits:
 
 - `07e0ee74b8` AP_NavEKF3: a negative FLOW_ALT_MIN becomes
   `rngOnGnd / c.z + 0.05` with a downward range finder (DAL
@@ -20,6 +21,72 @@ Not flown. It is Andy's design from 2026-12-09: "default FLOW_ALT_MIN to
 GNDCLEAR + 0.05 so that you can explicitly change it or turn it off".
 The cause it answers is in `../34292/README.md` ("2026-12-09: the stuck
 landing after a high flow climb is back") and `../34380/README.md`.
+
+## 2026-12-10: redesigned as a default Copter sets, pushed `60935eaa0d`
+
+rmackay9, talking to Andy on 2026-12-10, was happy for the default to be
+set at startup to the ground clearance plus 5 cm and documented. Rebuilt
+on master `2def6cfed0` and force-pushed over `a44984e5e6` (lease pinned).
+The EKF and DAL commits are gone; Replay reads FLOW_ALT_MIN from ROFH.
+
+- `2d825705a5` AP_OpticalFlow: `set_alt_min_default()` calls
+  `set_default()` then `notify()`, so a GCS that read the parameter first
+  sees the value. The @Description says what Copter sets, once per boot
+  before arming, from the first downward range finder; "Ignored on the
+  ground" (master said "before takeoff", wrong since #35105).
+- `a0751914e9` Copter: in `read_rangefinder()`, once, while disarmed,
+  with flow enabled and a downward backend: `ground_clearance_orient() +
+  FLOW_ALT_MIN_ABOVE_GNDCLR_M` (0.05, reason in the comment: tilt at rest,
+  48 deg at 0.1 m clearance, 24.6 at 0.5 m). One bool in Copter.
+- `60935eaa0d` autotest: `OpticalFlowFocusAlt` checks 0 with no range
+  finder, then the default legs first (GNDCLR 0.8 m: 0.85 m, fused at a
+  1.0 m hover; 1.5 m: 1.55 m, not fused), then a 0 set over the 1.55 m
+  default survives a reboot, then master's 3.0 and 1.0 m legs.
+
+Why not at initialisation (v13 did it in `init_rangefinder()`): CAN
+starts before `init_ardupilot()`, and a DroneCAN range finder's backend
+is created on its first reading, so `find_instance()` at init finds it on
+some boots and not others. Andy chose "set once before arming" over
+documenting that or skipping DroneCAN.
+
+Correction: the v4 rejection below ("a stored 0 is lost at reboot") was
+wrong for a ground station. `handle_param_set()` forces the save
+whenever the value changes (`GCS_Param.cpp`), so a 0 written over a
+runtime default is stored and `set_default()` leaves it. It holds only
+for saves that do not force: a script's `set_and_save()`, a MAVFTP
+upload (`save_sync(false, false)`) and CRSF, which compare with the table
+default 0 and store nothing unless the parameter was stored before. The
+PR description states that limit; the 2026-12-09 description's claim was
+replaced.
+
+Measured on v14 (`1dfe692154`; v15 adds only the notify and comments,
+and `OpticalFlowFocusAlt` and the leak check were rerun on it):
+
+| Check | Result |
+|----|----|
+| `OpticalFlowFocusAlt` | passes (v14, v15); fails on master at the 0.85 assert |
+| mutant `set()` for `set_default()`, asserts out | fails the 0 leg |
+| mutant margin 0.0 / 0.3, asserts out | fails the 1.5 m leg / the 0.8 m leg |
+| next test in the same SITL session (one step, no wipe) | FLOW_ALT_MIN 0 after v14/v15; 1.55 after v13's test (leak, fixed by recording 0 before any default) |
+| 12 Copter flow tests | pass |
+| LOITER and LAND landings in range | 4 of 4, disarmed 13-15 s, no EKF failsafe |
+| high landings on #34380 (`893ca338bc`) + v14 | 8 of 8 from 119 m, 96-97 s (4 of 8 with FLOW_ALT_MIN 0, 2026-12-09) |
+| builds | heli, plane, rover, sub, replay; copter with `AP_RANGEFINDER_ENABLED 0` and `AP_OPTICALFLOW_ENABLED 0` |
+
+Review (full `/pr-review`, Claude per-commit and whole-diff readers,
+Codex cold reads and an audit of every earlier finding): APPROVE at
+`60935eaa0d`. Refuted: "an armed copter on the ground hits an EKF
+failsafe after 5 s" (VehicleStatus.cpp:380: a landed copter is onGround,
+so `takeOffDetected` is false; the in-range landings show no failsafe).
+Taken: the DroneCAN timing, the commit message's "on the ground" claim,
+the narrower "0 kept" wording, the `optflow.enabled()` gate (no
+`add_default` allocation without flow), the GCS notify, the test leak.
+Left, and stated in the PR: position offsets, two downward range
+finders (the one found first, preferring one in range), a GNDCLR set
+too high stops flow below it in flight, non-forcing saves of 0. Noted
+only: the default could race a PARAM_SET pending on the I/O thread in
+the moment a late DroneCAN range finder first reports; the bool is
+declared in builds without range finder support.
 
 ## Measured (SITL, tier 2, 2026-12-09)
 
