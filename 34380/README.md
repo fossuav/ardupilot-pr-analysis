@@ -1110,5 +1110,6 @@ a source set but EK3_FLOW_USE not navigation.
 
 AP-Review's blocking finding at `6220b4de84` (short reach climbs with no
 cap and no navigation) is answered by the removal's measured cost and
-#35615 underneath; reply drafted, not posted. Its minor
+#35615 underneath; title, description and the reply posted 2026-12-10
+(https://github.com/ArduPilot/ardupilot/pull/34380#issuecomment-7585463962). Its minor
 (FLOW_ALT_MIN "ignored on the ground") is fixed in #35614 v16.
