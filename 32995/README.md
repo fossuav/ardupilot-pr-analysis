@@ -60,6 +60,19 @@ The tools are in [tools/boot793/](tools/boot793/), their output in
 The flight quad booted alpha3 `807e52d4`, which carries `220b33ead4`, on
 2026-12-10; nothing on this head has flown.
 
+**2026-12-09, flights:** the quad's u-blox M10 is swamped by its ELRS
+receiver's telemetry, the receiver's antenna an inch from it. `UBX2`
+magI/magQ reads 127-146 with the transmitter off and 183-255 with it on.
+In log 27 (ground, transmitter on until a radio failsafe at 87.8 s) the
+level fell in the first sample after the failsafe, and speed accuracy went
+from 1.1-1.7 m/s to 0.19-0.31 m/s. Log 28, with the antenna moved onto an arm and the transmitter
+on, read a median of 151 with 0.39 m/s and 10 satellites. That accounts
+for the satellite count varying between flights and for the speed
+accuracy behind every "GPS Glitch" on this quad, including the two EKF
+velocity failsafes of 2026-12-05. Detail in `Tools/RP2350/HISTORY.md`
+(2026-12-09); the scripts are in [tools/gps_elrs/](tools/gps_elrs/),
+`timeline.py` for the table, run with pymavlink on the `PYTHONPATH`.
+
 **2026-12-07, pushed:** the USB boot stall fix went onto the PR as one
 commit, `98ca79e10c`: 101 commits, a fast-forward from `8d92a7ba72`. It
 folds:
