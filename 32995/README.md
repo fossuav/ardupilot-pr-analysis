@@ -2,6 +2,64 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-10, pushed:** PR head `220b33ead4`, 117 commits, pinning
+ArduPilot/ChibiOS#113 at `950c2395b`. Each step since 2026-12-07 is
+written up in `Tools/RP2350/HISTORY.md` on the alpha3 branch of
+fossuav/ardupilot-rp2350; in outline:
+
+| Date | Head | Commits | Change |
+|---|---|---|---|
+| 12-07 | `f328fe4ca2` | 103 | bootloader GET_CRC 4.6 s -> 0.7 s, so Mission Planner can load an `.apj`; the three RP2350 bootloaders rebuilt |
+| 12-07 | `729b318c92`, `5d2526e4b3` | 105 | bootloader flashing on for the three boards; BLHeli_32 answers bidirectional DShot150 |
+| 12-07 | `3f5751ccc7` | 107 | PIO pins above GPIO31 refused; PIO UART CTRL aliases |
+| 12-07 | `15126265c8` | 108 | the Lua interpreter, GC and allocation path in SRAM (10.2 KB) |
+| 12-08 | `741d943b00` | 104 | four of those folded into the commits they amend, same tree; MatekH743 identical to master at every changed commit |
+| 12-08 | `0e6811c699` | 106 | the 200 MHz caveat dropped from the READMEs (worded again on 12-10, below) |
+| 12-08 | `53f8dcbe51` | 108 | PIO UART buffer floors as UARTDriver's; `bw_in_bytes_per_second()` gives baud/10 |
+| 12-09 | `9772b94b01` | 111 | #113's backport refreshed to chibios-upstream trunk `9b5f6ff3c`; trunk's flash setting names; a Pico 2 `IOPORT2` guard |
+| 12-10 | `2a987902d1`, then `4e0dc410c2` | 116 | chibios-upstream #793's boot sequence (`RP_VREG_MV` 1150, `RP_ALLOW_OVERCLOCK`), the SRAM idle loops opt-in, the 200 MHz wording; #113 on trunk `5e2676ccb2` |
+| 12-10 | `e907e5e61a` | 117 | #113's third AI review: the RP SPI driver declares `SPI_LLD_ENHANCED_API`, so `start_peripheral()` no longer sets `SPI_STOP` itself |
+| 12-10 | `220b33ead4` | 117 | #113 on trunk `c018723beb` (#795, #796) and the ARMv8-M-ML-ALT port's MPU context offset fix |
+
+The 200 MHz and 1.15 V verification was communicated to Andy privately by
+Raspberry Pi. It is not published, and the RP2350's published rating is
+still 150 MHz; the published 200 MHz verification is the RP2040's. The
+PR's READMEs, `DEVELOPMENT.md`, `rp2350_mcuconf.h` and description say so.
+
+ChibiOS: Andy's chibios-upstream #792-#796 are merged and in #113's
+backport, which takes trunk `c018723beb` for the RP HAL, headers, boards,
+startup, `hal_safety.h` and `mpu_v8m.h`. The ARMv8-M-ML-ALT port stays on
+its March base, since trunk's later port needs RT 8. Trunk commits that
+touch only that port do not apply: #786 (`9b5f6ff3c6`) publishes
+readiness for trunk's flash lockout, which the March port does not have;
+#113 refuses `RP_EFL_XIP_SAFETY_LOCKOUT`, and ArduPilot parks core1 with
+its own hooks under `RP_EFL_XIP_SAFETY_NONE`. Eric's #772 (RTCv2 alarms)
+has a comment on repeating alarms more than 366 days apart.
+
+Six STM32 targets with `--consistent-builds` (MatekH743, MatekF405 and
+MatekF765-Wing vehicles, MatekG474 and MatekL431 AP_Periph, the CubeOrange
+bootloader) are byte-identical across every ChibiOS head of the day.
+RPI_UAVFC Copter is byte-identical across the trunk refreshes to
+`5e2676ccb2` and `c018723beb`, so the bench results below carry over.
+
+The #793 boot sequence on COM15, on local builds of #32995 `9772b94b01`
+with #793's ChibiOS, which report `fec0a7d5` and then `9d50146f`
+(`*_fw2` in the results):
+
+| Check | Result |
+|---|---|
+| Power-on boots, USB replugged | 6 of 6 |
+| Watchdog resets after setting VREG back to 1.10 V over SWD | 7 of 7 came up at 1.15 V |
+| Reboots through the bootloader | 16 of 16, about 15.8 s each |
+| After boot, over SWD | 1.15 V, CLKDIV 2 RXDELAY 3, 200.0 MHz against TIMER0 |
+| App read back at 200 MHz, both cores halted | byte-identical at 2/3 and 3/2 (twice each), 2/2, 2/4, 3/1, 3/3 |
+| Flash erase at 200 MHz | 900 parameter saves switched the storage sector, the next boot erased the old one, parameters intact |
+
+The tools are in [tools/boot793/](tools/boot793/), their output in
+[tools/boot793/results-2026-12-10/](tools/boot793/results-2026-12-10/).
+The flight quad booted alpha3 `807e52d4`, which carries `220b33ead4`, on
+2026-12-10; nothing on this head has flown.
+
 **2026-12-07, pushed:** the USB boot stall fix went onto the PR as one
 commit, `98ca79e10c`: 101 commits, a fast-forward from `8d92a7ba72`. It
 folds:
@@ -582,6 +640,11 @@ commits used to make.
   its review rounds. The board twice dropped off USB, cause open.
 
 ## Status (one line)
+
+2026-12-10: PR head `220b33ead4`, 117 commits, pinning #113 `950c2395b`
+(chibios-upstream trunk `c018723beb`); #793's boot sequence at 1.15 V
+bench-tested on COM15, six STM32 targets byte-identical through the
+ChibiOS refreshes, not flown.
 
 2026-11-27, evening: rebased onto master `caa5f0d272` as PR head
 `beb7d760b8`, 116 commits, one conflict in the bootloader commit;

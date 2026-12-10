@@ -1,0 +1,5 @@
+STAT_BOOTCNT 97.0, running 9772b94b
+  boot 1: heartbeat back 16.0 s after the command, version 9772b94b
+1 of 1 boots came back; STAT_BOOTCNT 97.0 -> 98.0
+pre-arm: PreArm: 3D Accel calibration needed; PreArm: EKF attitude is bad; PreArm: Compass 1 not healthy; PreArm: AHRS: EKF3 Roll/Pitch inconsistent 176 deg; . Wait or reboot; PreArm: Scripting: Insufficent memory loading /APM; /scripts; EKF3 waiting for GPS config data
+internal errors: none reported

@@ -1,0 +1,8 @@
+11:37:55 watching for boots
+11:37:59 board up (first heartbeat): version 9772b94b, STAT_BOOTCNT 112.0, internal errors: none
+11:53:28 board up (after 13.3 s without heartbeat): version 9772b94b, STAT_BOOTCNT 113.0, internal errors: none
+11:53:52 board up (after 10.2 s without heartbeat): version 9772b94b, STAT_BOOTCNT 114.0, internal errors: none
+11:54:14 board up (after 9.4 s without heartbeat): version 9772b94b, STAT_BOOTCNT 115.0, internal errors: none
+11:54:36 board up (after 10.4 s without heartbeat): version 9772b94b, STAT_BOOTCNT 116.0, internal errors: none
+11:54:58 board up (after 10.6 s without heartbeat): version 9772b94b, STAT_BOOTCNT 117.0, internal errors: none
+11:55:20 board up (after 9.4 s without heartbeat): version 9772b94b, STAT_BOOTCNT 118.0, internal errors: none

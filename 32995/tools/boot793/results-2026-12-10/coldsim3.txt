@@ -1,0 +1,12 @@
+== cold-boot stand-in 1
+VREG 0x00c0 -> 0x00b0 (VSEL 0x0b)
+watchdog reset
+heartbeat after 0.6 s, version 9772b94b, STAT_BOOTCNT 109.0
+== cold-boot stand-in 2
+VREG 0x00c0 -> 0x00b0 (VSEL 0x0b)
+watchdog reset
+heartbeat after 0.5 s, version 9772b94b, STAT_BOOTCNT 110.0
+== cold-boot stand-in 3
+VREG 0x00c0 -> 0x00b0 (VSEL 0x0b)
+watchdog reset
+heartbeat after 0.6 s, version 9772b94b, STAT_BOOTCNT 111.0

@@ -1,0 +1,12 @@
+both cores halted: [1, 1]
+M0_TIMING before CLKDIV 2 RXDELAY 3 MIN_DESELECT 3 (raw 0x60003302)
+  CLKDIV 2 RXDELAY 3 (sample 12.5 ns at 200 MHz, M0_TIMING 0x60003302): 1439216 bytes in 6.5 s, 0 bytes differ [dumped 1439216 bytes in 6.487028s (216.661 KiB/s)]
+  CLKDIV 3 RXDELAY 2 (sample 12.5 ns at 200 MHz, M0_TIMING 0x60003203): 1439216 bytes in 6.5 s, 0 bytes differ [dumped 1439216 bytes in 6.470876s (217.202 KiB/s)]
+  CLKDIV 2 RXDELAY 2 (sample 10.0 ns at 200 MHz, M0_TIMING 0x60003202): 1439216 bytes in 6.4 s, 0 bytes differ [dumped 1439216 bytes in 6.471749s (217.172 KiB/s)]
+  CLKDIV 2 RXDELAY 4 (sample 15.0 ns at 200 MHz, M0_TIMING 0x60003402): 1439216 bytes in 6.4 s, 0 bytes differ [dumped 1439216 bytes in 6.473603s (217.110 KiB/s)]
+  CLKDIV 3 RXDELAY 1 (sample 10.0 ns at 200 MHz, M0_TIMING 0x60003103): 1439216 bytes in 6.5 s, 0 bytes differ [dumped 1439216 bytes in 6.472861s (217.135 KiB/s)]
+  CLKDIV 3 RXDELAY 3 (sample 15.0 ns at 200 MHz, M0_TIMING 0x60003303): 1439216 bytes in 6.5 s, 0 bytes differ [dumped 1439216 bytes in 6.502949s (216.130 KiB/s)]
+  CLKDIV 2 RXDELAY 3 (sample 12.5 ns at 200 MHz, M0_TIMING 0x60003302): 1439216 bytes in 6.5 s, 0 bytes differ [dumped 1439216 bytes in 6.470324s (217.220 KiB/s)]
+  CLKDIV 3 RXDELAY 2 (sample 12.5 ns at 200 MHz, M0_TIMING 0x60003203): 1439216 bytes in 6.4 s, 0 bytes differ [dumped 1439216 bytes in 6.468207s (217.291 KiB/s)]
+M0_TIMING restored CLKDIV 2 RXDELAY 3 MIN_DESELECT 3 (raw 0x60003302)
+watchdog reset

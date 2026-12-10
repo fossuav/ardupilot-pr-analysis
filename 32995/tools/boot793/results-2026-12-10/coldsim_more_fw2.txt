@@ -1,0 +1,4 @@
+VREG 0x00c0 -> 0x00b0 (VSEL 0x0b)
+heartbeat after 0.6 s, version 9772b94b, STAT_BOOTCNT 127.0
+VREG 0x00c0 -> 0x00b0 (VSEL 0x0b)
+heartbeat after 0.7 s, version 9772b94b, STAT_BOOTCNT 128.0

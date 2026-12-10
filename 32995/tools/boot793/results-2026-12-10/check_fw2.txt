@@ -1,0 +1,24 @@
+heartbeat: yes | receive errors: 0
+  text: Rate CPU normal, rate set to 3221Hz
+  text: Rate CPU normal, rate set to 3221Hz
+  text: ArduCopter V4.8.0-dev (9772b94b)
+  text: ChibiOS: 9d50146f
+  text: RPI_UAVFC D3E02752 61980428 8576BDE0
+  text: RCOut: PWM:1-8
+  text: IMU0: fast sampling 0.8kHz/3.2kHz
+  text: Frame: QUAD/X
+  text: EKF3 waiting for GPS config data
+  text: Lua: Insufficent memory loading /APM/scripts/autoa
+  text: cro.lua
+  text: EKF3 waiting for GPS config data
+  text: Lua: Insufficent memory loading /APM/scripts/autoa
+  text: cro.lua
+  text: EKF3 waiting for GPS config data
+  text: PreArm: 3D Accel calibration needed
+  text: PreArm: EKF attitude is bad
+  text: PreArm: Compass 1 not healthy
+  text: PreArm: AHRS: EKF3 Roll/Pitch inconsistent 166 deg
+  text: . Wait or reboot
+  text: PreArm: Scripting: Insufficent memory loading /APM
+  text: /scripts
+SYS_STATUS load 17.6 % | unhealthy: ['MAV_SYS_STATUS_SENSOR_3D_MAG', 'MAV_SYS_STATUS_PREARM_CHECK']
