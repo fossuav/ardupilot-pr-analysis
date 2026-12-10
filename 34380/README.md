@@ -22,6 +22,20 @@ Reworked after the 2026-12-09 dev call: the dynamic lift and the
 short-reach band are gone, and EKF3 drops the limit on one condition;
 see "2026-12-09" at the end. Earlier heads above are left as written.
 
+### Head superseded 2026-12-10: GitHub head `6220b4de84`
+
+Restacked on #35614, which fixes the stuck landing this PR's climbs
+expose: #35614's three commits (`60935eaa0d`) sit between #33585's 25
+and this PR's own 7, base `9eebb3a8b2` unchanged. The tree differs from
+`893ca338bc` by exactly #35614's patch; range-diff marks the own commits
+`=`. At the new head copter, plane and replay build, 16 of 17 flow and
+fence tests pass (`OpticalFlowFocusAlt` and this PR's own tests among
+them), and the 45 s full-stick climb to about 120 m then LAND disarms
+8 of 8 (4 of 8 at `893ca338bc`), baro and range finder height, with
+and without an origin. The 17th, `ModeFlowHold` ("HEST did not
+converge", 10.7 m against 11.3 m true), is the stack's own flake: 1 of 5
+on `893ca338bc`, 0 of 5 on `6220b4de84`. See `../35614/`.
+
 ## Status (one line)
 
 `adjust_velocity_z()` backed the vehicle down from the EKF optical-flow ceiling
