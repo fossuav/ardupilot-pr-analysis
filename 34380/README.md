@@ -1016,3 +1016,44 @@ vehicle into range and the return would lift the limit again, a cycle
 (derived from the timings and AC_Avoid's behaviour, not flown). A
 per-flight latch was offered and not chosen. Answered as an accepted
 trade-off (issuecomment-7563835310); waits on a maintainer.
+
+## 2026-12-10: removing the limit everywhere, measured for rmackay9
+
+rmackay9 is not in favour of keeping the EKF2 limit. Measured what
+removing the limit everywhere costs, and whether short range finders can
+keep flow navigation above their range without it. SITL, tier 2, on the
+restacked head `6220b4de84` (copter `a7a0c1c0`) and two scratch builds
+in `../pr-rebase-1210`: `scratch/nolimit-v1` drops AC_Avoid's EKF limit
+source, its only consumer, so neither EKF limits the climb (`327dd09d`);
+`scratch/nolimit-v2` also drops `rngMaxAllowsFlatGround()` from the
+flat-ground engage test, leaving "last good reading at least 0.7 x the
+maximum" (`cc71f8b3`). Probe `ScratchFlowCeilingProbe` (scratch, not
+committed): flow only, no GPS, baro height, LOITER, full-stick climb,
+20 s centred, LAND, with and without an EKF origin; the range finder
+failure and short reach come from `SIM_SONAR_GLITCH` (full scale, out of
+range high).
+
+| case | head | limit removed | limit and gate removed |
+|---|---|---|---|
+| 2 m, 15 s climb | held 1.0 m, kept | 37 m; lost at 14.2-14.3 m; failsafe LAND at 16.6 m with origin, none without | 37 m, kept; drift 3.2-4.9 m over 20 s; disarms |
+| 2 m, fails in a 1.0-1.3 m hover | lost 5.2 s after | - | lost 5.2 s after (fallback refuses) |
+| 2 m, fails in a 1.7 m hover | cannot hover there | - | kept 27.6-27.8 s, 0.1 m drift over 20 s, lost during LAND; disarms |
+| 2 m reaching 1.2 m, 15 s climb | held 1.0 m, kept | - | 37 m; lost at 13.6-13.8 m; LAND at 15.8 m with origin, none without |
+| EKF3 40 m, 45 s climb | (112 m, kept) | - | 112 m, kept; drift 7.5-9.0 m over 20 s |
+| EKF2 2 m, 15 s climb | held 1.0 m, kept | 37 m; lost at 14.6-14.7 m; LAND at 16.9 m with origin, none without | - |
+| EKF2 40 m, 45 s climb | held 27.0 m, kept | 112 m; lost at 53.0 m; LAND at 55.3 m with origin, none without (drift 22.9 m over 20 s) | - |
+
+Every landing disarmed. Conclusions: dropping EKF2's limit lets an EKF2
+flow copter lose relative position about 13 m above its range finder's
+reach (`gndOffsetValid` ends 5 s after the last range reading); the
+gate exists only because the limit holds a short range finder at its
+1 m floor, and without the limit the reading-near-maximum test handles
+a 2 m range finder as it does a 40 m one, refusing a failure low down
+and engaging on a climb out. What regresses is a range finder that
+does not reach its configured maximum, the same class as the 40 m
+reaching 25 m case the current design already accepts; and every loss
+of relative position without an origin gets no failsafe.
+
+First probe runs of the hover failure were void: `takeoff(0.8)` returns
+at 0 m (its window is 0.55 +- 0.75 m) and the copter never left the
+ground; rerun with an explicit ALT_HOLD climb to 1.0-1.35 m and 1.5-1.85 m.
