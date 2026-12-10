@@ -165,3 +165,16 @@ refuted by the margin-0 mutant failing that leg.
 
 Records of the SITL probes: `ScratchFlowHighLanding` and
 `ScratchFlowLoiterLanding` are scratch tests, not committed.
+
+## 2026-12-10 (later): v16, `bad8eb3031`
+
+Force-pushed over `60935eaa0d`, still three commits. Folded in: the
+FLOW_ALT_MIN description says "Ignored before takeoff is detected and
+once the vehicle is detected as landed" (AP-Review's minor on #34380:
+the gate applies from touchdown until the land detector completes), and
+OpticalFlowFocusAlt sets SIM_TERRAIN 0. Without that the test failed
+every time in a checkout holding SITL terrain tiles: the range finder
+reads above the terrain while the hovers are judged above home, against
+5-15 cm margins. With it: passes on the head there, fails on master at
+the 0.85 assert. Codex had flagged the terrain case at v13; it was set
+aside as low risk and should not have been.

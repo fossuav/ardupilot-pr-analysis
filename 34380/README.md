@@ -1057,3 +1057,58 @@ of relative position without an origin gets no failsafe.
 First probe runs of the hover failure were void: `takeoff(0.8)` returns
 at 0 m (its window is 0.55 +- 0.75 m) and the copter never left the
 ground; rerun with an explicit ALT_HOLD climb to 1.0-1.35 m and 1.5-1.85 m.
+
+## 2026-12-10 (later): the full removal, pushed `ebaea0fa7e`
+
+Andy chose the full removal after the measurements above. Force-pushed
+over `6220b4de84` (lease pinned). Now stacked on #33585 (with #35014),
+#35614 v16 (`bad8eb3031`) and #35615 (`9d0932a4eb`), so the EKF failsafe
+the description relies on runs without an origin. 43 commits; the PR's
+own after #34851's two and the two ground commits:
+
+| commit | what |
+|---|---|
+| `cd2b0552da` | AP_NavEKF3: the flat-ground fallback takes any range finder maximum; `rngMaxAllowsFlatGround()` gone; drift warning for every range finder under 11 m |
+| `a7a8eaf2da` | autotest: the 2 m leg of EK3_OptflowAboveRangefinder now expects the fallback and the warning; EK3_RngHgtFlowLandingKeepsPosition's in-flight leg glitches the range finder at 40 m instead of cutting RNGFND1_MAX to 2 m, which relied on the gate |
+| `5f54c09f1e` | AC_Avoidance: the EKF limit source gone from `adjust_velocity_z()` |
+| `b74fbbd676` | autotest: OpticalFlowLimits past 51 m on EKF3, past 35 m on EKF2; new EK3_OptflowShortRangeFinderAboveRange (15 s climb, 10 s hold timed from centring, above 10 m, relative position throughout); bit 2 limit leg and EK3_FlowHeightLimitAfterRangeFallback removed; five dead AVOID_ENABLE 0 settings gone |
+| `89c05c8256`, `202475752d`, `69ab019a4a` | AP_AHRS, AP_NavEKF2, AP_NavEKF3: the limit's interface removed; EK3_OPTIONS bit 2 no longer says it lifts the limit |
+| `ebaea0fa7e` | AP_NavEKF3: `flowHgtLimit()` folded into `aboveFlowHgtLimit()`, its one caller; header comment corrected |
+
+Checks (SITL, tier 2): every one of the 18 commits from #35614 up
+builds; at `a7a8eaf2da` (limit still in place) EK3_OptflowAboveRangefinder,
+EK3_RngHgtFlowLandingKeepsPosition and the old OpticalFlowLimits pass;
+at the head 28 of 28 (the stack's tests, the Copter flow tests,
+MaxAltFenceAvoid, MinAltFenceAvoid, BeaconPosition, Replay,
+OpticalFlowFocusAlt, EKFFailsafeNoOrigin) and OpticalFlowLimits on
+EKF2; every vehicle, Replay, single-precision Replay and AP_DAL_Standalone
+build, and copter without range finder, flow or EKF2. The new test
+fails on `6220b4de84` (held at 1.0 m) and with the gate kept (lost at
+14.8 m); at the head it climbed to 41.2 m and held above 40.7 m.
+
+Found along the way: OpticalFlowFocusAlt (#35614) failed every time in
+this worktree, which holds SITL terrain tiles, on both the head and the
+previous head; SIM_TERRAIN 0 fixes it (#35614 v16). The first rework
+build failed EK3_RngHgtFlowLandingKeepsPosition 3 of 3 (0 of 3 before)
+for the RNGFND1_MAX trick above.
+
+Review (full): Claude per commit and Codex, then a Codex audit of every
+finding. Taken: stack on #35615; tests right after each behaviour
+commit; the gate commit's "changes nothing in flight" (false with
+avoidance off or in STABILIZE) and the AC_Avoid commit's subject and
+"about 5 s" corrected; the fold and its comments; EKF2 branch of
+OpticalFlowLimits asserting the climb passes 35 m; the new test's name,
+hold, timing and ending; a stale GUIDED comment. Stated residuals in the
+description: with two downward range finders the reading and the
+maximum can come from different sensors (#33585 already, for any pair);
+a short range finder failing in the top 30% of its range engages the
+fallback silently, and at the 1 m floor height never ends it; a range
+finder under 1.4 m engages only above 1 m; the drift warning at each
+arming under 11 m. Pre-existing, noted only: the hyperbolic analog
+driver's clamp, flow scaling clamped at 1000 m, the fallback with flow in
+a source set but EK3_FLOW_USE not navigation.
+
+AP-Review's blocking finding at `6220b4de84` (short reach climbs with no
+cap and no navigation) is answered by the removal's measured cost and
+#35615 underneath; reply drafted, not posted. Its minor
+(FLOW_ALT_MIN "ignored on the ground") is fixed in #35614 v16.
