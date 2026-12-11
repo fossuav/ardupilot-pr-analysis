@@ -180,3 +180,24 @@ deg on identical attitudes, which a first pass took for a difference.
 - The DAL instance bound as an upstream PR.
 
 Per-log detail, with the log names, is in the private analysis repo.
+
+## SFD-O4 logs 119, 120 and 124, 2026-12-11 (tier 1 and 1b)
+
+On the SFD beta at `7cf9f97f` (code `362ecfb687`). log119 (3408138/775)
+flew two GPS Loiters with bit 7 clear; `EK3_OPTIONS` went to 222 after
+them, so log120 (3408138/776) and log124 (3408138/782) flew it from boot,
+with the flow lane primary for 148 s and 57 s. The switch in the air
+that the flight card asks for has not been flown. No attitude step and
+no EKF message that the option could explain. Each log replays exactly
+as flown, and the A/B moves only the primary core, as on log21:
+
+| Replay | Core | Attitude rms (roll/pitch/yaw) | Max | Velocity max |
+|---|---|---|---|---|
+| log119 with bit 7 on | 0 | 0.05 / 0.05 / 0.04 deg | 0.45 deg | 0.008 m/s |
+| log120 with bit 7 off | 1, while primary | 0.10 / 0.09 / 0.03 deg | 1.26 deg | 0.019 m/s |
+| log120 with bit 7 off | 0, while primary | up to 0.10 deg | 0.88 deg | 0.020 m/s |
+| log124 with bit 7 off | 1, while primary | 0.06 / 0.10 / 0.05 deg | 0.79 deg | 0.012 m/s |
+
+Figures are for the flights; log119's first ends in a fall from 4.9 m,
+left out. The EKF3 messages are the same in each pair. The RISI noise
+integrals were not taken on these logs.
