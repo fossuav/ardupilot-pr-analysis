@@ -40,6 +40,22 @@ three-sentence comment
 as a description edit notifies no one and timtuxworth's "such critical
 code" point is still open.
 
+**2026-12-11, flown:** alpha3 carries the two commits as `7d52711632` and
+`630c64ff97`, patch-identical to alpha2's `ccc57d4bfd` and `c2283155c1`,
+which the 2026-12-05 note ties to `c7661045c6`. The same quad flew it
+four times (logs 29-32, `STAT_BOOTCNT` 98, 99, 102, 103), three with
+AutoAcro figures at up to 6.1 g: EKF against GPS -0.05 to -0.13 m/s mean,
+no IMU clips. Log 30's "GPS Glitch" came from a velocity test ratio of
+up to 1.62 as the GPS lagged a 6 g pull by about 0.5 s, where the
+2026-12-05 Replay put this PR's effect on any test ratio at 0.01 or
+less. The EKF height steps after it, 5.0 m and 12.7 m, come from EKF3's
+choice of height source and its baro offset filter, which this PR does
+not touch: replaying `calcFiltBaroOffset` alone on the logged baro
+reproduces the first step to 0.1 m (the RP2350 repository's
+`Tools/RP2350/HISTORY.md`, 2026-12-11). That rests on the source, the
+replayed filter and the earlier Replay; Replay with and without this PR
+has not been run on these logs.
+
 Drafts: `commit-msg-*-draft.txt` (as committed) and
 `pr-description-draft.md`. Replay A/B re-run at the reviewed head
 (`5cdbd3f87c`, tree identical to `c7661045c6`): zero difference in every
