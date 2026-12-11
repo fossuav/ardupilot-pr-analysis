@@ -1931,3 +1931,17 @@ the Z gyro bias across the EKF's own reset `a670655d44` - reproduces the
 whole log identically, crash included (tier 1b), so none of them is shown
 to have flown; they stay on top. The throw quad's log21 (3408138/109), a
 GPS Loiter with a landing, replays identically without them too.
+
+## 2026-12-11: a re-arm without a reboot after a fall, SFD-O4 log119 (tier 1)
+
+SFD-O4 log119 (3408138/775), on the SFD beta at `7cf9f97f` (code
+`362ecfb687`, the reset at rest in beta `b5f3888aa1`). A switch disarm in
+a Loiter hover at 4.9 m dropped it to the ground at about 188.1 s (clip
+counters 0 to 112 and 116). "EKF3 IMU1 vertical velocity reset at rest"
+came once, at 189.8 s; core 0 needed none. The re-arm at 214.2 s, 26 s
+after the impact and without a reboot, met no "height error" refusal,
+and the 38 s Loiter that followed at 0.8-1.5 m on the range finder flew
+normally, the GPS lane at median 0.13 m/s against GPS. This is the
+re-arm after a hard landing that the 2026-10-31 flights could not fly,
+each having ended in a power cycle. No squash audit has been done on
+this log.
