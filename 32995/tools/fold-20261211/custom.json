@@ -1,0 +1,332 @@
+[
+ {
+  "id": "Pico2-efl",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   27,
+   86
+  ],
+  "old": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n",
+  "new": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n# board_rp2350.c's rpEflBeforeXipOff()/rpEflAfterXipOn() park core1 in SRAM\n# around flash writes, so ChibiOS's built-in lockout stays out.\ndefine RP_EFL_XIP_SAFETY RP_EFL_XIP_SAFETY_NONE\n"
+ },
+ {
+  "id": "Pico2-contread",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "define RP_QMI_CONT_READ_MODE 0xA0\n",
+  "new": "define RP_QMI_USE_CONTINUOUS_READ TRUE\ndefine RP_QMI_CONTINUOUS_READ_MODE 0xA0\n"
+ },
+ {
+  "id": "Laurel-efl",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   28,
+   86
+  ],
+  "old": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n",
+  "new": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n# board_rp2350.c's rpEflBeforeXipOff()/rpEflAfterXipOn() park core1 in SRAM\n# around flash writes, so ChibiOS's built-in lockout stays out.\ndefine RP_EFL_XIP_SAFETY RP_EFL_XIP_SAFETY_NONE\n"
+ },
+ {
+  "id": "Laurel-contread",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "define RP_QMI_CONT_READ_MODE 0xA0\n",
+  "new": "define RP_QMI_USE_CONTINUOUS_READ TRUE\ndefine RP_QMI_CONTINUOUS_READ_MODE 0xA0\n"
+ },
+ {
+  "id": "RPI_UAVFC-efl",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   29,
+   86
+  ],
+  "old": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n",
+  "new": "define RP_FLASH_SIZE (BOARD_FLASH_SIZE * 1024U)\n# board_rp2350.c's rpEflBeforeXipOff()/rpEflAfterXipOn() park core1 in SRAM\n# around flash writes, so ChibiOS's built-in lockout stays out.\ndefine RP_EFL_XIP_SAFETY RP_EFL_XIP_SAFETY_NONE\n"
+ },
+ {
+  "id": "RPI_UAVFC-contread",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "define RP_QMI_CONT_READ_MODE 0xA0\n",
+  "new": "define RP_QMI_USE_CONTINUOUS_READ TRUE\ndefine RP_QMI_CONTINUOUS_READ_MODE 0xA0\n"
+ },
+ {
+  "id": "Pico2-vsel",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   27,
+   86
+  ],
+  "old": "# On-chip VREG voltage select: 0x0c = 1.15 V (datasheet Table 481, VREG.VSEL).\ndefine RP_VREG_VSEL 12\n",
+  "new": "# Core voltage in mV, set and settled before the PLL switch. ChibiOS refuses\n# a boot clock above the rated 150 MHz without RP_ALLOW_OVERCLOCK.\ndefine RP_VREG_MV 1150\ndefine RP_ALLOW_OVERCLOCK TRUE\n"
+ },
+ {
+  "id": "RPI-vsel",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   29,
+   86
+  ],
+  "old": "# On-chip VREG voltage select: 0x0c = 1.15 V (datasheet Table 481, VREG.VSEL).\ndefine RP_VREG_VSEL 12\n",
+  "new": "# Core voltage in mV, set and settled before the PLL switch. ChibiOS refuses\n# a boot clock above the rated 150 MHz without RP_ALLOW_OVERCLOCK.\ndefine RP_VREG_MV 1150\ndefine RP_ALLOW_OVERCLOCK TRUE\n"
+ },
+ {
+  "id": "Laurel-vsel55",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# On-chip VREG voltage select: 0x0c = 1.15 V (datasheet Table 481, VREG.VSEL).\ndefine RP_VREG_VSEL 12\n",
+  "new": "# Core voltage in mV, set and settled before the PLL switch. ChibiOS refuses\n# a boot clock above the rated 150 MHz without RP_ALLOW_OVERCLOCK.\ndefine RP_VREG_MV 1150\ndefine RP_ALLOW_OVERCLOCK TRUE\n"
+ },
+ {
+  "id": "Laurel-vsel28",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   28,
+   54
+  ],
+  "old": "# On-chip VREG voltage select: 0x0c = 1.15 V (datasheet Table 481, VREG.VSEL),\n# ~312 MHz cap. Applied in rp_clocks.c before PLL_SYS is started. Stock is\n# 0x0b/1.10 V (~276 MHz cap), which would also cover 225 MHz.\ndefine RP_VREG_VSEL 12\n",
+  "new": "# Core voltage in mV, ~312 MHz cap, set and settled before PLL_SYS is\n# started. Stock is 1.10 V (~276 MHz cap), which would also cover 225 MHz.\n# ChibiOS refuses a boot clock above the rated 150 MHz without\n# RP_ALLOW_OVERCLOCK.\ndefine RP_VREG_MV 1150\ndefine RP_ALLOW_OVERCLOCK TRUE\n"
+ },
+ {
+  "id": "Pico2-vreg27",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   27,
+   54
+  ],
+  "old": "# RPI_UAVFC. The on-chip VREG is set to 1.15 V (VSEL=0x0c) before the PLL\n# switch in rp2350_vreg_init().\n",
+  "new": "# RPI_UAVFC. ChibiOS raises the core to 1.15 V (RP_VREG_MV) and lets it\n# settle before the PLL switch.\n"
+ },
+ {
+  "id": "Pico2-vreg55",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# for the 100 MHz flash clock it divides to, as on RPI_UAVFC. The on-chip\n# VREG is set to 1.15 V (VSEL=0x0c) before the PLL switch in\n# rp2350_vreg_init()",
+  "new": "# for the 100 MHz flash clock it divides to, as on RPI_UAVFC. ChibiOS raises\n# the core to 1.15 V (RP_VREG_MV) and lets it settle before the PLL switch"
+ },
+ {
+  "id": "Laurel-vreg28",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   28,
+   54
+  ],
+  "old": "# The on-chip VREG is set to 1.15 V (VSEL=0x0c) before the PLL switch (see\n# rp2350_vreg_init() in rp_clocks.c). 1.15 V supports",
+  "new": "# ChibiOS raises the core to 1.15 V (RP_VREG_MV) and lets it settle before\n# the PLL switch. 1.15 V supports"
+ },
+ {
+  "id": "RPI-vreg29",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   29,
+   54
+  ],
+  "old": "# gives 225 MHz. The on-chip VREG is set to 1.15 V (VSEL=0x0c) before the PLL\n# switch in rp2350_vreg_init(). Hardware flight tests cover this sample, but\n",
+  "new": "# gives 225 MHz. ChibiOS raises the core to 1.15 V (RP_VREG_MV) and lets it\n# settle before the PLL switch. Hardware flight tests cover this sample, but\n"
+ },
+ {
+  "id": "Pico2-ring",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# samples at 10 ns, and on the boot ring oscillator RXDELAY above CLKDIV\n# would sample the next bit. Sweep the window before relying on it\n",
+  "new": "# samples at 10 ns. Sweep the window before relying on it\n"
+ },
+ {
+  "id": "Laurel-ring",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# edge (RXDELAY 1-4); RXDELAY 2 samples at 10 ns. It is also applied before\n# the PLL switch, on the ring oscillator, where RXDELAY above CLKDIV would\n# sample the next bit. On the bench this board read its whole 4 MB back\n# correctly with these settings, twice disarmed and once armed, but sweep\n# its window before flying it (rp2350/DEVELOPMENT.md, \"Clock and flash\n# timing\").\n",
+  "new": "# edge (RXDELAY 1-4); RXDELAY 2 samples at 10 ns. On the bench this board\n# read its whole 4 MB back correctly with these settings, twice disarmed\n# and once armed, but sweep its window before flying it\n# (rp2350/DEVELOPMENT.md, \"Clock and flash timing\").\n"
+ },
+ {
+  "id": "RPI-ring",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# (10 ns) has a passing setting either side. It is also applied before the\n# PLL switch, while the core runs from flash on the ring oscillator; there\n# RXDELAY above CLKDIV would sample the next bit, and RXDELAY 2 samples on\n# the edge, inside the flash's hold time.\n",
+  "new": "# (10 ns) has a passing setting either side.\n"
+ },
+ {
+  "id": "Pico2-desel",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Pico2/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# MIN_DESELECT counts system clocks: 3 is 15 ns at 200 MHz. The W25Q32RV's\n# /CS deselect time between reads (tSHSL1) is not checked; the W25Q32BV's is\n# 7 ns and the W25Q32JV's 10 ns. The bootrom leaves 7 (35 ns).\ndefine RP_QMI_MIN_DESELECT 3\n",
+  "new": "# 15 ns, 3 clocks at 200 MHz. The W25Q32RV's /CS deselect time between\n# reads (tSHSL1) is not checked; the W25Q32BV's is 7 ns and the W25Q32JV's\n# 10 ns. The bootrom leaves 7 clocks (35 ns).\ndefine RP_QMI_MIN_DESELECT_NS 15\n"
+ },
+ {
+  "id": "Laurel-desel",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# MIN_DESELECT counts system clocks: 3 is 15 ns at 200 MHz, against the JV\n# family's 10 ns /CS deselect time between reads (tSHSL1). The bootrom\n# leaves 7 (35 ns).\ndefine RP_QMI_MIN_DESELECT 3\n",
+  "new": "# 15 ns, 3 clocks at 200 MHz, against the JV family's 10 ns /CS deselect\n# time between reads (tSHSL1). The bootrom leaves 7 clocks (35 ns).\ndefine RP_QMI_MIN_DESELECT_NS 15\n"
+ },
+ {
+  "id": "RPI-desel",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# MIN_DESELECT counts system clocks: 3 is 15 ns at 200 MHz, against the\n# W25Q32JV's 10 ns /CS deselect time between reads (tSHSL1). The bootrom\n# leaves 7 (35 ns).\ndefine RP_QMI_MIN_DESELECT 3\n",
+  "new": "# 15 ns, 3 clocks at 200 MHz, against the W25Q32JV's 10 ns /CS deselect\n# time between reads (tSHSL1). The bootrom leaves 7 clocks (35 ns).\ndefine RP_QMI_MIN_DESELECT_NS 15\n"
+ },
+ {
+  "id": "mcu-ring86",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/rp2350_mcuconf.h",
+  "range": [
+   86,
+   98
+  ],
+  "old": " * RXDELAY 2 (10 ns) has a passing setting either side. It is also applied\n * before the PLL switch, while the core runs from flash on the ring\n * oscillator; there RXDELAY above CLKDIV would sample the next bit, and\n * RXDELAY 2 samples on the edge, inside the flash's hold time. A board with\n",
+  "new": " * RXDELAY 2 (10 ns) has a passing setting either side. Running from flash,\n * ChibiOS's rp_clock_init() may only raise CLKDIV: it keeps the RXDELAY in\n * effect and raises CLKDIV just far enough to sample no earlier than these\n * settings, and rp_qmi_init() then writes both from RAM with the QMI idle.\n * From the bootloader's CLKDIV 3 / RXDELAY 2 nothing changes before then;\n * 3/2 samples at 12.5 ns at 200 MHz, inside the window. A board with\n"
+ },
+ {
+  "id": "Laurel-vreg55",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# for the 100 MHz flash clock it divides to, as on RPI_UAVFC. The on-chip\n# VREG is set to 1.15 V (VSEL=0x0c) before the PLL switch in\n# rp2350_vreg_init(). The datasheet does not qualify 200 MHz across process,\n# voltage and temperature. Bring-up ran at 375 MHz at 1.30 V, then at\n# 225 MHz with a 75 MHz flash clock.",
+  "new": "# for the 100 MHz flash clock it divides to, as on RPI_UAVFC. ChibiOS raises\n# the core to 1.15 V (RP_VREG_MV) and lets it settle before the PLL switch.\n# Raspberry Pi has communicated privately that it has verified the RP2350\n# at 200 MHz and 1.15 V, with the flash at 100 MHz, across process, voltage\n# and temperature; this is not published, and the published rating is still\n# 150 MHz. Bring-up ran at 375 MHz at 1.30 V, then at 225 MHz with a 75 MHz\n# flash clock."
+ },
+ {
+  "id": "RPI-vreg55",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   55,
+   86
+  ],
+  "old": "# for the 100 MHz flash clock it divides to. The on-chip VREG is set to\n# 1.15 V (VSEL=0x0c) before the PLL switch in rp2350_vreg_init(). The\n# datasheet does not qualify 200 MHz across process, voltage and temperature.\n",
+  "new": "# for the 100 MHz flash clock it divides to. ChibiOS raises the core to\n# 1.15 V (RP_VREG_MV) and lets it settle before the PLL switch. Raspberry Pi\n# has communicated privately that it has verified the RP2350 at 200 MHz and\n# 1.15 V, with the flash at 100 MHz, across process, voltage and temperature;\n# this is not published, and the published rating is still 150 MHz.\n"
+ },
+ {
+  "id": "dev-clock225",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   11,
+   57
+  ],
+  "old": "`RP_VREG_VSEL 12` (1.15 V), and `RP_QMI_CLKDIV 3` / `RP_QMI_RXDELAY 2`. That\nis 1.5x the datasheet's 150 MHz clk_sys/clk_peri limit, validated by testing\non the bring-up boards only, not across process, voltage and temperature.\n",
+  "new": "`RP_VREG_MV 1150` (1.15 V) with `RP_ALLOW_OVERCLOCK`, and `RP_QMI_CLKDIV 3` /\n`RP_QMI_RXDELAY 2`. That is 1.5x the datasheet's 150 MHz clk_sys/clk_peri\nlimit, validated by testing on the bring-up boards only, not across process,\nvoltage and temperature.\n"
+ },
+ {
+  "id": "dev-clock200",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   58,
+   85
+  ],
+  "old": "flash clock) and `RP_VREG_VSEL 12` (1.15 V). 200 MHz is 1.33x the\ndatasheet's 150 MHz clk_sys/clk_peri limit, validated by testing on the\nbring-up boards only, not across process, voltage and temperature, and the\nflash read window was measured on RPI_UAVFC alone.",
+  "new": "flash clock), `RP_VREG_MV 1150` (1.15 V) and `RP_ALLOW_OVERCLOCK`. Raspberry\nPi has communicated privately that it has verified the RP2350 at 200 MHz\nand 1.15 V, with the flash at 100 MHz, across process, voltage and\ntemperature; this is not published, and the published rating is still\n150 MHz. The flash read window was measured on RPI_UAVFC alone."
+ },
+ {
+  "id": "dev-clock86",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   86,
+   98
+  ],
+  "old": "flash clock) and `RP_VREG_VSEL 12` (1.15 V), and declare\n`MCU_CLOCKRATE_MHZ 200` in their hwdef. The bootloader keeps the stock\n150 MHz. 200 MHz is 1.33x the\ndatasheet's 150 MHz clk_sys/clk_peri limit, validated by testing on the\nbring-up boards only, not across process, voltage and temperature, and the\nflash read window was measured on RPI_UAVFC alone.",
+  "new": "flash clock), `RP_VREG_MV 1150` (1.15 V) and `RP_ALLOW_OVERCLOCK`, and\ndeclare `MCU_CLOCKRATE_MHZ 200` in their hwdef. The bootloader keeps the\nstock 150 MHz. Raspberry Pi has communicated privately that it has verified\nthe RP2350 at 200 MHz and 1.15 V, with the flash at 100 MHz, across process,\nvoltage and temperature; this is not published, and the published rating is\nstill 150 MHz. The flash read window was measured on RPI_UAVFC alone."
+ },
+ {
+  "id": "dev-boot",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   58,
+   98
+  ],
+  "old": "- `rp_clock_init()` (ChibiOS `rp_clocks.c`) applies the timing and the\n  regulator setting before the PLL switch, while the core runs from flash\n  on the ring oscillator. At that clock the round trip is negligible, so\n  RXDELAY above CLKDIV samples the next bit and the board does not boot.\n",
+  "new": "- The boot sequence is chibios-upstream #793's. `rp_clock_init()` (ChibiOS\n  `rp_clocks.c`) runs from flash, where the QMI allows only CLKDIV to change,\n  so before the PLL switch it only raises CLKDIV, far enough that the\n  RXDELAY in effect samples no earlier than the board's timing and no later\n  than the next SCK edge. It then raises the regulator and waits for it to\n  settle. After the switch, `rp_qmi_init()` writes the board's CLKDIV and\n  RXDELAY from RAM with the QMI idle, before core1 starts. From the\n  bootloader's CLKDIV 3 / RXDELAY 2 the divider stays 3 until then, so that\n  timing also has to read correctly at 200 MHz. On RPI_UAVFC it samples at\n  12.5 ns, inside the window above.\n"
+ },
+ {
+  "id": "dev-bringup",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   58,
+   98
+  ],
+  "old": "- 200 MHz at 1.15 V is 1.33 times the datasheet clock, validated only on\n  bring-up samples, and has flown on one RPI_UAVFC, three flights on\n  2026-11-07.",
+  "new": "- 200 MHz at 1.15 V has flown on one RPI_UAVFC, three flights on\n  2026-11-07."
+ },
+ {
+  "id": "dev-efl",
+  "file": "libraries/AP_HAL_ChibiOS/rp2350/DEVELOPMENT.md",
+  "range": [
+   11,
+   85
+  ],
+  "old": "`RP_EFL_XIP_SAFETY_LOCKOUT`; `rp2350_mcuconf.h` selects\n`RP_EFL_XIP_SAFETY_NONE`, the setting for application hooks such as these.\n",
+  "new": "`RP_EFL_XIP_SAFETY_LOCKOUT`; each board's `hwdef.dat` selects\n`RP_EFL_XIP_SAFETY_NONE`, the setting for application hooks such as these.\n"
+ },
+ {
+  "id": "RPI-parm225",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/defaults.parm",
+  "range": [
+   29,
+   54
+  ],
+  "old": "# Main loop at 200 Hz: the 2 kHz rate loop on core1 handles the fast attitude\n# path, so core0's main loop (nav, EKF inline, GCS, logging) needs only a\n# modest rate. This is the baseline at the 225 MHz core clock.\nSCHED_LOOP_RATE 200\n",
+  "new": "# The main loop rate is not set here: hwdef.dat lowers Copter's default and\n# leaves other vehicles at theirs.\n"
+ },
+ {
+  "id": "Laurel-parm225",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/defaults.parm",
+  "range": [
+   28,
+   54
+  ],
+  "old": "# Main loop at 200 Hz: the 2 kHz rate loop on core1 handles the fast attitude\n# path, so core0's main loop (nav, EKF inline, GCS, logging) needs only a modest\n# rate. This is the target baseline at the 225 MHz core clock.\nSCHED_LOOP_RATE 200\n",
+  "new": "# The main loop rate is not set here: hwdef.dat lowers Copter's default and\n# leaves other vehicles at theirs.\n"
+ },
+ {
+  "id": "RPI-loop225",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/RPI_UAVFC/hwdef.dat",
+  "range": [
+   29,
+   54
+  ],
+  "old": "# logging) needs only a modest rate. It was set at the 225 MHz core clock; at\n# 200 MHz with the 100 MHz flash clock the main loop has more headroom, not\n# less. Other vehicles keep their own default, as SCHED_LOOP_RATE in\n# defaults.parm would not: Plane has no rate thread and defaults to 50 Hz.\n",
+  "new": "# logging) needs only a modest rate. This is the baseline at the 225 MHz core\n# clock. Other vehicles keep their own default, as SCHED_LOOP_RATE in\n# defaults.parm would not: Plane has no rate thread and defaults to 50 Hz.\n"
+ },
+ {
+  "id": "Laurel-loop225",
+  "file": "libraries/AP_HAL_ChibiOS/hwdef/Laurel/hwdef.dat",
+  "range": [
+   28,
+   54
+  ],
+  "old": "# logging) needs only a modest rate. It was set at the 225 MHz core clock;\n# 200 MHz with the 100 MHz flash clock gives the main loop more headroom on\n# RPI_UAVFC, not less. Other vehicles keep their own default, as\n# SCHED_LOOP_RATE in defaults.parm would not: Plane has no rate thread and\n# defaults to 50 Hz.\n",
+  "new": "# logging) needs only a modest rate. This is the target baseline at the\n# 225 MHz core clock. Other vehicles keep their own default, as\n# SCHED_LOOP_RATE in defaults.parm would not: Plane has no rate thread and\n# defaults to 50 Hz.\n"
+ }
+]

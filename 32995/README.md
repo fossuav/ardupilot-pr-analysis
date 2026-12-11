@@ -2,6 +2,48 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-11, folded:** with the flights below having run them, the
+commits held on top went into the commits they amend, and the PR was
+force-pushed as `9425ed47f6`, 100 commits from 117, with the same tree as
+`220b33ead4`:
+
+- the ChibiOS bump into #1, so every commit pins #113 `950c2395b`, with
+  the new setting names (`RP_VREG_MV`, `RP_ALLOW_OVERCLOCK`,
+  `RP_QMI_MIN_DESELECT_NS`, `RP_QMI_USE_CONTINUOUS_READ`,
+  `RP_EFL_XIP_SAFETY`) where the old ones were, in the board hwdefs until
+  the shared settings commit and in `rp2350_mcuconf.h` after it, and the
+  idle-loop define in the common makefile;
+- the PIO UART buffer floors and IOPORT2 guard into the PIO drivers
+  commit (#9), the SPI start change into the SPI driver commit (#13);
+- the 200 MHz and boot-sequence docs into the commits that wrote the text;
+- the Plane fold due since 2026-12-05: the Copter loop-rate define into
+  the RPI_UAVFC and Laurel commits, with the AP_Scheduler commit moved to
+  #24, ahead of the boards, and the placement marker into the generator,
+  waf and Tools commits.
+
+The link speed commit (`53f8dcbe51` then), which has not flown, stays on
+top as #100, as do the USB and PIO CTRL fixes kept on 2026-12-08. Each new
+commit's tree is the old one with the folded hunks applied wherever their
+text first appears, plus hand-written replacements for the old names in
+earlier versions; [tools/fold-20261211/](tools/fold-20261211/) has the
+script, the replacements, the messages and the results.
+
+| Check | Builds | Result |
+|---|---|---|
+| Six STM32 targets on master's tree, master's ChibiOS against #113's (the new #1) | 12 | byte-identical |
+| MatekH743 Copter, `--consistent-builds`, at #1, #9, #13 and #24 | 4 | `.bin` identical to master |
+| RPI_UAVFC Copter, every commit from #30 that is not docs only | 61 | all built, no warnings |
+| RPI_UAVFC Plane, Pico2 and Laurel Copter, from each board's first commit to the head | 28 | all built, no warnings |
+| RPI_UAVFC bootloader where its inputs change; Pico2's and Laurel's at their first commit and the head | 30 | all built, no warnings |
+| #82 with `NO_ROMFS_HWDEF`, as its message claims | 14 | Copter, Plane and the bootloaders identical across it |
+| `check_branch_conventions.py` | | passed |
+
+The PR description now gives 100 commits, this head's code flown on
+2026-12-11, and Plane flown on the wing on 2026-12-05, where it still said
+Plane had not flown. alpha3 was replayed onto it as `06b958c3e6`, its tree
+unchanged but for the history entry. The old head is local branch
+`pre-fold/32995-20261211`.
+
 **2026-12-11, flights:** this head flew for the first time, on the
 Copter quad as `763b0cbc`: alpha3 `fc02224b89`, which carries
 `220b33ead4` and ChibiOS pin `14e24abb1`, with ten AutoAcro commits on
@@ -744,6 +786,10 @@ commits used to make.
   not seen before.
 
 ## Status (one line)
+
+2026-12-11: folded to 100 commits as `9425ed47f6`, same tree as the flown
+`220b33ead4`, every commit pinning #113 `950c2395b`; all builds clean,
+STM32 identical.
 
 2026-12-11: head unchanged at `220b33ead4`; flown for the first time,
 on alpha3 `763b0cbc` (logs 29-32): CRSF on a PIO UART, DShot600, arming
