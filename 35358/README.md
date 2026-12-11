@@ -238,6 +238,13 @@ All in the #32995 record, not repeated here:
   400-1000 Hz 39-42 dB, under 0.18 deg/s RMS above 80 Hz
   ([../32995/bench-2026-12-08.md](../32995/bench-2026-12-08.md) section
   7). A second flight of the same commit.
+- Flights 2026-12-11, logs 29-32 (`STAT_BOOTCNT` 98, 99, 102, 103), on
+  alpha3 `763b0cbc`, which carries `bd5a581d84` and `53859c1138`
+  patch-identical as `2cbaac1aac` and `b49cda7f88`, with the harmonic
+  notch on ESC telemetry (`INS_HNTCH_MODE` 3, `INS_HNTCH_OPTS` 22): Loiter
+  and AutoAcro figures at up to 6.1 g. A third set of flights of that
+  commit; the notch's attenuation was not measured on these logs. The
+  PR's head since 2026-12-09, `520049281d`, has not flown.
 
 ## Bench A/B on three boards, 2026-12-08: libm, `sincosf()` and the helper
 
