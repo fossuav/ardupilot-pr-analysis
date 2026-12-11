@@ -19,6 +19,27 @@ commits: the 13 left after that, two that cut the image build's heap
 count as a script adds parameters (`900c3e7bf7`, `7b1d82ac59`, test
 `564cb23d39`).
 
+**2026-12-08 and 2026-12-11, flown:** the RP2350 Copter quad has run
+AutoAcro (`autoacro.lua`, its CRSF menu and modules) from an image in
+flight, on alpha2 and alpha3 builds carrying this PR as alpha2 took it on
+2026-12-08 (alpha3 `8aa8e696df` to `79dcc77773`, with the RP2350 hwdef
+commit `aeba9cb4b7` that turns images on), #35552's count fix included.
+
+- 2026-12-08, log 25 (`STAT_BOOTCNT` 86), Loiter only: `autoacro.lua`
+  at 20 runs a second, 0.41 ms median, heap 57.4-58.0 KB with no growth
+  (`../32995/bench-2026-12-08.md`, section 5).
+- 2026-12-11, logs 29-32 (`STAT_BOOTCNT` 98, 99, 102, 103), "Lua: image
+  of 18/18 files, 409 KB": a float loop alone, then two displays to
+  their ninth and tenth moves. The applet asks for a 10 ms tick in a
+  figure and got 92-93 Hz (median 10.7-10.9 ms, p90 19-20 ms, one `GUIA`
+  record per call), where the Marmotts' H743 running it from the heap
+  gives 24.5 Hz. Core 0 ran at 34% over the displays, with no long
+  loops and no log data dropped. The first run at boot took 3.3-4.2 s.
+
+So the bench's estimate of 6-13 ms of core 0 a flying tick (ap_lua's
+AutoAcro journal, 2026-12-04) was pessimistic. Detail in the RP2350
+repository's `Tools/RP2350/HISTORY.md`, 2026-12-11.
+
 ## What and why
 
 A script's compiled code - functions, constants, strings - is most of what
