@@ -1619,3 +1619,27 @@ flight that followed was normal. The 2026-11-04 (night) entry above had
 the latch cleared after a switch disarm just above the ground; this one
 fell 4.9 m. The re-arm in the air, with the latch still set, has not
 flown.
+
+## 2026-12-11: squash audit, the landed report gate acted on log119 (tier 1)
+
+What of this PR's commits on top log119, log120 and log124 (3408138/775,
+776, 782) ran, on the same build (`Tools/SFD/FLIGHT_VALIDATION.md`,
+2026-12-11 squash audit). Hashes are the PR's since the 12-10 rebase,
+the beta's in brackets.
+
+- `a385b18c05` (`8dc30d2125`), landed reported to AHRS only once a
+  mid-air disarm is over, acted. At log119's disarm at 4.9 m (187.0 s)
+  `EV` logs `LAND_COMPLETE` at once, but `RFRN`'s landed flag, what the
+  EKF is told, stays clear until the latch clears at rest at 197.35 s.
+  The final switch disarm at 257.1 s came before the land detector's
+  complete, so it set the latch too, and the flag stayed clear for 1 s.
+  Without the commit both would have read landed at the disarm. Its
+  other half, ending the latch when a vehicle re-armed in the air lifts
+  off, changed nothing: the latch had cleared before the re-arm at
+  214.2 s. Half flown, so it stays on top; folding it into `761df9cabd`
+  with its test is Andy's call while the PR is under review.
+- `3597554638` (`7081aa2643`), the datum reset reported by any core:
+  Replay of all three logs with it reverted is identical.
+- Not run: `dc95f547f6`, `bfc696e39a` and `5c83fdc944` need a re-arm in
+  the air; `892c485e28` a watchdog-armed boot. PR head `7820b173ff`,
+  unchanged.
