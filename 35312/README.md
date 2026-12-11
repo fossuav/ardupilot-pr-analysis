@@ -200,3 +200,27 @@ its recovery commit (see `../33484/README.md`) and the stack above it
 restacked. This PR's four commits picked with each patch unchanged, and
 the tree is identical to the old head's. Backup `pre-squash/35312-1205`.
 Pushed `c331138ef8` -> `7949577a00` (force).
+
+## 2026-12-11: the hold at four lift-offs, SFD-O4 logs 119, 120 and 124 (tier 1b)
+
+SFD-O4 log119, log120 and log124 (3408138/775, 776, 782), on the SFD
+beta at `7cf9f97f` (code `362ecfb687`), which carries the hold as
+`fef7593d00` (now `5de4575f24` here) and the range at the sensor as
+`c96faac392` (`8f525db2ab`). Replay of the flown build reproduces the
+cores to 3e-8 m/s; the hold was removed by hand (`false` in its
+condition), as its revert conflicts at the tip.
+
+The hold runs from each arming until the vehicle first moves, so on these
+logs at four lift-offs: log119's first and its re-arm after a fall from
+4.9 m, log120's and log124's. Removing it moves core 1 alone, by up to
+0.29 m/s, 1.6 m and 0.30 m of AGL KF height over the flights that
+follow. The flow lane's velocity error against GPS in the 3 s after each
+lift-off, mean with the hold against without: 0.07/0.07, 0.14/0.13
+(after the fall), 0.16/0.21 and 0.24/0.16 m/s; its speed on the ground
+before each is the same within 0.011 m/s. As on log112, none of these
+touchdowns or arms left the error the hold is for, and the lift-off
+costs or gains a few cm/s either way.
+
+`8f525db2ab` made no difference on any of the three: Replay with it
+reverted is identical. It stays on top (`Tools/SFD/FLIGHT_VALIDATION.md`,
+2026-12-11 squash audit). PR head `47e4fc2781`, unchanged.
