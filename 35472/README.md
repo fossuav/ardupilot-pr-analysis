@@ -89,3 +89,12 @@ dynamic branch. Rate errors in the 0.5 s after each switch, 4-19 deg/s,
 were within the p95 of flight with no switch, 13-24 deg/s. Not shown: a
 1 Hz PID notch refresh landing on a switch. Nothing on top of the PR to
 fold.
+
+## 2026-12-11: flown on SFD-O4, logs 120 and 124 (tier 1)
+
+SFD-O4 (3408138/776 and 3408138/782) on the SFD beta at `7cf9f97f`
+(code `362ecfb687`), three lane switches in flight by #35366's switch.
+The rate thread retimed at each: "rate set to 2019Hz" and "2020Hz" on
+IMU1, "1974Hz" back on IMU0, so this airframe's two gyros also run at
+different rates. One "rate set to" per switch. Rate errors after the
+switches were not measured on these logs.
