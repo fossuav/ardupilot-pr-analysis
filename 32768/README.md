@@ -1602,3 +1602,20 @@ mode change would not save the vehicle either.
 #32972 restacked as `5ed9099253` (force, lease on `467dfa2fff`): its six
 commits unchanged, its diff to the old head exactly these two commits.
 Comment posted (issuecomment-7281392241).
+
+## 2026-12-11: the latch set by a disarm at 4.9 m and cleared at rest, SFD-O4 log119 (tier 1)
+
+SFD-O4 log119 (3408138/775), on the SFD beta at `7cf9f97f` (code
+`362ecfb687`), which carries the latch and its clear at rest in
+`5b26b02b56`. At 187.0 s the arm switch disarmed it in a steady Loiter
+hover at 4.9 m; it fell and hit at about 188.1 s, the clip counters going
+from 0 to 112 and 116. The disarm set `disarmed_in_air`, and the land
+detector cleared it at rest at 197.35 s, 10.3 s after the disarm: `LDET`
+reads landed with descent rate low from 189.1 s, accel stationary only
+from 196.3 s, then its full count before the reset to zero at 197.35 s.
+The re-arm at 214.2 s took the ground path, `EKF_ALT_RESET` logged and
+home moved to the re-arm point 22 m from the first take-off, and the
+flight that followed was normal. The 2026-11-04 (night) entry above had
+the latch cleared after a switch disarm just above the ground; this one
+fell 4.9 m. The re-arm in the air, with the latch still set, has not
+flown.
