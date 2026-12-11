@@ -145,3 +145,18 @@ switches (3e-6 deg, 5e-7 m/s), so the `EK3_PRIMARY` change logged after
 the end of its frame switches Replay on the vehicle's update (tier 1b).
 Nothing on top of the PR to fold; the beta's six commits go at the next
 refresh.
+
+## 2026-12-11: flown in the air on SFD-O4, logs 120 and 124 (tier 1)
+
+SFD-O4 (logs 120 and 124, 3408138/776 and 3408138/782) on the SFD beta
+at `7cf9f97f` (code `362ecfb687`, the same commits as the 12-08 flight),
+RC7 on option 188, `EK3_OPTIONS` 222. Three selections in flight, all on
+Loiter: middle at 176.7 s and low at 324.8 s on log120, middle at 101.1 s
+on log124. Each printed "EKF primary IMU1" or "EKF primary IMU0" and
+`XKF4.PI` followed; low at boot printed "EKF primary IMU0". High was not
+used on this airframe. The switch to the flow lane on log120 stepped the
+flown yaw by 5.9 deg and the position by 3.5 m, the two cores'
+differences; the yaw target and Loiter's position target moved with
+them, the yaw rate stayed within 2.2 deg/s and GPS moved 0.48 m in the
+next 8 s. The flow lane then flew the vehicle for 148 s on log120 and 57
+s on log124, landings included. Both logs replay exactly as flown.
