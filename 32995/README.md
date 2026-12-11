@@ -2,6 +2,35 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-11, flights:** this head flew for the first time, on the
+Copter quad as `763b0cbc`: alpha3 `fc02224b89`, which carries
+`220b33ead4` and ChibiOS pin `14e24abb1`, with ten AutoAcro commits on
+top (branch `alpha3-auto-acro`). Four flights, logs 29-32
+(`STAT_BOOTCNT` 98, 99, 102, 103): Loiter to 14.6 m/s and 60 deg of
+pitch, then AutoAcro's float loop alone and two displays cancelled at
+their ninth and tenth moves. So the 2026-12-10 note's "nothing on this
+head has flown" no longer holds. For the port:
+
+| Check | Result |
+|---|---|
+| CRSF on PIOUART0 (SERIAL3) | link quality 98-100% armed; nothing dropped once the link was up |
+| PIO UART commits of 2026-12-08 | the buffer floors (`018a24cb5b` then) flew with CRSF; baud/10 from `bw_in_bytes_per_second()` (`53f8dcbe51` then) did not, as only MAVLink's FTP and parameter code read it |
+| DShot600, bidirectional | no telemetry errors from 25 s after boot to landing, arming included; log 25's burst at arming did not recur with logging from boot |
+| Logging | no message dropped in any of the four |
+| Load | core 0 40-41% in Loiter, 34% over the displays; rate thread at 1600 Hz, worst step 0.9 ms |
+| Scripting | AutoAcro from #35513's image ticked at 92-93 Hz (`GUIA`), meeting its 10 ms ask; the Marmotts' H743 gives 24.5 Hz |
+| Stacks | as log 25: OSD 96 bytes free of 1504 |
+| EKF | against GPS -0.05 to -0.13 m/s mean, no IMU clips at up to 6.1 g |
+
+PWM outputs and the analog OSD have still not run in flight. What is not
+the port is in `Tools/RP2350/HISTORY.md` on the alpha3 branch (three
+2026-12-11 entries): the current input's zero, -0.5 A at a die
+temperature of 15-18 C and -4.3 A at 8-10 C as on 2026-12-08; the GPS
+lagging a 6 g pull by about 0.5 s and EKF3's height stepping 5.0 and
+12.7 m at its fall back to the baro and back (candidate rules ARCH-30 and
+ARCH-31 in the aap repository); GPS altitude fixing 12 m high after a
+quick re-fix; `EK3_DRAG_MCOEF` fitting 0.30.
+
 **2026-12-10, pushed:** PR head `220b33ead4`, 117 commits, pinning
 ArduPilot/ChibiOS#113 at `950c2395b`. Each step since 2026-12-07 is
 written up in `Tools/RP2350/HISTORY.md` on the alpha3 branch of
@@ -715,6 +744,10 @@ commits used to make.
   not seen before.
 
 ## Status (one line)
+
+2026-12-11: head unchanged at `220b33ead4`; flown for the first time,
+on alpha3 `763b0cbc` (logs 29-32): CRSF on a PIO UART, DShot600, arming
+and logging clean, AutoAcro from the Lua image at 92-93 Hz.
 
 2026-12-10: PR head `220b33ead4`, 117 commits, pinning #113 `950c2395b`
 (chibios-upstream trunk `c018723beb`); #793's boot sequence at 1.15 V
@@ -1702,6 +1735,10 @@ the placement.
   and documentation commits it corrects and the marker into the
   generator, waf and Tools commits it extends (bench-2026-11-25-plane.md,
   "Reorder, marker spelling and an elevon check").
+
+  2026-12-11: Plane flew on the flight wing on 2026-12-05 (the
+  2026-12-05 flights note above), so this fold is due at the next
+  squash.
 
 ## 2026-11-23: the notch update without libm
 
