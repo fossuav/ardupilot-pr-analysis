@@ -2,23 +2,39 @@
 
 https://github.com/ArduPilot/ardupilot/pull/35637, opened 2026-12-11 from
 andyp1per `ekf3-gps-manoeuvre-deweight` at `f95e0e7e35` on master
-`5e0714da7e`, ready for review. Two commits: `AP_DAL: tell the EKF when an
-accelerometer clipped` (RISI bit 5; bit 4 stays retired, it was `low_drift`
-in April 2026) and `AP_NavEKF3: optionally deweight GPS velocity in
-manoeuvres` (`EK3_OPTIONS` bit 4). Not flown with the option on. 724 bytes
-of flash on MatekH743. Pre-fold history: local branch
-`pre-squash/ekf3-gps-manoeuvre-deweight-20261211`.
+`5e0714da7e`, ready for review. Head `30dad5fa97` since 2026-12-12, after
+AP-Review's first round (below). Four commits: `AP_DAL: tell the EKF when
+an accelerometer clipped` (RISI bit 5), `AP_NavEKF3: optionally deweight
+GPS velocity in manoeuvres` (`EK3_OPTIONS` bit 4, behind
+`EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`), `Tools: add the EKF3 GPS manoeuvre
+deweighting build option` and `autotest: replay GPS manoeuvre deweighting
+through an accel clip`. Not flown with the option on.
 
-## Final design (after three review rounds, 2026-12-11)
+Flash on MatekH743: 724 bytes at `f95e0e7e35`, 820 at `30dad5fa97`.
+MatekF405 at `30dad5fa97`: 32 bytes, the RISI flag, as the feature is
+compiled out on 1 MB boards (CI's size table at `f95e0e7e35` had +776 there).
+Local backups: `pre-squash/ekf3-gps-manoeuvre-deweight-20261211` (before the
+first fold) and `pre-review2/ekf3-gps-manoeuvre-deweight-20261212` (the
+round-one fixes before they were folded).
+
+## Design (at `30dad5fa97`, 2026-12-12)
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
 motion by a first-order 0.6 s time constant would show, a leaky sum of the
 IMU's delta velocities (`e = e(1 - dt/0.6) + dv`), less 1 m/s, capped at
 5 m/s, horizontal and vertical separately. Added after the vertical aliasing
-check, only to GPS velocity observations and not when another source supplies
-the other axes, not while a reported clip (the active accel or its failover
-target) is within 3 s (five time constants), and not while `badIMUdata`.
-Reported GPS innovation variances include it.
+check, only on steps where every axis the velocity innovation check tests
+holds the GPS's velocity (the table under "AP-Review round 1"), not while a
+reported clip (the active accel or its failover target) is within 3 s (five
+time constants), and not while `badIMUdata`. Reported GPS innovation
+variances include it. A clip time is forgotten on the first IMU frame more
+than 6 s after it. Compiled where `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT` is
+set: boards with more than 1 MB of flash, SITL and Replay.
+
+At `f95e0e7e35` (2026-12-11, after three pre-PR review rounds) the axis rule
+was "only to GPS velocity observations and not when another source supplies
+the other axes", the clip time was forgotten only on a GPS fusion step, and
+there was no feature define.
 
 Designs tried and dropped on the way, all on the replays below:
 - a 4 g gate on accNavMag (the user's first choice): never fires;
@@ -126,6 +142,71 @@ No failsafe or mode change in any run. A 160 m/s/s bias for 1 s with
 11003); replayed with a trace, the deweighting was held off from 835.11 s to
 848.92 s while lane 0's lag estimate read 11 m/s, then resumed.
 
+## AP-Review round 1 (2026-12-12)
+
+The bot reviewed `f95e0e7e35` with COMMENT and five findings
+(https://firmware.ardupilot.org/Tools/APReview/DevCallReviews/PRReviews/ardupilot/ardupilot/35637/1.html).
+All five were taken, folded into `30dad5fa97` and answered in the thread:
+
+| Finding | What changed |
+|---|---|
+| With GPS XY and extnav Z the check tests a retained extnav Z the term then dilutes | per-step flags record which axes SelectVelPosFusion() loaded from the GPS; the vertical axis counts as tested on the check's own condition |
+| No feature guard, +776 B on MatekF405 | `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT` (`EK3_FEATURE_ALL \|\| HAL_PROGRAM_SIZE_LIMIT_KB > 1024`), a `build_options.py` entry and an `extract_features.py` marker; the DAL flag stays unconditional |
+| No autotest enables bit 4 | `test.Copter.Replay` case GPSManoeuvreDeweight |
+| The clip time expires only on GPS fusion steps | expired in readIMUData(), on every IMU frame |
+| "low_drift ... on master in April 2026" is wrong | it was added and removed in one push: `6c6fe7a536` and `cd1806c101` were both committed on 2026-05-13, so no master build wrote it. Corrected in the commit message, the code comment, the description and this record |
+
+The axis rule took three passes to get right, each Codex cold read finding
+one more case. Where it ended up (derived from the source, not measured),
+for a step that fuses GPS horizontal velocity:
+
+| Vertical observation this step | Check tests vertical | Term |
+|---|---|---|
+| GPS, the delayed sample has it | yes | all axes |
+| GPS placeholder (delayed sample lacks it) | yes, through a latched `extNav.useVel` | none |
+| GPS placeholder | no | all axes; the vertical term lowers the placeholder's weight |
+| External nav, fresh | yes | none |
+| Nothing loaded this step (stale) | yes | none |
+| Nothing loaded this step | no | horizontal only |
+
+Review findings not taken:
+- Use the delayed sample's `have_vz` when choosing to fuse GPS vertical
+  velocity (fourth cold read). Master chooses on the newest sample's and fuses
+  the delayed one, so for one buffer delay after a receiver starts reporting
+  vertical velocity it fuses a placeholder. Changing that changes what master
+  fuses with the option off; it is a separate upstream fix. The third cold
+  read had called it a regression that the placeholder lost the vertical term,
+  the fourth that it gained it; the table keeps the term, which can only lower
+  the placeholder's weight against master.
+- A board without the feature still logs bit 4, and Replay, which compiles
+  every EKF3 feature, then applies it. Recorded in the PR description, not
+  fixed.
+- A clip at millisecond 0 of the 49.7-day `millis()` wrap is stored as 1, and a
+  second frame in that millisecond reads it as expired, losing the 3 s hold.
+  Not worth code.
+
+Replay A/B of the heads (`tools/ab_heads.sh`, 2026-12-12): Replay built on
+master `5e0714da7e` at `f95e0e7e35` and at the final code (tree of
+`30dad5fa97`), each log replayed with bit 4 added to its `EK3_OPTIONS`. Every
+replayed XKF1-XKF4 record identical: logs 29, 30, 31 and 32 (27144, 7956,
+8768 and 9008 records) and the SITL clip log below (13512). An intermediate
+head, `54f24038d3`, was identical too. Master's EKF does not reproduce these
+flights (they were flown on alpha3), so this shows the two heads agree on
+them, not what either does on the flight; that the alpha3 figures under
+"Final results" also hold for `30dad5fa97` is inferred from it, not measured
+on alpha3's EKF.
+
+Autotest (`test.Copter.Replay`, GPSManoeuvreDeweight, at the final code): hard
+pitch in Alt Hold with `EK3_OPTIONS` 16 and `SIM_ACC2_BIAS_X` 160 m/s/s; the
+second IMU's flag was set for 432-480 frames (1.1-1.2 s) across runs, from the
+first frame after the bias, and never after it was removed. The case checks
+the flight log shows the flag clear before the bias, set under it and clear
+a second after it, then that Replay matches. It went red three ways:
+- the DAL never reporting a clip: no flag under the bias;
+- the DAL always reporting one: flag set before and after the bias;
+- Replay dropping the flag: check_replay failed on core 1 (the clipped
+  IMU's lane), XKF2 and XKF3 first.
+
 ## Not covered
 
 - Flight with the option on. Other receivers and dynamic models: the time
@@ -135,8 +216,16 @@ No failsafe or mode change in any run. A 160 m/s/s bias for 1 s with
 
 - `test.Copter.Replay` passes on the final code; `check_branch_conventions.py`
   passes; SITL and MatekH743 build with no warnings, and the first commit
-  builds on its own.
+  builds on its own (all at `f95e0e7e35`).
+- At `30dad5fa97`: `test.Copter.Replay` passes with the new case;
+  `check_branch_conventions.py` passes; the mechanical gate is clean; SITL
+  with the feature on and off, MatekF405 and MatekH743 build with no
+  warnings; the AP_DAL and AP_NavEKF3 commits each build on their own.
 - Found in review, not this PR: the `EK3_GLITCH_RAD <= 0` path scales
   `varInnovVelPos` by the test ratio, but the fusion recomputes it as
   `P + R_OBS` before the gain, so that path never bounds the update (and the
   EKF3 playbook's account of it is wrong).
+- Found in round one, not this PR: GPS vertical velocity is chosen on the
+  newest sample's `have_vz` and fused from the delayed sample, so a
+  placeholder is fused for one buffer delay after a receiver starts
+  reporting it.
