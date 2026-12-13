@@ -2,6 +2,20 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-13, later, #113's fifth AI review:** AP-Review at `10d0d9291f`
+(COMMENT) closed the RTC item and found five SMP races and seven minor
+items in the backported RP drivers, all in code identical to trunk's
+master. None reaches this PR's port, checked in its source: each driver is
+used from one core (UART threads and AnalogIn on core 0, the ESC telemetry
+UART begun on core 1 only receiving, I2C pinned to core 0 by the core
+table, PAL events on the affinity core, GPT off). Upstream:
+chibios-upstream#817 (ADC DMA completion routed to the allocating core)
+and #818 (PAL callback and parameter sampled together), and issue #816 for
+the SIO TX-end race, the I2C handler races, the I2C start failure and the
+rest, whose drafted fixes each opened another problem under Codex cold
+reads. #113 takes each as it merges; the reply on #113 says so.
+`Tools/RP2350/HISTORY.md` on alpha3 has the detail.
+
 **2026-12-13, ChibiOS RTC fixes:** chibios-upstream #802, Eric Molitor's
 answer to the repeating-alarm comment on #772, merged, and #113 was
 refreshed to `10d0d9291f` (local `rp2350-113-v14`, force-pushed over
