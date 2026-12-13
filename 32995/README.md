@@ -2,6 +2,21 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-13, night, #113's sixth AI review:** AP-Review at `6809535eb3`
+(COMMENT) raised two new should-fix items; neither reaches this PR. RT's
+SMP startup takes no kernel spinlock in the older ARMv8-M-ML-ALT port #113
+carries. Trunk fixed that in chibios-upstream#241 (`c837b6c522`), which
+#113 leaves out because it changes STM32's port and RT core too, and
+`rp2350/c1_main.c` already holds `port_lock()` across
+`chInstanceObjectInit(&ch1, ...)`. Taking #241 later means dropping that
+`port_lock()` in the same change, or core 1 deadlocks. PWMv1 enables its
+shared wrap vector on each starting core, which can double a wrap
+callback; this PR's RP2350 `PWMConfig`s have no callbacks and enable no
+notification. The PWM item, the clock sequence counter
+(`RP_CLOCK_DYNAMIC`, off here) and the I2C deadline overrun went onto
+chibios-upstream#816 as a comment. The review's ADC stop race and PAL
+stale edge were already there. #816 is assigned to Eric.
+
 **2026-12-13, evening, #817 and #818 in #113:** both merged, so
 chibios-upstream trunk `10f6810f2f` carries them. #113's backport takes
 that commit's ADCv1, DMAv1 and GPIOv1 drivers, and the XIP commit merges
