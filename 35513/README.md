@@ -19,6 +19,49 @@ commits: the 13 left after that, two that cut the image build's heap
 count as a script adds parameters (`900c3e7bf7`, `7b1d82ac59`, test
 `564cb23d39`).
 
+**2026-12-12, restacked:** force-pushed as `9661e576e5`, 21 commits on
+master `5e0714da7e`, from `672da4aa98`, 19 commits on `ed68f4e6aa` (kept
+as local branch `lua-flash-store-r5-pre`). The first seven are the PRs
+split out of this one, at their current heads and kept until each merges:
+#35553 (three commits at `1e99891943`: the failed read, `feof()` and
+`clearerr()`, and `errno`), #35554 (`f0c532307b`) and #35552 (three at
+`21b8acf599`). This PR's own change starts at commit 8. The UTF-8 autotest
+fix moved beside the image test, its only user: nothing on master writes
+non-ASCII through `install_script_content()`. Andy chose to keep the
+spare-flash commits (the AP_HAL API, SITL emulation, `SPARE_FLASH_KB`,
+the ChibiOS pages and the bootloader's ECC check) in this PR rather than
+split them into one of their own.
+
+Andy's requirement for the restack: with `AP_SCRIPTING_LUA_IMAGE_ENABLED`
+off, this PR's own commits change no compiler output. Each of the 14 was
+built with `--consistent-builds` by `../32995/tools/commit_sweep.py`, then
+base against tip again on the final stack:
+
+| Target | Result |
+|---|---|
+| CubeOrange, MatekF405 and PixFlamingo Copter `.bin` | identical at every commit |
+| CubeOrange bootloader | identical at every commit |
+| MatekL431-Periph `AP_Periph.bin` | identical but for the 4-byte `git_hash` in its app descriptor |
+| SITL Copter | stripped binary identical; `.symtab` differs by the renamed static |
+
+Two changes made it so. The SITL commit swapped `Empty::Flash` for the
+emulated flash unconditionally; the HAL now gets `HALSITL::FlashDriver`,
+which is `Empty::Flash` without images. And `HAL_SITL_Class.cpp` keeps its
+line count, as the `assert()` in `HAL_SITL::run()` compiles its line number
+into SITL: the include it gains replaces one of two blank lines.
+
+Cold reads of the SITL emulation found, and this push fixed: `-w`'s help
+text names the spare flash (behind the guard); a failed unlink in
+`wipe()` is reported; a new `spare_flash.bin` is created with `O_EXCL`
+and deleted if its erase fails, so the next start retries; an existing
+one must be a regular file of 1 MiB or is reported ("delete it to start
+again") and left alone, where before it was erased if its size differed.
+A first version took size 0 to mean new, and would have written to an
+existing empty file or a device; the second cold read caught it. Checked
+in SITL with images on: a 100-byte and an empty file are refused and left
+as they were, `-w` gives a new erased file, and `ScriptingLuaImage`
+passes from a 290 KB image.
+
 **2026-12-08 and 2026-12-11, flown:** the RP2350 Copter quad has run
 AutoAcro (`autoacro.lua`, its CRSF menu and modules) from an image in
 flight, on alpha2 and alpha3 builds carrying this PR as alpha2 took it on
@@ -629,7 +672,15 @@ scripting autotest passed with images on and off.
   in its CRC, so an F4 or F7 using them without `SPARE_FLASH_KB` reports a
   CRC mismatch once an image is written.
 - macOS SITL cannot map the emulated flash at its fixed address below 4 GB,
-  so it has no spare flash.
+  so it has no spare flash; nor can Emscripten, which refuses a nonzero
+  mapping hint (2026-12-12 cold read).
+- Left from the 2026-12-12 cold reads of the SITL emulation, all
+  images-on only: a write makes whole host pages writable to every
+  thread for its duration; two SITL instances in one directory share
+  `spare_flash.bin`; a failed first `init()` is not retried; grouped
+  `-Cw` re-wipes on every reboot, as `-w` does the EEPROM; `sim_vehicle.py`'s
+  help for `-w` does not mention the spare flash; a failed wipe only
+  warns.
 - 2026-12-04: the RP2350 bench below measured the cache on hardware (it
   came out of the PR) and the image build's heap on the RP2350.
 - Squashed 2026-12-02 into 15 commits, each building SITL with images on
