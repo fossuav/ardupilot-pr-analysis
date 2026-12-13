@@ -68,6 +68,14 @@ planned". By Andy's decision (2026-12-04) this opens as superseding it.
 
 The RP2350 port carries the same two commits plus a registry entry on
 `rp2350-ekf3-covpred` (local, `14424b2db3`, off alpha2 361c33d0ee).
+It came from Eben Upton's `ebenupton/rp2350-sram-footprint` (based on
+alpha2 361c33d0ee), which rewrites SRAM-resident functions to return about
+22.9 KB to the heap, 19.1 KB of it CovariancePrediction run as bytecode from
+flash. Andy said on 2026-12-04 the freed heap is for Lua scripting, so its
+trades are judged by scripting heap bought against core 0 cost: Lua runs on
+core 0 from XIP and competes for the same 16 KB cache, and bench tests of it
+run with a script loaded (`SCR_ENABLE` 1), reporting MEMINFO free heap
+beside core 0 load.
 
 ## What it does
 
