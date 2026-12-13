@@ -59,7 +59,12 @@ inconsistent"): set `COMPASS_PRIO1_ID` 855305, `GPS1_TYPE` 1 and
 (`data/com15-backup/params-2026-12-07-before-sih.txt`). Its card holds
 `LED_roll.lua` and `autoacro.lua`. At the end of 2026-12-10 it ran alpha3
 `f45d099a` (ChibiOS `620370d9`), whose RPI_UAVFC Copter code is
-byte-identical to the published `807e52d4`; the bridge was left stopped.
+byte-identical to the published `807e52d4`. Since 2026-12-13 it runs
+#32995's `0ed0a32d` (ChibiOS `6809535e`), which has no flash images, so
+`autoacro.lua` fails to load for lack of memory and its `AUTA_*`
+parameters are absent. Its parameters on alpha3 are in
+`data/com15-backup/params-2026-12-13-before-0ed0a32d.txt` (untracked).
+The bridge was left stopped.
 On the bench without GPS, EKF3 predicts at 100 Hz with stateIndexLim 21
 (compass states on) and force-resets about every 12 s.
 

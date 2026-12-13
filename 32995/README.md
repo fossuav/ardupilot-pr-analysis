@@ -2,6 +2,28 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-13, evening, #817 and #818 in #113:** both merged, so
+chibios-upstream trunk `10f6810f2f` carries them. #113's backport takes
+that commit's ADCv1, DMAv1 and GPIOv1 drivers, and the XIP commit merges
+ArduPilot's foreign-controller guard into #817's
+`dmaChannelEnableInterruptOnCoreX()`. #113 is `6809535eb3` (local
+`rp2350-113-v15`), force-pushed over `10d0d9291f`. This PR was
+fast-forwarded to `0ed0a32d2b`, a second pin bump on top (local
+`bump/32995-chibios817`).
+
+At both pins with `--consistent-builds`, MatekH743 and MatekF405 Copter,
+MatekF765-Wing Plane, MatekG474-Periph and MatekL431-Periph AP_Periph, the
+CubeOrange bootloader and the three RP2350 bootloaders are byte-identical.
+RP2350 Copter grows by 28 bytes on RPI_UAVFC and Laurel and by 32 on
+Pico2, with 0 warnings.
+
+On COM15 it booted as `0ed0a32d` with ChibiOS `6809535e`. The ADC-fed MCU
+temperature updated throughout (26.9-27.1 C), load read 17.0-18.3%
+against alpha3's 16.9-17.8%, and no internal error was raised. That
+compares against alpha3, not the previous pin, and no PAL line event runs
+in COM15's configuration. `Tools/RP2350/HISTORY.md` on alpha3 has the
+rest.
+
 **2026-12-13, later, #113's fifth AI review:** AP-Review at `10d0d9291f`
 (COMMENT) closed the RTC item and found five SMP races and seven minor
 items in the backported RP drivers, all in code identical to trunk's
