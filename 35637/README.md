@@ -1,21 +1,28 @@
-# PR 35637: AP_NavEKF3: optionally deweight GPS velocity in manoeuvres
+# PR 35637: AP_NavEKF3: optionally deweight GPS velocity at high g
 
 https://github.com/ArduPilot/ardupilot/pull/35637, opened 2026-12-11 from
 andyp1per `ekf3-gps-manoeuvre-deweight` at `f95e0e7e35` on master
-`5e0714da7e`, ready for review. Head `30dad5fa97` since 2026-12-12, after
-AP-Review's first round (below). Four commits: `AP_DAL: tell the EKF when
-an accelerometer clipped` (RISI bit 5), `AP_NavEKF3: optionally deweight
-GPS velocity in manoeuvres` (`EK3_OPTIONS` bit 4, behind
-`EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`), `Tools: add the EKF3 GPS manoeuvre
-deweighting build option` and `autotest: replay GPS manoeuvre deweighting
-through an accel clip`. Not flown with the option on.
+`5e0714da7e`, ready for review, titled "... in manoeuvres" until the
+rename. Head `d768eba227` since 2026-12-12 (renamed, below), after
+`30dad5fa97` answered AP-Review's first round. Four commits: `AP_DAL: tell
+the EKF when an accelerometer clipped` (RISI bit 5), `AP_NavEKF3:
+optionally deweight GPS velocity at high g` (`EK3_OPTIONS` bit 4,
+`GpsHighGDeweight`, behind `EK3_FEATURE_GPS_HIGH_G_DEWEIGHT`), `Tools: add
+the EKF3 GPS high-g deweighting build option` and `autotest: replay GPS
+high-g deweighting through an accel clip`. Not flown with the option on.
+Names before the rename, as the sections below use them:
+`GpsManoeuvreDeweight`, `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`, members
+`gpsManoeuvre*`, `gpsVelObs*` and `lastAccelClip_ms`.
 
-Flash on MatekH743: 724 bytes at `f95e0e7e35`, 820 at `30dad5fa97`.
+Flash on MatekH743: 724 bytes at `f95e0e7e35`, 820 at `30dad5fa97`, 796
+at `d768eba227`.
 MatekF405 at `30dad5fa97`: 32 bytes, the RISI flag, as the feature is
 compiled out on 1 MB boards (CI's size table at `f95e0e7e35` had +776 there).
 Local backups: `pre-squash/ekf3-gps-manoeuvre-deweight-20261211` (before the
-first fold) and `pre-review2/ekf3-gps-manoeuvre-deweight-20261212` (the
-round-one fixes before they were folded).
+first fold), `pre-review2/ekf3-gps-manoeuvre-deweight-20261212` (the
+round-one fixes before they were folded) and
+`pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
+folded).
 
 ## Design (at `30dad5fa97`, 2026-12-12)
 
@@ -206,6 +213,40 @@ a second after it, then that Replay matches. It went red three ways:
 - the DAL always reporting one: flag set before and after the bias;
 - Replay dropping the flag: check_replay failed on core 1 (the clipped
   IMU's lane), XKF2 and XKF3 first.
+
+## Renamed (2026-12-12)
+
+Andy chose `GpsHighGDeweight` over `HighGGpsLag` and `GpsAerobaticDeweight`,
+to say the option is for the high g of aggressive flight: bitmask label
+"Deweight GPS at high g", `EK3_FEATURE_GPS_HIGH_G_DEWEIGHT`, build option
+`EKF3_GPS_HIGH_G`, `updateGpsHighGLagErr()`, `updateGpsHighGVar()` and
+`getGpsHighGObsVar()`, Replay case `GPSHighGDeweight`, PR title "... at high
+g". The six core members went into `struct { ... } gpsHighG` (`lagErr`,
+`varNE`, `varD`, `velObsNE`, `velObsD`, `lastAccelClip_ms`), zeroed with
+`gpsHighG = {}`, as Peter Barker prefers grouped members in a
+substructure. The constants stay at class scope as `GPS_HIGH_G_*`, as an
+unnamed struct cannot hold static members. The branch kept its name, as
+the PR is tied to it.
+
+`d768eba227` against `30dad5fa97`, Replay on master's EKF with bit 4 set:
+every replayed XKF1-XKF4 record identical on log 30 (7956) and the SITL
+clip log (13512). `test.Copter.Replay` passes with the renamed case; one
+run before it failed in BodyOdom, which does not use the option
+(`GLOBAL_POSITION_INT` not received within 1.1 s), and the rerun passed.
+MatekH743 +796 bytes, MatekF405 +32. The round-one reply on the PR names
+the option by its old name.
+
+## Open
+
+- Fly it on the RP2350 quad with `EK3_OPTIONS` 16, carried into alpha3,
+  with `EK3_VEL_I_GATE` 500 and `FS_EKF_THRESH` 0.8 for a like-for-like
+  with log 30 (the quad flew logs 31-32 with 1000 and 1.1, field-test
+  settings to return to).
+- A Discord or Discourse note of the EKF fusion change.
+- Two upstream fixes found on the way, separate PRs: the
+  `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
+  vertical velocity is chosen on the newest sample's `have_vz` but fused
+  from the delayed sample, so a placeholder is fused for one buffer delay.
 
 ## Not covered
 
