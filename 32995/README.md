@@ -2,6 +2,34 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-13, ChibiOS RTC fixes:** chibios-upstream #802, Eric Molitor's
+answer to the repeating-alarm comment on #772, merged, and #113 was
+refreshed to `10d0d9291f` (local `rp2350-113-v14`, force-pushed over
+`950c2395b`). The backport's RTCv1 and RTCv2 drivers are now trunk's of
+`0931003ebb`: they clear an alarm interrupt still pending when the alarm
+is changed (#772), and re-arm a repeating alarm whose next match is over a
+year away, such as 29 February, rather than leave it disarmed (#802). That
+was AP-Review's only open item on #113, whose verdict has been COMMENT
+since 2026-12-10. Nothing else changed: the two files are byte-for-byte
+trunk's, swapped into all ten commits with `commit-tree`; the backport's
+message and the PR description name them; the nine ArduPilot commits are
+as they were. This PR was fast-forwarded to `df393370a4`, 101 commits, a
+bump of the pin on top (local `bump/32995-chibios802`), to fold into #1
+at the next fold.
+
+ArduPilot builds with `HAL_USE_RTC` off, so no firmware changes. This
+PR's head built at #113 `950c2395b` and at `10d0d9291f` with
+`--consistent-builds` gave byte-identical RPI_UAVFC, Laurel and Pico2
+Copter and bootloaders, MatekH743 and MatekF405 Copter, MatekF765-Wing
+Plane, MatekG474-Periph and MatekL431-Periph AP_Periph, and the CubeOrange
+bootloader. The alpha pin and alpha3 stay at `14e24abb1` and
+`06b958c3e6`.
+
+Trunk has seven more RP commits since `c018723beb`, left for a full
+refresh with bench tests: USB #744, #774 and #775 (endpoint zero, beside
+this PR's USB boot-stall fix), the system tick #746 and #765, the RISC-V
+bootrom pointers #763 and EFL debug checks #766.
+
 **2026-12-11, folded:** with the flights below having run them, the
 commits held on top went into the commits they amend, and the PR was
 force-pushed as `9425ed47f6`, 100 commits from 117, with the same tree as

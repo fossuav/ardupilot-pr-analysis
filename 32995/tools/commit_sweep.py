@@ -27,7 +27,7 @@ DOC_ONLY = [r'\.md$', r'^Tools/debug/', r'^Tools/environment_install/', r'^Tools
             r'^Tools/scripts/uploader\.py$', r'^Tools/CPUInfo/']
 SHARED = [r'^libraries/(?!AP_HAL_ChibiOS/)', r'^ArduCopter/', r'^Tools/ardupilotwaf/', r'^wscript$',
           r'^modules/', r'^libraries/AP_HAL_ChibiOS/(?!hwdef/|rp2350/)[^/]+$']
-RECONF = [r'^libraries/AP_HAL_ChibiOS/hwdef/', r'^Tools/ardupilotwaf/', r'^wscript$', r'^modules/']
+RECONF = [r'^Tools/scripts/build_options\.py$', r'^libraries/AP_HAL_ChibiOS/hwdef/', r'^Tools/ardupilotwaf/', r'^wscript$', r'^modules/']
 BOOT = [r'^Tools/AP_Bootloader/', r'hwdef-bl\.dat$', r'^libraries/AP_HAL_ChibiOS/hwdef/(common|scripts)/',
         r'^Tools/ardupilotwaf/', r'^modules/', r'^libraries/AP_HAL_ChibiOS/rp2350/']
 
