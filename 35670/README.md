@@ -544,3 +544,21 @@ Force-pushed `ed4f9cc4e2` over `9dbc866a5a` (user grant, lease pinned)
 on 2026-12-14; PR #35670 head confirmed, still draft, 20 commits. PR
 description on GitHub not yet updated from PR_BODY.md; bot reply drafted
 for the user to post.
+
+## 2026-12-14: squashed to 7 commits (`90f0d5a64b`, local)
+
+At the user's request (no baseline flight data to keep per-commit), the
+20 commits of `ed4f9cc4e2` (kept as `pr-msp-vtx-table-v8`) are now 7,
+each built, final tree identical to `ed4f9cc4e2`:
+
+| New | Old commits (position in the 20) |
+|---|---|
+| `6cb01bd98c` AP_VideoTX: bound band and channel lookups | 2 |
+| `045cd3413e` AP_VideoTX: keep the bands and power levels a VTX declares | 1, 3, 6 |
+| `2e9fcd4f79` AP_RCTelemetry: CRSF power from default levels | 4 |
+| `2ebbff5791` AP_MSP: keep the table an MSP VTX declares and report it | 5, 7, 12, 13, 14 |
+| `51b1819995` AP_MSP: keep a VTX's table upload out of VTX_* | 15, 17, 18 |
+| `b4efcfcc7f` AP_VideoTX: switch a VTX between its own power levels | 8, 9, 10, 11, 16 |
+| `90f0d5a64b` autotest: test MSP VTX table uploads | 19, 20 |
+
+PR description on GitHub updated from PR_BODY.md the same day.
