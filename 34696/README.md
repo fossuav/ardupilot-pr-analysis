@@ -285,3 +285,16 @@ Tools/autotest/autotest.py test.Copter.EKFFailsafeRestoreMode
 # the mutation table; about 25 minutes
 python3 34696/mutations.py <worktree> <log dir>
 ```
+
+## 2026-12-10: rebased onto master
+
+FS_OPTIONS' documentation conflicted in `ArduCopter/Parameters.cpp`:
+master's #31412 made bit 2 "Guided or Follow". Kept, with this PR's bit 6.
+Onto master `e14e58d0f3`, 5 commits; the tree equals master merged with the
+old head outside that file. SITL (tier 2): Copter builds,
+EKFFailsafeRestoreMode passes. Pushed `89a96878eb` -> `cdad2e8bd0` (force).
+Record of the pass: `Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-10".
+
+#35615, opened the same day, removes the no-origin return in
+`ekf_check.cpp` beside this PR's lines; where both are carried the
+return goes and this PR's lines stay.
