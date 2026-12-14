@@ -90,9 +90,10 @@ analog SmartAudio v2 VTX is on SERIAL4 (VID connector, GPIO16) with an
 antenna. SmartAudio on SERIAL4 needs `VTX_OPTIONS` bit 4 (16, the leading
 zero byte): without it the VTX never answers, as the line rests low on
 the pull-down and the first start bit is lost. Betaflight always sends
-the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17. The 2026-12-14 runs and the
-IMU incident are in [bench-2026-12-14.md](bench-2026-12-14.md); after
-them the board was back on alpha3 with the restored parameters.
+the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17.
+The 2026-12-14 runs and the IMU incident are in
+[bench-2026-12-14.md](bench-2026-12-14.md); after them the board was back
+on alpha3 with the restored parameters.
 The 4 MB flash dumps of 2026-12-14 in `data/com15-backup/` are not to be
 used for settings (see "Before touching a board").
 The bridge was left stopped.
