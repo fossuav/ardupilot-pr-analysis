@@ -500,3 +500,35 @@ its recovery commit (see `../33484/README.md`). This PR's 30 commits
 picked onto it with each patch unchanged, and the tree is identical to the
 old head's. Backup `pre-squash/34630-1205`. Pushed `976953077b` ->
 `550cdfac6c` (force).
+
+## 2026-12-08: rebased onto master after #35524 merged
+
+rmackay9's #35524 (merged 2026-12-08) puts a `// log XKn:` comment above
+every EKF3 log function (`f727d34a16`), where #33484 adds `Log_Write_XKF7`,
+and appends two tests where the flow stack registers its own. This PR
+carries #33484's commits, so it meets the same conflicts and was restacked
+on #33484's resolved head. Conflicts in AP_NavEKF3_Logging.cpp,
+AP_NavEKF3_core.h and arducopter.py; the C++ by hand: XKF7's function and
+declaration come before master's XKQ and XKFS comments, with a `// log
+XKF7:` comment of their own, and `Log_Write_XKF7` is called beside
+`Log_Write_XKF5`, outside #35524's gate, so it is still written for every
+core. Onto master `9eebb3a8b2`, 49 commits; range-diff shows only context
+and the XKF7 comments. SITL (tier 2): Copter and Replay build,
+single-precision Replay and AP_DAL_Standalone at the stack top; at #35312's
+head EK3_FlowAxisLockoutRecovery, EK3_FlowVelocityAtAidingStart,
+OSDEKFLanes, EK3_PerCoreLogging, EK3_PerCoreLoggingGated and Rover's
+OSDEKFLanesDCMFallback pass. Pushed `550cdfac6c` -> `c34aebb479` (force).
+Record of the sweep: `Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08
+(evening)".
+
+## 2026-12-10: #35599 merged; its two SIM_FLOW_QUAL commits drop out
+
+rmackay9's #35599 (merged 2026-12-09) took #33484's two SIM_FLOW_QUAL
+commits (SITL and AP_OpticalFlow), patch-identical, with his
+OpticalFlowQuality test. Restacked onto master `e14e58d0f3` with no
+conflict; the two commits drop by patch-id, 49 -> 47 commits, and the tree
+equals master merged with the old head. SITL (tier 2): at #35312's head
+OpticalFlowQuality, EK3_FlowAxisLockoutRecovery,
+EK3_FlowVelocityAtAidingStart and OSDEKFLanes pass. Pushed `c34aebb479` ->
+`5a24d2cebb` (force). Record of the pass: `Tools/SFD/PR_STATUS.md` in the
+SFD beta, "2026-12-10".
