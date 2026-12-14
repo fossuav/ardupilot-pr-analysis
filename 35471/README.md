@@ -76,3 +76,15 @@ the flow lane twice, at boot and on the ground after a crash; Replay with
 the change reverted is identical, as the flow was usable each time. The
 throw quad's log21 (3408138/109) fused no flow. So neither flight shows
 the change acting; its SITL evidence and the fleet Replay above stand.
+
+## 2026-12-10: rebased onto master after #35599 merged
+
+rmackay9's #35599 (merged 2026-12-09) took the two SIM_FLOW_QUAL commits
+this PR carried from #33484's stack, patch-identical; they drop, 4 -> 2
+commits. The test registration sits beside #35599's OpticalFlowQuality in
+`Tools/autotest/arducopter.py`, a union. Onto master `e14e58d0f3`. SITL
+(tier 2): Copter, plane, Replay, single-precision Replay and
+AP_DAL_Standalone build; EK3_FlowNoUsableSampleNoAiding and
+OpticalFlowQuality pass. Pushed `8250f3e021` -> `410eb5fb38` (force). The
+description's "drop out when either merges" bullet was removed. Record of
+the pass: `Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-10".
