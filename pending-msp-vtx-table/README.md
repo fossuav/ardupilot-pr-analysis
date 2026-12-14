@@ -353,3 +353,63 @@ measured.
   later pushes until it reboots. Only OpenVTx can fix that.
 - Undeclared power levels are refused (as Betaflight does); no VTX read
   sends them without a declaration.
+
+## 2026-12-14: fix round 1, rebuilt as `pr-msp-vtx-table-v6` (`dbfe034759`)
+
+18 commits on `a74db4b1e6`: the DisplayPort buffer commit dropped; new
+commits "AP_MSP: leave the VTX alone when VTX_TYPES does not allow MSP"
+and "AP_VideoTX: document VTX_FREQ as one that can be set"; every other
+fix folded into the commit that introduced its problem (cherry-picked
+onto the base, no rebase). Four MSP tests pass; on the previous branch's
+binary MSPVTXTableReadBack fails at the handshake reply `(4, 4, 3)` (its
+own F4 echoed) and MSPVTXTableUpload at VTX_POWER 800 (no switch
+re-apply); with only the "ignore non-clearing frames while uploading"
+check removed, ReadBack fails with VTX_OPTIONS 1 (race mode saved as
+pitmode). Feature-off builds pass. Note: `./waf configure --out X` makes
+X the checkout's build dir for later plain `./waf` runs; reconfigure
+after.
+
+### Round 2 (Codex audit + cold re-reads of `dbfe034759`)
+
+Audit closed 1, 4, 5, 8, 11, 12, 13, 14; partial 2, 3, 6, 7, 9, 10, 15,
+16, 17. Triaged:
+
+- Switch with 8 levels + pitmode: position 0 gives `roundf(0.5)` = 1, so
+  pitmode is unreachable. Position 0 is pitmode outright.
+- VTX_TYPES: the switch checks the latched provider bit; also check the
+  live `is_type_enabled(MSP)`.
+- `_device_table` pointer read without the allocation lock: read it under
+  the lock.
+- The switch re-apply ran on the MSP/OSD thread (races the RC thread) and
+  only after a clearing upload (HDZero never clears): move it to
+  `AP_VideoTX::update()` (main thread, 2 Hz), once the table's levels
+  have stopped changing for a tick. Also orders it after `set_defaults()`.
+- `AP_VideoTX::init()` rounds VTX_POWER to a built-in level and saves it,
+  so a VTX level such as 250 mW becomes 200 at every boot: round for the
+  boot only, and reload the saved value once the VTX's levels are known.
+- ExpressLRS race-mode SETs can arrive after the upload has ended (the
+  push that releases it is in flight): ignore non-clearing frames until
+  the first push burst after an upload has gone out (DisplayPort/DJI);
+  check the timeout on SETs too (Generic ports never push).
+- An upload's reported power taken through the default levels when its
+  own levels never arrived (lost frames): only take it once a level is
+  known. Stamp the upload timer only on accepted table messages.
+- A non-clearing frame with counts during an upload resized the table
+  before being ignored: decide first.
+- VTX_FREQ set alone before boot: the upload answer used the default
+  band/channel (OpenVTx would latch A1): answer with the band/channel
+  that VTX_FREQ selects.
+- The reconcile used `_vtx_pushed` as its baseline, which Generic ports
+  never refresh: keep its own baseline.
+- VTX_BAND/VTX_CHANNEL index `VIDEO_CHANNELS` unchecked (pre-existing,
+  new call sites): bound `get_frequency_mhz()`.
+- A power label longer than 3 characters ("1000") is stored cut to
+  "100" (as betaflight stores it) and was read as 100 mW: only a label
+  that fitted counts.
+- 1.42 channel 0 with a band: treat as no band/channel.
+- Band read-back took the row and the channel count under two locks.
+- Test emulator: check the index in each read-back reply.
+- Left: an incoming 0 mW report is still not stored (master's
+  semantics); band frequencies not used to translate band/channel;
+  undeclared power levels refused (betaflight does too);
+  `AP_VIDEOTX_ENABLED 0` with MSP VTX 1 does not build (pre-existing).
