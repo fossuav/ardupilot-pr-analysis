@@ -1,0 +1,124 @@
+diff --git a/libraries/AP_MSP/AP_MSP_Telem_Backend.cpp b/libraries/AP_MSP/AP_MSP_Telem_Backend.cpp
+index abd1bba761..e97b2bc95e 100644
+--- a/libraries/AP_MSP/AP_MSP_Telem_Backend.cpp
++++ b/libraries/AP_MSP/AP_MSP_Telem_Backend.cpp
+@@ -1297,6 +1297,13 @@ void AP_MSP_Telem_Backend::msp_vtx_update_configured_frequency()
+     if (vtx.get_configured_frequency_mhz() == AP_VideoTX::get_frequency_mhz(vtx.get_configured_band(), vtx.get_configured_channel())) {
+         return;
+     }
++    // TEMP bench debug, not for commit
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "MSPVTX ucf: cfg b%u c%u f%u cur b%u c%u f%u ub%u uc%u rej%u",
++                  unsigned(vtx.get_configured_band()), unsigned(vtx.get_configured_channel()),
++                  unsigned(vtx.get_configured_frequency_mhz()), unsigned(vtx.get_band()),
++                  unsigned(vtx.get_channel()), unsigned(vtx.get_frequency_mhz()),
++                  unsigned(vtx.update_band()), unsigned(vtx.update_channel()),
++                  unsigned(vtx.configured_rejected()));
+     if (vtx.update_band() || vtx.update_channel()) {
+         vtx.update_configured_frequency();
+     } else {
+@@ -1443,6 +1450,12 @@ MSPCommandResult AP_MSP_Telem_Backend::msp_process_in_vtx_config(sbuf_t *src, sb
+         clear = sbuf_read_u8(src) != 0;
+     }
+ 
++    // TEMP bench debug, not for commit
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "MSPVTX in: bc%u b%u c%u f%u pp%u i%u pit%u clr%u sz%u/%u/%u up%u",
++                  unsigned(has_band_chan), unsigned(in_band), unsigned(in_channel), unsigned(in_freq_mhz),
++                  unsigned(has_power_pit), unsigned(in_power_idx), unsigned(in_pitmode), unsigned(clear),
++                  unsigned(num_bands), unsigned(num_channels), unsigned(num_power_levels),
++                  unsigned(_vtx_table_uploading || _vtx_table_pushes_to_settle > 0));
+     // a VTX setting itself up as it uploads its table is not a change made on
+     // it, nor a new table size: ExpressLRS's MSP VTX code asks for race mode
+     // with such a frame, and repeats it until it is sent the configured
+@@ -1576,6 +1589,10 @@ bool AP_MSP_Telem_Backend::vtx_should_push_config()
+         || freq_mhz != _vtx_pushed.freq_mhz
+         || power_mw != _vtx_pushed.power_mw
+         || pitmode != _vtx_pushed.pitmode) {
++        // TEMP bench debug, not for commit
++        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "MSPVTX push: b%u c%u f%u p%u pit%u idx%u",
++                      unsigned(band), unsigned(channel), unsigned(freq_mhz), unsigned(power_mw),
++                      unsigned(pitmode), unsigned(msp_vtx_get_power_index()));
+         // configuration changed, (re)start a push burst
+         _vtx_pushed = { band, channel, freq_mhz, power_mw, pitmode, true };
+         _vtx_config_push_remaining = MSP_VTX_CONFIG_PUSH_COUNT;
+@@ -1693,6 +1710,7 @@ uint8_t AP_MSP_Telem_Backend::msp_vtx_table_upload_power_index() const
+ // a VTX saves the table it has uploaded with MSP_EEPROM_WRITE
+ MSPCommandResult AP_MSP_Telem_Backend::msp_process_in_eeprom_write()
+ {
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "MSPVTX eeprom_write"); // TEMP bench debug
+     if (_vtx_table_uploading) {
+         msp_vtx_end_table_upload();
+     }
+diff --git a/libraries/AP_RCTelemetry/AP_CRSF_Telem.cpp b/libraries/AP_RCTelemetry/AP_CRSF_Telem.cpp
+index 4cc92aed49..209e341d73 100644
+--- a/libraries/AP_RCTelemetry/AP_CRSF_Telem.cpp
++++ b/libraries/AP_RCTelemetry/AP_CRSF_Telem.cpp
+@@ -899,6 +899,13 @@ void AP_CRSF_Telem::update_vtx_params()
+     if (!vtx.get_enabled() || !vtx.is_provider_enabled(AP_VideoTX::VTXType::CRSF)) {
+         return;
+     }
++    {   // TEMP bench debug
++        static uint32_t last_ms;
++        if (AP_HAL::millis() - last_ms > 10000) {
++            last_ms = AP_HAL::millis();
++            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "VTXDBG crsf update types%u allowed%u", unsigned(vtx.dbg_types()), unsigned(vtx.dbg_types_allowed()));
++        }
++    }
+ 
+     _vtx_freq_change_pending = vtx.update_band() || vtx.update_channel() || vtx.update_frequency() || _vtx_freq_change_pending;
+     // don't update the power if we are supposed to be in pitmode as this will take us out of pitmode
+diff --git a/libraries/AP_VideoTX/AP_VideoTX.cpp b/libraries/AP_VideoTX/AP_VideoTX.cpp
+index 3ba16422a4..8d7e409d39 100644
+--- a/libraries/AP_VideoTX/AP_VideoTX.cpp
++++ b/libraries/AP_VideoTX/AP_VideoTX.cpp
+@@ -544,12 +544,14 @@ bool AP_VideoTX::have_params_changed() const
+ // update the configured frequency to match the channel and band
+ void AP_VideoTX::update_configured_frequency()
+ {
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "VTXDBG ucf ra%lx b%u c%u f%u", (unsigned long)(uintptr_t)__builtin_return_address(0), unsigned(_band.get()), unsigned(_channel.get()), unsigned(_frequency_mhz.get())); // TEMP
+     _frequency_mhz.set_and_save(get_frequency_mhz(_band, _channel));
+ }
+ 
+ // update the configured channel and band to match the frequency
+ void AP_VideoTX::update_configured_channel_and_band()
+ {
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "VTXDBG uccb ra%lx b%u c%u f%u", (unsigned long)(uintptr_t)__builtin_return_address(0), unsigned(_band.get()), unsigned(_channel.get()), unsigned(_frequency_mhz.get())); // TEMP
+     // a frequency may be in more than one band: stay on the configured
+     // channel if it already gives this frequency
+     if (get_frequency_mhz(_band, _channel) == _frequency_mhz) {
+@@ -569,6 +571,7 @@ void AP_VideoTX::update_configured_channel_and_band()
+ // this is necessary so that the current settings can be seen
+ bool AP_VideoTX::set_defaults()
+ {
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "VTXDBG set_defaults ra%lx done=%u", (unsigned long)(uintptr_t)__builtin_return_address(0), unsigned(_defaults_set)); // TEMP
+     if (_defaults_set) {
+         return false;
+     }
+@@ -622,6 +625,12 @@ bool AP_VideoTX::set_defaults()
+     return true;
+ }
+ 
++// TEMP bench debug
++void AP_VideoTX::dbg_provider(uint8_t type, uintptr_t ra) const
++{
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "VTXDBG provider t%u allowed%u types%u ra%lx", unsigned(type), unsigned(_types_allowed.get()), unsigned(_types), (unsigned long)ra);
++}
++
+ void AP_VideoTX::announce_vtx_settings() const
+ {
+     // Output a friendly message so the user knows the VTX has been detected.
+diff --git a/libraries/AP_VideoTX/AP_VideoTX.h b/libraries/AP_VideoTX/AP_VideoTX.h
+index 00892a461a..989e846ba5 100644
+--- a/libraries/AP_VideoTX/AP_VideoTX.h
++++ b/libraries/AP_VideoTX/AP_VideoTX.h
+@@ -229,7 +229,10 @@ public:
+     // manage VTX backends
+     bool is_provider_enabled(VTXType type) const { return (_types & type) != 0; }
+     // a provider may only register if the user allows its type (VTX_TYPES)
+-    void set_provider_enabled(VTXType type) { if (is_type_enabled(type)) { _types |= type; } }
++    void set_provider_enabled(VTXType type) { dbg_provider(uint8_t(type), (uintptr_t)__builtin_return_address(0)); if (is_type_enabled(type)) { _types |= type; } }
++    void dbg_provider(uint8_t type, uintptr_t ra) const; // TEMP bench debug
++    uint8_t dbg_types() const { return _types; } // TEMP
++    uint8_t dbg_types_allowed() const { return _types_allowed; } // TEMP
+     // is this control transport allowed to manage the VTX
+     bool is_type_enabled(VTXType type) const { return (_types_allowed & uint8_t(type)) != 0; }
+ 

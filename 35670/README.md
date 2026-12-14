@@ -562,3 +562,39 @@ each built, final tree identical to `ed4f9cc4e2`:
 | `90f0d5a64b` autotest: test MSP VTX table uploads | 19, 20 |
 
 PR description on GitHub updated from PR_BODY.md the same day.
+
+## 2026-12-14: HDZero on hardware (TBS_LUCID_H7)
+
+TBS_LUCID_H7 with an HDZero on SERIAL3 (the DJI port, MSP DisplayPort),
+`VTX_ENABLE` 1 and `MSP_OPTIONS` 4 (BTFL symbols: HDZero runs its VTX
+handshake only against a BTFL FC). A Crossfire receiver with a TBS VTX on
+SERIAL6 also reports a VTX over CRSF. Builds: alpha3 `ba345ce4` and the
+test branch `5561ddb6` (alpha3, #35191, master's `32ffe97233`, #35670),
+the latter with temporary debug text (`tools/vtx-debug-2026-12-14.patch`).
+Headless: what AP sends is seen, not whether the HDZero changed.
+
+- Both builds: at boot the HDZero sends one SET_VTX_CONFIG (clear 0,
+  table 6/8/3, R1, power index 1) and EEPROM_WRITE; AP takes R1 5658 MHz
+  25 mW.
+- With the CRSF receiver reporting, AP followed the TBS VTX's R2 and undid
+  `VTX_CHANNEL` changes on both builds: two VTXs on one set of `VTX_*`,
+  CRSF winning, as `VTX_TYPES` 15 allows.
+- With CRSF out (SERIAL6 off, `VTX_TYPES` 8) the test build pushed each
+  change within 1.5 s: `VTX_POWER` 200 at index 2 and 25 at index 1,
+  `VTX_CHANNEL` 1 as R2 5695 and 0 as R1 5658, the frequency following
+  the channel each time, no reverts, and never index 3 (HDZero's 0 mW).
+
+Open (not #35670's; `VTX_TYPES` is on master since `0ab5540f2b`):
+
+- `VTX_TYPES` leak: in one boot with `VTX_TYPES` 8 from the start (a real
+  reboot, the bridge reopened the port), CRSF's `update_vtx_params()`
+  saved `VTX_FREQ` every ~6 s (caller found from the return address), so
+  CRSF was registered as a provider although every `set_provider_enabled()`
+  checks `VTX_TYPES`; `VTX_CHANNEL` also flipped within a second with no
+  MSP frame and CRSF's frame handlers returning early. Not reproduced: from
+  then on the receiver sent nothing valid on SERIAL6 (noise, no RC), with
+  or without the battery and after a full power cycle. The debug patch
+  logs every registration with its caller.
+- `AP_RCProtocol_Backend::configure_vtx()` (DSM and SRXL2 VTX control)
+  writes band, channel, power and pit mode with no `VTX_TYPES` check, and
+  `VTX_TYPES` has no bit for it (code reading, not exercised).

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """SmartAudio bench helper over the COM15 bridge (tcpin:5770).
 
+  MAV_PORT=5791 vtx.py ... selects the bridge port (default 5770).
+
   vtx.py get REGEX                      print matching parameters
   vtx.py set NAME=VAL [NAME=VAL...] [--watch S]   set, read back, then watch STATUSTEXT
   vtx.py reboot [--watch S]             reboot and watch STATUSTEXT from the new boot
   vtx.py watch S                        watch STATUSTEXT
 Every STATUSTEXT is printed with seconds since the command started.
 """
+import os
 import re
 import sys
 import time
@@ -22,12 +25,14 @@ def log(msg):
 
 
 def connect():
-    m = mavutil.mavlink_connection("tcpin:0.0.0.0:5770", source_system=255, source_component=190)
+    m = mavutil.mavlink_connection("tcpin:0.0.0.0:%s" % os.environ.get("MAV_PORT", "5770"),
+                                    source_system=255, source_component=190)
     end = time.time() + 40
     while time.time() < end:
         hb = m.recv_match(type="HEARTBEAT", blocking=True, timeout=1)
         if hb and hb.type != MAV.MAV_TYPE_GCS and hb.autopilot == MAV.MAV_AUTOPILOT_ARDUPILOTMEGA:
             m.target_system, m.target_component = hb.get_srcSystem(), hb.get_srcComponent()
+            gcs_heartbeat(m)
             return m
     sys.exit("no heartbeat")
 
@@ -63,9 +68,18 @@ def all_params(m):
     return got
 
 
+def gcs_heartbeat(m):
+    # the autopilot sends STATUSTEXT only on links it has heard from
+    m.mav.heartbeat_send(MAV.MAV_TYPE_GCS, MAV.MAV_AUTOPILOT_INVALID, 0, 0, 0)
+
+
 def watch(m, secs, pattern=None):
     end = time.time() + secs
+    last_hb = 0
     while time.time() < end:
+        if time.time() - last_hb > 1:
+            gcs_heartbeat(m)
+            last_hb = time.time()
         msg = m.recv_match(type=["STATUSTEXT", "SYS_STATUS"], blocking=True, timeout=0.5)
         if msg is None:
             continue

@@ -22,6 +22,15 @@ MAVLink and COM28 SLCAN; its bootloader enumerates as COM27.
   `35550/tbs-lucid-h7-params-before.txt`.
 - On the bench without GPS, EKF3 stays at stateIndexLim 15 and
   force-resets about every 21 s.
+- Peripherals (2026-12-14): an HDZero on SERIAL3 (DJI port, MSP
+  DisplayPort) and a Crossfire receiver with a TBS VTX on SERIAL6 (RCIN),
+  both on the battery; the HDZero gets hot within minutes on the bench, so
+  power it only for short windows. On 2026-12-14 it ran alpha3 `ba345ce4`
+  and was left on the #35670 test build with debug text (`5561ddb6` plus
+  `35670/tools/vtx-debug-2026-12-14.patch`), with `VTX_ENABLE` 1,
+  `MSP_OPTIONS` 4, `VTX_TYPES` 8 and R1 for the HDZero tests; its
+  parameters before them are in
+  `35670/data/tbs-lucid-h7-params-2026-12-14-before-hdzero.txt`.
 
 ## SpeedyBeeF405AIO
 
