@@ -1,6 +1,6 @@
 # MSP VTX table: OpenPixelOSD, OpenVTx and ExpressLRS against ArduPilot (AP_MSP)
 
-Not opened yet. Branch `pr-msp-vtx-table` (12 commits on master
+Not opened yet. Branch `pr-msp-vtx-table` (first version 12 commits, now 17: see the restructure below; on master
 `a74db4b1e6`), worktree `ardupilot-msp-vtx-table`. Rename this directory
 to the PR number when it is opened.
 
@@ -250,3 +250,10 @@ phase checking the switch's built-in path before any table (position 3
 Four MSP tests pass. Flash (`size_compare_branches.py`, copter, against
 `a74db4b1e6`): SPEDIXH743 +2296 bytes (was +1776 before the restructure);
 MatekF405 +16 (CRSF's lookup and the split switch; MSP VTX not built).
+
+With #35191 (`7fefcfb207`) underneath, the final branch applies with the
+same one-line test-list conflict; the combined tree `9371b3fa` passes the
+four MSP tests and #35191's SmartAudioVTX, SmartAudio21VTX and TrampVTX.
+Branches: the final one is `pr-msp-vtx-table` (`9995d4b5`); the first
+version is kept as `pr-msp-vtx-table-v1` (`e9c8509de5`) for the SHAs cited
+above.
