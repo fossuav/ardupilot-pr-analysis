@@ -16,6 +16,15 @@ notes on 2026-12-13.
   HEARTBEAT at all.
 - Never `pkill -f openocd` from a shell whose own command line names
   openocd: it kills itself.
+- Never save or restore a board's settings with a binary flash dump (Andy,
+  2026-12-14): back up the parameters over MAVLink (`ident.py` writes
+  `params.txt`) and put them back over MAVLink, one `PARAM_SET` each.
+  Writing a dump back over SWD restores far more than the parameters, and
+  too much can go wrong. On 2026-12-14 COM15 lost its IMU in both
+  ArduPilot and Betaflight after its storage was restored that way, and
+  came back only when Andy reflashed stock firmware, losing its settings.
+  A flash dump is for recovering firmware nobody kept (see Procedures),
+  never for settings.
 
 ## Tools
 
@@ -64,6 +73,17 @@ byte-identical to the published `807e52d4`. Since 2026-12-13 it runs
 `autoacro.lua` fails to load for lack of memory and its `AUTA_*`
 parameters are absent. Its parameters on alpha3 are in
 `data/com15-backup/params-2026-12-13-before-0ed0a32d.txt` (untracked).
+On 2026-12-14 it was used for SmartAudio tests of #35191 and #35670 and
+ended on stock firmware Andy flashed, with its settings gone; the last
+parameters read over MAVLink before that are the 2026-12-13 file above
+and `params-2026-12-14-before-vtx.txt` (on `0ed0a32d`, untracked). Its
+analog SmartAudio v2 VTX is on SERIAL4 (VID connector, GPIO16) with an
+antenna. SmartAudio on SERIAL4 needs `VTX_OPTIONS` bit 4 (16, the leading
+zero byte): without it the VTX never answers, as the line rests low on
+the pull-down and the first start bit is lost. Betaflight always sends
+the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17.
+The 4 MB flash dumps of 2026-12-14 in `data/com15-backup/` are not to be
+used for settings (see "Before touching a board").
 The bridge was left stopped.
 On the bench without GPS, EKF3 predicts at 100 Hz with stateIndexLim 21
 (compass states on) and force-resets about every 12 s.
