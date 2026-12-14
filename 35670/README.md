@@ -545,7 +545,7 @@ on 2026-12-14; PR #35670 head confirmed, still draft, 20 commits. PR
 description on GitHub not yet updated from PR_BODY.md; bot reply drafted
 for the user to post.
 
-## 2026-12-14: squashed to 7 commits (`90f0d5a64b`, local)
+## 2026-12-14: squashed to 7 commits (`90f0d5a64b`, force-pushed over `ed4f9cc4e2`)
 
 At the user's request (no baseline flight data to keep per-commit), the
 20 commits of `ed4f9cc4e2` (kept as `pr-msp-vtx-table-v8`) are now 7,
