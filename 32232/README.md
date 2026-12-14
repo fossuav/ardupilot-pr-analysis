@@ -620,3 +620,23 @@ touchdown. That should keep `gndOffsetValid` through the landing #35105
 alone fails (range finder out of range low on the ground, LAND at
 +4.4 s in SITL on 2026-11-11). It also stays live through a whole THROW
 wait. Not run; the leg is open in `../35105/README.md`.
+
+## 2026-12-14: rebased onto master (maintainer edit)
+
+Master `a74db4b1e6` broke two things:
+
+- #35524's test registrations sit where this PR registers
+  EKF3RangeFinderOnGround: a union in `Tools/autotest/arducopter.py`.
+- #35077 (merged 2026-11-15) added `flowRngBelowAltMin = takeOffDetected &&
+  ...` to `FuseOptFlow()`. "name the movement detector for what it
+  measures" renames `takeOffDetected` to `movedSinceArming`, so the rebased
+  branch did not compile. That commit now renames the new use too, the same
+  line the SFD beta carries.
+
+14 commits. The tree equals master merged with the old head apart from
+those two places. SITL (tier 2): every commit builds (Copter); Copter,
+plane and Replay at the head; EKF3RangeFinderOnGround, OpticalFlowFocusAlt,
+EK3YawAlignEachTakeoff, OpticalFlow and RangeFinder pass. Pushed to
+rishabsingh3003's branch as a maintainer edit, `158e8386a3` -> `12facc9889`
+(force). No comment posted on the PR. Record of the pass:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-14".
