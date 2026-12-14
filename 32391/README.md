@@ -91,3 +91,14 @@ rewritten on the PR template.
 SFD builds that used bit 9 (4.7.2 and 4.7.3 betas) lose a skip set
 there at the next refresh, which brings the lean check back rather than
 dropping it.
+
+## 2026-12-10: rebased onto master
+
+Master's rebalanced Copter test buckets (`0d59c702e7`) moved the list
+ArmLevelCheck was registered in; it now follows ArmSwitchAfterReboot in
+tests1e. The branch had been force-pushed on 2026-12-09 (`c15eaa1ddf`,
+Level on bit 21) onto its old base. Onto master `e14e58d0f3`, 3 commits;
+the tree equals master merged with the old head outside
+`Tools/autotest/arducopter.py`. SITL (tier 2): Copter and plane build,
+ArmLevelCheck passes. Pushed `c15eaa1ddf` -> `d6ad4a2305` (force). Record
+of the pass: `Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-10".
