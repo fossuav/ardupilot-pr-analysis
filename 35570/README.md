@@ -201,3 +201,16 @@ as flown, and the A/B moves only the primary core, as on log21:
 Figures are for the flights; log119's first ends in a fall from 4.9 m,
 left out. The EKF3 messages are the same in each pair. The RISI noise
 integrals were not taken on these logs.
+
+## 2026-12-08 (late): IamPete1's next head, `d9af1ff0b7`
+
+IamPete1 force-pushed `d9af1ff0b7` at 2026-12-08 22:20 UTC, after the SFD
+beta's topup6 had taken `aebee79c7f`. Rebased onto master `9eebb3a8b2`,
+nine commits. Range-diff: "defer param changes until the end of a frame"
+now applies the held changes early when its 16-entry buffer is full, so the
+order is kept. That is AP-Review's open should-fix at `aebee79c7f` (a 17th
+PARM in one frame applied ahead of the held ones). Two commits move from
+the "Tools: Replay:" prefix to "Replay:". The rest are patch-identical.
+Replay only, so the firmware is unchanged; the beta still carries
+`aebee79c7f`'s version until its next refresh or topup. Derived from the
+range-diff, not run.
