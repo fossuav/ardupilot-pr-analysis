@@ -18,7 +18,9 @@ notes on 2026-12-13.
   openocd: it kills itself.
 - Never save or restore a board's settings with a binary flash dump (Andy,
   2026-12-14): back up the parameters over MAVLink (`ident.py` writes
-  `params.txt`) and put them back over MAVLink, one `PARAM_SET` each.
+  `params.txt`) and put them back over MAVLink, one `PARAM_SET` each
+  (`param_restore.py FILE [--dry-run]`; run it again after a reboot for
+  parameters an enable or a script adds).
   Writing a dump back over SWD restores far more than the parameters, and
   too much can go wrong. On 2026-12-14 COM15 lost its IMU in both
   ArduPilot and Betaflight after its storage was restored that way, and
@@ -88,7 +90,9 @@ analog SmartAudio v2 VTX is on SERIAL4 (VID connector, GPIO16) with an
 antenna. SmartAudio on SERIAL4 needs `VTX_OPTIONS` bit 4 (16, the leading
 zero byte): without it the VTX never answers, as the line rests low on
 the pull-down and the first start bit is lost. Betaflight always sends
-the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17.
+the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17. The 2026-12-14 runs and the
+IMU incident are in [bench-2026-12-14.md](bench-2026-12-14.md); after
+them the board was back on alpha3 with the restored parameters.
 The 4 MB flash dumps of 2026-12-14 in `data/com15-backup/` are not to be
 used for settings (see "Before touching a board").
 The bridge was left stopped.
