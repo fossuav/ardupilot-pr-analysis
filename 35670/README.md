@@ -492,3 +492,16 @@ Pushed `9dbc866a5a` to `origin/pr-msp-vtx-table` (user grant) and opened
 https://github.com/ArduPilot/ardupilot/pull/35670 as a draft with
 PR_BODY.md. Not yet: a cold re-review of the round-2 changes, hardware
 (SPRacing H7 NF AIO with OpenPixelOSD).
+
+## 2026-12-14: SmartAudio on hardware with #35191 underneath
+
+RPI_UAVFC (COM15) with an analog SmartAudio v2 VTX, on alpha3 plus #35191,
+master's `32ffe97233` and `9dbc866a5a` (`5561ddb638`): the VTX was read at
+boot, and channel (F2 and back), pit mode off and on, and 25/200/25 mW
+were each confirmed by the VTX in 0.3-1.4 s, 106 bytes out and 154 in, the
+counts of the 2026-10-28 runs on #32995 alone. The VTX's report was not
+saved over unset `VTX_BAND`/`VTX_POWER`. So with both PRs, SmartAudio
+behaves as before (tier 1 for SmartAudio; the MSP device table, the
+switch and HDZero/OpenPixelOSD are still untested on hardware). The VTX
+answers only with `VTX_OPTIONS` bit 4 on RP2350, as before these PRs.
+Details: `../32995/bench-2026-12-14.md`.
