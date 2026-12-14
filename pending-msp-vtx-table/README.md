@@ -243,3 +243,10 @@ change:
   switch commit reverted position 3 gave 25 mW and the test failed.
 Unit: `test_vtx_device_table` 8 tests (adds the switch's power list and the
 default plan, every index CRSF can send). Every commit builds for SITL.
+
+Later the same day: branch `pr-msp-vtx-table-v5` (head `9995d4b5`) adds a
+phase checking the switch's built-in path before any table (position 3
+400 mW, position 5 800 mW, as on master), since that function was split.
+Four MSP tests pass. Flash (`size_compare_branches.py`, copter, against
+`a74db4b1e6`): SPEDIXH743 +2296 bytes (was +1776 before the restructure);
+MatekF405 +16 (CRSF's lookup and the split switch; MSP VTX not built).
