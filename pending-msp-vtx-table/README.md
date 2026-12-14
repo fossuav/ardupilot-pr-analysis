@@ -7,8 +7,10 @@ to the PR number when it is opened.
 ## Status (one line)
 
 2026-12-14: written, every commit builds, unit tests and four MSP VTX
-autotests pass; the two new autotests and the two changed ones fail on
-master. Not on hardware. Not reviewed (/pr-review not run).
+autotests pass (also with #35191 underneath); the two new autotests and
+the two changed ones fail on master. +1776 bytes on an H743. Not on
+hardware. Not reviewed (/pr-review not run). Draft description in
+`PR_BODY.md`.
 
 ## The report
 
@@ -122,6 +124,16 @@ Tier 2 (SITL, `a74db4b1e6` vs branch head `e9c8509de5`, 2026-12-14):
 | `MSPVTXTableReadBack` (OpenVTx/ExpressLRS state machine in Python) | fails: stays in GET_VTX_TABLE_SIZE | passes: GET_VTX_TABLE_SIZE -> CHECK_POWER_LEVELS -> CHECK_BANDS -> SEND_EEPROM_WRITE -> MONITORING, ends handshake on its own (5800, 3), VTX_* unchanged, then 5695 at level 4, 400 mW -> 5, 5880 |
 | `MSPVTXConfig`, `MSPDisplayPortVTXConfig` (now declare counts first, as HDZero does, and check the reported table) | fail at the table check | pass |
 
+With #35191 (`7fefcfb207`) underneath, the branch cherry-picks cleanly but
+for one test-list conflict in `arducopter.py` (both add tests after
+`MSPDisplayPortVTXConfig`); the combined tree `3aa3633589` passes the four
+MSP tests and #35191's `SmartAudioVTX`, `SmartAudio21VTX` and `TrampVTX`.
+
+Flash (`size_compare_branches.py`, copter): SPEDIXH743 (MSP VTX built)
++1776 bytes; MatekF405 (not built) unchanged. RAM: 256 more bytes of
+DisplayPort rx buffer, and a 251 byte table allocated when a VTX first
+declares one.
+
 Unit: `test_msp_vtx_table` 7 tests (HDZero, ExpressLRS, mW and unlabelled
 tables; read-back round trips). Every commit builds for SITL.
 
@@ -134,7 +146,6 @@ write" when a reply did not match).
 - Hardware: SPRacingH7NFAIO + OpenPixelOSD (current firmware should now
   take AP's settings; its power levels are labelled in mW so they map).
   HDZero regression on hardware.
-- Flash cost: size_compare on SPEDIXH743 (MSP VTX on) and MatekF405 (off).
 - OpenPixelOSD-side fixes to send to its developer: apply settings without
   a table; real band/channel/power in the clear frame; dBm values; act on
   requests only; count down `configRequest`; persist its config.
