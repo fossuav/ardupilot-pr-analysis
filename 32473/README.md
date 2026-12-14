@@ -962,3 +962,16 @@ AccelBiasAcroExitVelocityError and Copter.Replay pass.
 
 The held time follows only this PR's ground hold, not its acro hold.
 Its three tests pass. Replied (issuecomment-7051122224).
+
+## 2026-12-08: rebased onto master after #35524 merged
+
+rmackay9's #35524 (merged 2026-12-08) appends EK3_PerCoreLogging and
+EK3_PerCoreLoggingGated to the end of the Copter test list this PR also
+appends to: a registration union in `Tools/autotest/arducopter.py`, nothing
+else. Rebuilt by cherry-pick onto master `9eebb3a8b2`, 73 commits as
+before. Restacked on #32471's new head, whose 69 commits it carries. The
+tree equals master merged with the old head outside that file and
+range-diff shows only context; Copter SITL builds at the head, Replay too
+at every EKF head (tier 2, no test run for this PR in the sweep). Pushed
+`283e9583fd` -> `bda7daf4ee` (force). Record of the sweep:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08 (evening)".
