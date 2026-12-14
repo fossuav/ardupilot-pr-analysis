@@ -122,9 +122,15 @@ def main():
         watch(m, secs)
     elif op == "reboot":
         batt(m)
-        m.mav.command_long_send(m.target_system, m.target_component,
-                                MAV.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN, 0, 1, 0, 0, 0, 0, 0, 0)
-        log("reboot sent")
+        for _ in range(3):
+            m.mav.command_long_send(m.target_system, m.target_component,
+                                    MAV.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN, 0, 1, 0, 0, 0, 0, 0, 0)
+            ack = m.recv_match(type="COMMAND_ACK", blocking=True, timeout=2)
+            if ack is not None and ack.command == MAV.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN:
+                break
+        else:
+            sys.exit("reboot not acknowledged")
+        log(f"reboot acknowledged ({ack.result})")
         m.close()
         time.sleep(2)
         m = connect()
