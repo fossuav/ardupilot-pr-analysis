@@ -2510,3 +2510,15 @@ pushed code saved 0.066 against the right 0.088; now kept, and an EKF
 reset at rest opens the next first flight (saves 0.0886). Not changed:
 the held time is stamped on the inhibit's ticks, so an EKF reset in the
 second before the release shortens the rest wait by under 1 s.
+
+## 2026-12-08: rebased onto master after #35524 merged
+
+rmackay9's #35524 (merged 2026-12-08) appends EK3_PerCoreLogging and
+EK3_PerCoreLoggingGated to the end of the Copter test list this PR also
+appends to: a registration union in `Tools/autotest/arducopter.py`, nothing
+else. Rebuilt by cherry-pick onto master `9eebb3a8b2`, 69 commits as
+before. The tree equals master merged with the old head outside that file
+and range-diff shows only context; Copter SITL builds at the head, Replay
+too at every EKF head (tier 2, no test run for this PR in the sweep).
+Pushed `4130ed9fde` -> `2dd0bab8e4` (force). Record of the sweep:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08 (evening)".
