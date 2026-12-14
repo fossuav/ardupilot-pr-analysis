@@ -257,3 +257,99 @@ four MSP tests and #35191's SmartAudioVTX, SmartAudio21VTX and TrampVTX.
 Branches: the final one is `pr-msp-vtx-table` (`9995d4b5`); the first
 version is kept as `pr-msp-vtx-table-v1` (`e9c8509de5`) for the SHAs cited
 above.
+
+## 2026-12-14: full /pr-review of `9995d4b523` - REQUEST CHANGES
+
+Six Claude reviewers (one per slice, one whole-diff) and six Codex cold
+reads; every finding that drives an edit re-checked against the source.
+Feature-off SITL builds (`AP_MSP_VIDEOTX_ENABLED 0`; and with
+`AP_VIDEOTX_ENABLED 0`) build, the table and MSP table handlers absent.
+
+### Corrected: the DisplayPort buffer commit was wrong
+
+`dfd1a15543` ("hold a VTX table upload on a DisplayPort port") and the
+claim above that a ~300 byte upload "usually" loses its end are wrong:
+`AP_HAL_ChibiOS/UARTDriver.cpp` raises any rx request to
+`HAL_UART_MIN_RX_SIZE` (512), doubled to 1024 on `HAL_MEM_CLASS_500`
+boards, so `begin(0, 256, 768)` already had 512/1024. Also HDZero spaces
+its upload frames with `WAIT(20)`, so it is not one burst. The commit
+changes nothing; to be dropped. The reasoning was tier 3 and never
+measured.
+
+### Must-fix
+
+1. OpenVTx (`src/src/mspVtx.c`) after an upload enters `SET_DEFAULTS`
+   (l.444) and leaves it only on an `MSP_SET_VTX_CONFIG` frame (l.456),
+   which no FC sends; it applies what it stored from our answer. We
+   answered with its own clear-frame values (F4, idx 3), so it stays on
+   F4 at every boot (our table is RAM). Fix: during an upload answer with
+   the configured band/channel/freq and only the power index from the
+   report.
+2. The clear frame's placeholders became unset VTX_* and were pushed:
+   OpenPixelOSD R8 5917 MHz (outside 5725-5875) and its 1 mW level for a
+   fresh user; a user with VTX_BAND/CHANNEL set but VTX_FREQ unset had
+   them overwritten by `set_defaults()` (FREQ filled from the report,
+   then FREQ wins). Fix: as 1, the end of an upload records what we
+   answered, not the clear frame's tuning.
+3. A table declared with `clear=0` (HDZero sends counts in every SET) has
+   no known level yet, so its power index was dropped and, for a fresh
+   user, VTX_POWER 0 saved, then mapped to HDZero's 0 mW level: RF off.
+   Master learned 25 mW through the default levels. And a non-zero
+   request below the least powerful level picked the 0 mW level, which
+   master's comment explicitly avoided for HDZero. Fix: default levels
+   when no level is known (both directions); a non-zero request never
+   selects a 0 mW level.
+4. `dfd1a15543` (above).
+5. `AP_VIDEOTX_DEVICE_TABLE_ENABLED` is overridable but 0 with MSP VTX on
+   does not compile. Fix: derive it.
+
+### Should-fix
+
+- The RC power switch's first stable reading after boot is a change
+  (`current_position` starts -1), so it applies built-in levels before the
+  table arrives and is never re-applied. Re-apply at the end of an upload.
+- Switch position 0 lost pit mode for a table without 0 mW; negative
+  VTX_MAX_POWER wraps to no cap.
+- ExpressLRS's `RCE` (value 2, race mode) read as a 2 mW level, selectable
+  by switch position 1. And ELRS's sticky race-mode request (set when our
+  first, pre-table answer has power index 2, i.e. VTX_POWER 100-399) makes
+  it send a non-clearing pit-mode SET mid-upload, which we would save as
+  F4 + pit mode. Fix: non-numeric labels below 14 dBm are not powers;
+  non-clearing frames during an upload are not adopted.
+- VTX_TYPES not honoured by MSP (pre-existing for parameters; this PR
+  widened it to the current state, the table and the switch).
+- The VTX_FREQ reconcile ran during an upload, saving A1 for an unset
+  VTX_FREQ.
+- Every MSP_EEPROM_WRITE re-pushed: with a table we refuse, OpenPixelOSD
+  re-uploads after each push, a 1 Hz loop.
+- The upload timer was refreshed by non-clearing duplicates.
+- `declare_device_table()` unsynchronised across the MSP and OSD threads.
+- Text: ExpressLRS cannot reach AP (no MSP over CRSF), OpenVTx does not
+  "take settings once its EEPROM_WRITE is answered", the timeout comment's
+  reasons (OpenVTx polls at 200 ms, HDZero never uploads), "next commit",
+  first person in bodies, VTX_FREQ documented `@ReadOnly` but now an
+  input, VTX_MAX_POWER's description, a stale header comment.
+- Tests: 120 mW phase indistinguishable from the earlier burst; poll guard
+  can match a stale reply; emulator should need MSPv2, send EEPROM_WRITE
+  once and model race mode; the handshake assertion is met by the
+  emulator's own fallbacks; read a band back; the test file's licence.
+- `_vtx_reported` not invalidated at the end of an upload.
+
+### Refuted or left
+
+- Codex "clear frame overwrites settings" read `f8157bb45e` alone; fixed
+  later in the branch (`ef1a27698e`).
+- Codex "switch uses `_power_levels`", "DJI push gated on
+  `have_params_changed()`": refuted at head.
+- Codex "8-band table is 519 bytes > 512": moot, the buffer is 512/1024.
+- Left, pre-existing: Generic MSP ports never push; `AP_VideoTX::init()`
+  rounds VTX_POWER to a built-in level and saves it at boot (so 50/150 mW
+  set by hand become 25/100 after a reboot; the switch re-apply covers
+  switch users); band indices not translated through the VTX's table;
+  CRSF's comment vs code; VTX_BAND/CHANNEL parameters index the band
+  table unchecked; an incoming 0 mW report is not stored.
+- OpenVTx's `SET_DEFAULTS` never ends on any FC: with fix 1 it ends on
+  the configured tuning at its own default power and does not follow
+  later pushes until it reboots. Only OpenVTx can fix that.
+- Undeclared power levels are refused (as Betaflight does); no VTX read
+  sends them without a declaration.
