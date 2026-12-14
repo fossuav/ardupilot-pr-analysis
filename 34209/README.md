@@ -102,3 +102,15 @@ Tools/autotest/autotest.py --no-configure test.Copter.EK3NoAidAccelBiasXY   # pa
   store/reinstate paths across AID_NONE <-> AID_ABSOLUTE/RELATIVE and the
   `FuseVelPosNED` claim; its should-fixes (trailing reboot in the test,
   commit-message numbers matching the committed test, positive control) are in.
+
+## 2026-12-08: rebased onto master after #35524 merged
+
+rmackay9's #35524 (merged 2026-12-08) appends EK3_PerCoreLogging and
+EK3_PerCoreLoggingGated to the end of the Copter test list this PR also
+appends to: a registration union in `Tools/autotest/arducopter.py`, nothing
+else. Rebuilt by cherry-pick onto master `9eebb3a8b2`, 2 commits as before.
+The tree equals master merged with the old head outside that file and
+range-diff shows only context; Copter SITL builds at the head, Replay too
+at every EKF head (tier 2, no test run for this PR in the sweep). Pushed
+`634669a051` -> `035a9cb4d2` (force). Record of the sweep:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08 (evening)".
