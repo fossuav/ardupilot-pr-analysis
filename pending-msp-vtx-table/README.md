@@ -150,3 +150,56 @@ write" when a reply did not match).
   a table; real band/channel/power in the clear frame; dBm values; act on
   requests only; count down `configRequest`; persist its config.
 - MSP over CRSF for ExpressLRS receivers with a VTX: not in AP.
+
+## 2026-12-14 (later): Andy's questions - were the removed AP_VideoTX functions needed, and should the table live in AP_VideoTX?
+
+Removed functions (tier 3, plus a binary comparison):
+- `update_power_mw()`, `get_num_power_levels()`, `get_power_mw_for_index()`,
+  `get_power_index_for_mw()` all came in with Andy's own MSP VTX commits
+  (`0ab5540f2b`, `165bbf9ca2`, 2026-06-06); `git log -S` shows no other
+  commit ever touching them, and on master the only callers are in
+  `AP_MSP_Telem_Backend.cpp` (`update_power_mw()` had none). No open VTX PR
+  (#35191, #34520, #35405, #34379, #30895, #19497, #29950, #34896) adds a
+  call; scripting has no VTX bindings.
+- The branch's AP_VideoTX diff is two hunks: the new
+  `get_power_mw_for_dbm()` (+16) and the removed block (-61). Nothing
+  SmartAudio, Tramp or CRSF calls changed.
+- `size_compare_branches.py` with `--consistent-builds`: MatekF405 copter
+  (SmartAudio, Tramp, CRSF VTX built; MSP VTX not) is byte-identical to
+  master. With #35191 underneath, its SmartAudioVTX, SmartAudio21VTX and
+  TrampVTX pass (tier 2).
+
+Found while checking (tier 3, not yet run): `msp_process_out_vtx_config()`
+answers any MSP_VTX_CONFIG poll on any MSP port, and the branch made it
+call `msp_vtx_update_configured_frequency()`, which writes VTX_BAND,
+VTX_CHANNEL or VTX_FREQ. With a SmartAudio or Tramp VTX and something
+polling MSP_VTX_CONFIG (HDZero in SmartAudio mode still polls it at
+startup), a poll arriving between a VTX_BAND change and SmartAudio acting
+on it takes VTX_FREQ as the newer setting and moves the band back. On
+master that path wrote nothing. To gate on the MSP handshake
+(`_vtx_config_received`), as pushes already are. Also minor: the DJI
+backend's VTX_PARAMETERS slot is now ready whenever the VTX is enabled, so
+without an MSP VTX it takes an empty scheduler slot each second; gate it
+on the handshake too.
+
+Where the table belongs: AP_VideoTX already owns what a VTX can do
+(`_power_levels`, filled by SmartAudio 2.1's level list and by Tramp and
+CRSF), the band plan (`VIDEO_CHANNELS`) and what the VTX is on
+(`_current_*`). The MSP-declared levels and bands are the same kind of
+state, held in AP_MSP only for want of a representation in AP_VideoTX: its
+fixed built-in levels with one custom slot cannot hold a VTX's own ordered
+list, which was bug B. Consequences of keeping it in AP_MSP:
+- the RC power switch (`change_power()`, main thread) picks from the
+  built-in levels and never sees the VTX's; with OpenPixelOSD (max 250 mW)
+  and VTX_MAX_POWER 800 its top positions select 400-800 mW, which the
+  index mapping clamps to 250 - three positions, one power;
+- the 25/100/400/800 index plan is written twice, as
+  `msp_vtx_default_power_mw` in AP_MSP and as a switch in
+  `AP_CRSF_Telem.cpp` (same comment, same values).
+Protocol state stays in AP_MSP: the handshake, upload/timeout, push burst,
+the raw last frame for de-duplication. AP_VideoTX has no lock today
+(written from the SmartAudio, MSP, OSD and RC threads and the main
+thread); a table read by the power switch on the main thread while the OSD
+thread uploads needs one (ARCH-9). Guard on `AP_MSP_VIDEOTX_ENABLED`
+(AP_VideoTX_config.h already includes AP_MSP_config.h) and allocate on
+first declaration so the F405 stays identical.
