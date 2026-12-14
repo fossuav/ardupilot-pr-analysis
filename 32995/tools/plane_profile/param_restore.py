@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Restore parameters from a NAME VALUE file over MAVLink (bridge on tcpin:5770).
 
-  param_restore.py FILE [--dry-run]
+  [MAV_PORT=5791] param_restore.py FILE [--dry-run]
 
 Fetches every parameter, then sends PARAM_SET for each one in FILE whose
 value differs, and reads it back. Skips STAT_*, the read-only device IDs
@@ -10,6 +10,7 @@ have (listed, as they may appear only after an enable parameter and a
 reboot). Prints a summary; exits 0.
 """
 import math
+import os
 import re
 import sys
 import time
@@ -21,7 +22,8 @@ SKIP = re.compile(r"^(STAT_.*|FORMAT_VERSION|SYSID_SW_MREV|.*_ID|.*_DEVID|.*_DEV
 
 
 def connect():
-    m = mavutil.mavlink_connection("tcpin:0.0.0.0:5770", source_system=255, source_component=190)
+    m = mavutil.mavlink_connection("tcpin:0.0.0.0:%s" % os.environ.get("MAV_PORT", "5770"),
+                                    source_system=255, source_component=190)
     end = time.time() + 40
     while time.time() < end:
         hb = m.recv_match(type="HEARTBEAT", blocking=True, timeout=1)

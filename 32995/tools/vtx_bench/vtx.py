@@ -108,7 +108,8 @@ def main():
         rx = re.compile(args[0])
         for k, v in sorted(all_params(m).items()):
             if rx.search(k):
-                print(f"{k} {v:g}")
+                # 9 significant digits: a float32 read back exactly
+                print(f"{k} {v:.9g}")
     elif op == "set":
         for a in args:
             name, val = a.split("=")
