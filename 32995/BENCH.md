@@ -73,10 +73,17 @@ byte-identical to the published `807e52d4`. Since 2026-12-13 it runs
 `autoacro.lua` fails to load for lack of memory and its `AUTA_*`
 parameters are absent. Its parameters on alpha3 are in
 `data/com15-backup/params-2026-12-13-before-0ed0a32d.txt` (untracked).
-On 2026-12-14 it was used for SmartAudio tests of #35191 and #35670 and
-ended on stock firmware Andy flashed, with its settings gone; the last
-parameters read over MAVLink before that are the 2026-12-13 file above
-and `params-2026-12-14-before-vtx.txt` (on `0ed0a32d`, untracked). Its
+On 2026-12-14 it was used for SmartAudio tests of #35191 and #35670,
+lost its IMU (above), and Andy reflashed alpha3 `ffcb473c`, which wiped
+its settings (the wiped set is `params-2026-12-14-alpha3-stock-before-restore.txt`).
+The 2026-12-13 file was then put back over MAVLink: all 1239 parameters
+match it but the six rewritten at each boot (`BARO1_GND_PRESS`,
+`COMPASS_EXTERNAL`, `INS_GYR1_CALTEMP`, `INS_GYROFFS_*`). Device IDs were
+not restored, so `COMPASS_PRIO1_ID` is the real compass's 855305; the file's
+simulator-era `GPS1_TYPE` 100 and `BATT_MONITOR` 0, and `FS_THR_ENABLE` 0,
+are back as they were. SmartAudio is off again (`SERIAL4_PROTOCOL` -1,
+`VTX_ENABLE` 0). `params-2026-12-14-before-vtx.txt` (on `0ed0a32d`,
+untracked) is the set read before the day's tests. Its
 analog SmartAudio v2 VTX is on SERIAL4 (VID connector, GPIO16) with an
 antenna. SmartAudio on SERIAL4 needs `VTX_OPTIONS` bit 4 (16, the leading
 zero byte): without it the VTX never answers, as the line rests low on
