@@ -847,3 +847,23 @@ added to `meaHgtAtTakeOff` first, then the reset is skipped in ground
 effect as before. Its three tests,
 `HeightKeptOnAidingLossWithBaroAltOffset` and master's two AID_NONE tests
 pass at the new head (SITL, tier 2).
+
+## 2026-12-08 and 2026-12-10: rebased onto master with #32768
+
+2026-12-08: tridge's DroneCANLuaRequest (`53624c71a2`) landed where #32768,
+whose 42 commits this PR carries, adds
+AmslAltPreservedOnRearmAtDifferentElevation: a registration union in
+`Tools/autotest/arducopter.py`. Onto master `9eebb3a8b2`, 48 commits;
+pushed `5ed9099253` -> `442a65ff36` (force). Record of the sweep:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08 (evening)".
+
+2026-12-10: #32768's QuadPlane registration conflicted beside
+KalaupapaCanyonRun and VTOLMissionItemTypes in
+`Tools/autotest/quadplane.py`, a union; a pure rebase with #32768, which
+carries the resolved commit, then this PR's own six. Onto master
+`e14e58d0f3`, 48 commits. The tree equals master merged with the old head
+outside that file. SITL (tier 2): Copter, plane, blimp, Replay,
+single-precision Replay and AP_DAL_Standalone build; QuadPlane's
+AmslAltPreservedAfterUpdateHomeAtDifferentElevation passes. Pushed
+`442a65ff36` -> `ed3f3c58fd` (force). Record of the pass:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-10".
