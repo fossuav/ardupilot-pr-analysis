@@ -140,6 +140,7 @@ flight. That is the squash rule's Replay evidence.
 | [33366](33366/) | AP_HAL_ChibiOS: true CPU load from the idle hook, and the takeoff check on it (robertlong13's, not ours) | robertlong13's, opened 2026-06-08; on the SFD beta since refresh12 topup1 (TKOFF_CPU_AVG/PEAK at 41/42 there). 2026-12-14: rebased onto master as a maintainer edit, the CPU check's guards following #34070, `a6d8b8cc06` |
 | [31770](31770/) | AP_Bootloader: DFU mode via the STM32 system bootloader | opened 2025-12-22; tpwrules' CHANGES_REQUESTED of 2026-04-02 open, parked. 2026-12-08: rebased onto master (master's terminate stub kept, the entry hook dropped), `2fe8f48cef` |
 | [33879](33879/) | FFT notch tune: persist the tracking mode and name the notch used (AP_GyroFFT/AP_InertialSensor/Filter) | opened 2026-07-29; AP-Review ACCEPT 2026-11-02 at `fc86a44d6a`, no human review; pairs with #34251 (in 4.7 since 2026-11-24) |
+| [35122](35122/) | AP_Notify: show a non-GPS position on RGB LEDs | opened 2026-11-11 at `2939e3daca`; no review yet; off by default, on in the SFD beta's hwdefs |
 
 ## Issues
 
