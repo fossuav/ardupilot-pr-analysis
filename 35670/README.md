@@ -539,3 +539,8 @@ ran at v8c, whose code is identical (v8d changes only the test).
 A first attempt at the replay committed three commits with conflict
 markers (a loop that committed on conflict); discarded, and every
 commit is now grepped for markers.
+
+Force-pushed `ed4f9cc4e2` over `9dbc866a5a` (user grant, lease pinned)
+on 2026-12-14; PR #35670 head confirmed, still draft, 20 commits. PR
+description on GitHub not yet updated from PR_BODY.md; bot reply drafted
+for the user to post.
