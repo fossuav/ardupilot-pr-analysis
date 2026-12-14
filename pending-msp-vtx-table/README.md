@@ -413,3 +413,75 @@ Audit closed 1, 4, 5, 8, 11, 12, 13, 14; partial 2, 3, 6, 7, 9, 10, 15,
   semantics); band frequencies not used to translate band/channel;
   undeclared power levels refused (betaflight does too);
   `AP_VIDEOTX_ENABLED 0` with MSP VTX 1 does not build (pre-existing).
+
+### Round 2 fixes, now `pr-msp-vtx-table` (`9dbc866a5a`)
+
+20 commits on `a74db4b1e6`. The Claude whole-diff re-review (no
+must-fix) added three that the Codex pass did not have: MSP's push path
+recorded AP_VideoTX's current state, which SmartAudio, Tramp and CRSF
+read to decide whether to send (ARCH-1: those three readers checked, MSP
+now records what it sends only when none of them is registered); the
+v6 clamp of the power index to the declared count landed on HDZero's
+last level, which is 0mW (removed; master sent 4, which HDZero takes as
+its lowest); and the text said OpenVTx follows VTX_*, when it takes the
+answer given once it has read its table back and nothing more until it
+reboots. The reply during an upload now gives VTX_POWER's level once the
+VTX's levels are known (and VTX_POWER is set), so OpenVTx at least boots
+on VTX_POWER.
+
+Changes beyond the triage list above:
+
+- New commit "AP_VideoTX: give no frequency for a band or channel past
+  the table" (bounds `get_frequency_mhz()` for every backend). New commit
+  "AP_VideoTX: keep a VTX's own power level in VTX_POWER across a
+  reboot" (`init()` rounds with `set()`, `update_for_device_table()`
+  calls `_power_mw.load()` once the levels settle).
+- The table counts changes to its power levels; `AP_VideoTX::update()`
+  acts once they have been unchanged for a tick (2Hz): reload VTX_POWER,
+  re-apply the switch. Replaces `reapply_power_switch()` from the MSP
+  thread.
+- VTX_FREQ reconcile uses `update_band()/update_channel()` against
+  AP_VideoTX's current state, as SmartAudio and CRSF do, and the reply
+  records current (when MSP records), so Generic ports keep a baseline.
+  `_vtx_pushed` is only the push change detector now.
+- The post-upload guard counts pushes (`_vtx_table_pushes_to_settle`,
+  2), not bursts. First version cleared it at the end of a push burst,
+  and each parameter change restarts a burst, so in the test (and for a
+  user changing things quickly) VTX frames stayed ignored long after the
+  upload; found because the VTX_TYPES phase passed with its gate removed.
+- Index check in the emulator's read-back flags a reply carrying the
+  expected entry under another index; first version flagged replies to
+  earlier requests still in flight, which real ExpressLRS just re-sends.
+
+Results at `v7h`: MSPVTXTableUpload, MSPVTXTableReadBack, MSPVTXConfig,
+MSPDisplayPortVTXConfig pass. Each fix reverted alone fails its phase:
+in-flight guard -> ExpressLRS deadlocks in SET_RCE_PIT_MODE (the SET
+that times the upload out is then taken, re-seeds `_vtx_pushed`, and
+nothing is pushed); VTX_TYPES gate -> VTX_BAND 4; position-0 pitmode ->
+VTX_OPTIONS stays 0; boot rounding saved -> push stays at index 6
+(200mW).
+
+Left, recorded in the PR: a 0mW level reported by the VTX is not saved
+(master's semantics); band frequencies from the table do not translate
+band/channel; power levels before a declared size are refused (as
+betaflight); a non-clearing VTX that uploads levels has its first
+report mapped through the default levels (no real device does this:
+HDZero uploads no levels, the others clear); `announce_vtx_settings()`
+indexes `band_names` with VTX_BAND unchecked (pre-existing);
+`AP_VIDEOTX_ENABLED 0` with MSP VTX on does not build (pre-existing).
+
+Also at `9dbc866a5a`: every commit builds (SITL copter); unit tests
+test_vtx_device_table 10/10 and test_msp_serial 2/2; feature-off SITL
+builds (`AP_MSP_VIDEOTX_ENABLED 0`, and `AP_VIDEOTX_ENABLED 0`) build
+with no table symbols; mechanical gate clean but for the diff-size note
+(not splitting, per the user); check_branch_conventions passes. Flash
+against `a74db4b1e6`: SPEDIXH743 copter +2840, MatekF405 +32 (the
+`get_frequency_mhz()` bound used by every backend). With #35191
+(`7fefcfb207`) on top (one conflict in `AP_VideoTX::update()`, both
+calls kept): SmartAudioVTX, SmartAudio21VTX, TrampVTX and the four MSP
+tests pass.
+
+Branches: `pr-msp-vtx-table` is the round-2 head; `-v1`, `-v5`
+(the old `pr-msp-vtx-table`, `9995d4b523`) and `-v6` (`dbfe034759`,
+reviewed in round 2) are kept for the SHAs cited above. The round-2
+changes have not had a cold re-review of their own yet.
