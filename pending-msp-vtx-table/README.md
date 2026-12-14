@@ -203,3 +203,43 @@ thread); a table read by the power switch on the main thread while the OSD
 thread uploads needs one (ARCH-9). Guard on `AP_MSP_VIDEOTX_ENABLED`
 (AP_VideoTX_config.h already includes AP_MSP_config.h) and allocate on
 first declaration so the F405 stays identical.
+
+## 2026-12-14 (later): restructured with the table in AP_VideoTX
+
+Andy's decision: the VTX's declared table lives in AP_VideoTX, and the RC
+power switch and CRSF use it in this PR. Branch rebuilt as
+`pr-msp-vtx-table-v4` (17 commits on `a74db4b1e6`, head `153e5257c0`);
+the "The change" list above describes the first branch and is superseded
+by this one. Same tree for the MSP behaviour, plus:
+
+- `AP_VideoTX::get_default_power_mw()/get_default_power_index()`: the
+  25/100/400/800 plan, one copy. CRSF's inbound VTX frame (index 0-3, else
+  nothing) and the MSP fallback use it; no behaviour change. CRSF's own
+  struct comment says index 0-3 is 25/200/500/800 mW while its code has
+  always mapped 25/100/400/800; the code's mapping is kept, the comment is
+  not ours to change here.
+- `AP_VideoTX_DeviceTable` (`AP_VIDEOTX_DEVICE_TABLE_ENABLED`, which
+  follows `AP_MSP_VIDEOTX_ENABLED`): counts, bands, power levels, the
+  label/dBm power rule and level selection, with its own semaphore (written
+  by the MSP or OSD thread, read by the power switch on the main thread);
+  allocated by `AP_VideoTX::declare_device_table()` at the VTX's first
+  declaration. AP_MSP keeps the wire format (parsing, betaflight's
+  upper-case space-padded strings, replies) and the handshake state.
+- `change_power()` split (no behaviour change), then the switch steps
+  through the VTX's own distinct known levels up to VTX_MAX_POWER, the
+  most powerful at position 5; the built-in path, including its
+  position-5 override to VTX_MAX_POWER, is unchanged.
+- The poll-path write found above is gated on `_vtx_config_received`;
+  the DJI backend's VTX slot too.
+
+Evidence (tier 2, SITL, head `153e5257c0`): the four MSP VTX tests pass.
+Two new phases in `MSPVTXTableUpload`, each shown to fail without its
+change:
+- a VTX_FREQ set alone, then polled before any MSP VTX contact, must leave
+  VTX_BAND/CHANNEL: passes; on the first branch's binary (ungated) the
+  poll moved it to F8 (`deviceIsReady 0`, freq 5880) and the test failed;
+- with VTX_MAX_POWER 100, switch positions 5 and 3 must give 100 and
+  50 mW (OpenPixelOSD levels 4 and 3) and push them: passes; with the
+  switch commit reverted position 3 gave 25 mW and the test failed.
+Unit: `test_vtx_device_table` 8 tests (adds the switch's power list and the
+default plan, every index CRSF can send). Every commit builds for SITL.
