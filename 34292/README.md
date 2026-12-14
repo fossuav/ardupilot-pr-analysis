@@ -3298,3 +3298,17 @@ range finder's ground clearance. Opened as #35614 (record in
 `../35614/README.md`): on `893ca338bc` with its library commits the
 eight high landings above disarmed 8 of 8. Whether this PR still earns
 its place stays open for rmackay9.
+
+## 2026-11-27 (later): the re-arm leg's drift doubled
+
+Recorded 2026-12-14. `5179acea23` ("autotest: drift faster before the
+in-air re-arm in the ground zero test"), committed 2026-11-27 on top of
+`2fa1398001` above, went out as a fast-forward. The re-arm leg failed a
+working EKF whenever the drift had decayed to a slow speed by the fall: the
+estimate stays up to about 0.4 m/s out at any speed, against a bound of
+half the speed, so 0.71 m/s failed at 0.36 m/s (0.355 allowed), and
+AP-Review saw 3 of 19 runs fail. The leg now builds the drift to 2 m/s
+rather than 1 m/s before the disarm. SITL (tier 2, numbers from the commit
+message): 4 of 4 runs passed at 1.76-1.96 m/s with 0.23-0.33 m/s of error,
+and master without this PR's EKF commit still fails it, 1.74 m/s off at
+1.52 m/s.
