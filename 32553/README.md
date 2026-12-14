@@ -1110,3 +1110,15 @@ evidence. The test commit's tree is the old head's. Copter SITL builds at
 the new code commit. Pushed 2026-12-08, force `987982e519...c583bb5b92`,
 with the old head as the lease; backup `pre-squash/32553-1208`. The SFD
 audit is in its `FLIGHT_VALIDATION.md`, 2026-12-08.
+
+## 2026-12-08: rebased onto master after #35524 merged
+
+rmackay9's #35524 (merged 2026-12-08) appends EK3_PerCoreLogging and
+EK3_PerCoreLoggingGated to the end of the Copter test list this PR also
+appends to: a registration union in `Tools/autotest/arducopter.py`, nothing
+else. Rebuilt by cherry-pick onto master `9eebb3a8b2`, 2 commits as before.
+The tree equals master merged with the old head outside that file and
+range-diff shows only context; Copter SITL builds at the head, Replay too
+at every EKF head (tier 2, no test run for this PR in the sweep). Pushed
+`c583bb5b92` -> `d2dd35f56a` (force). Record of the sweep:
+`Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-08 (evening)".
