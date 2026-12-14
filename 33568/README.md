@@ -792,3 +792,13 @@ this PR, with that condition in place of the old lift (`3092e67d2d`,
 scratch; SITL, tier 2) the test passed. This PR still lands after
 #33585 and #34380, and the description's paragraph on #34380 still
 reads right. Record of the rework: `../34380/README.md`, "2026-12-09".
+
+## 2026-11-03: rebased onto master (recorded 2026-12-14)
+
+`125490400d` -> `1b5de6d876` (force, committed 2026-11-03), onto master
+`802db19de1`, 3 commits. Range-diff: only the first changes, following
+master's `1f56d1514d` (external navigation variables moved into a
+structure): `extNavMeasTime_ms` is now `extNav.measTime_ms`. The other two
+are patch-identical. AP-Review's 2026-11-04 round at this head asked for
+changes on merge order only (behind #33585), as recorded above. Derived
+from the range-diff, not re-run.
