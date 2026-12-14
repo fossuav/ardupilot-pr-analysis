@@ -485,3 +485,10 @@ Branches: `pr-msp-vtx-table` is the round-2 head; `-v1`, `-v5`
 (the old `pr-msp-vtx-table`, `9995d4b523`) and `-v6` (`dbfe034759`,
 reviewed in round 2) are kept for the SHAs cited above. The round-2
 changes have not had a cold re-review of their own yet.
+
+## 2026-12-14: opened as draft #35670
+
+Pushed `9dbc866a5a` to `origin/pr-msp-vtx-table` (user grant) and opened
+https://github.com/ArduPilot/ardupilot/pull/35670 as a draft with
+PR_BODY.md. Not yet: a cold re-review of the round-2 changes, hardware
+(SPRacing H7 NF AIO with OpenPixelOSD).
