@@ -505,3 +505,37 @@ behaves as before (tier 1 for SmartAudio; the MSP device table, the
 switch and HDZero/OpenPixelOSD are still untested on hardware). The VTX
 answers only with `VTX_OPTIONS` bit 4 on RP2350, as before these PRs.
 Details: `../32995/bench-2026-12-14.md`.
+
+## 2026-12-14: bot review 1 (REQUEST CHANGES at `9dbc866a5a`), fix round
+
+Report: https://firmware.ardupilot.org/Tools/APReview/DevCallReviews/PRReviews/ardupilot/ardupilot/35670/1.html
+
+| Bot finding | Status at `ed4f9cc4e2` |
+|---|---|
+| Blocking: 2-3 device levels put switch position 1 on pitmode | RESOLVED: positions 1-5 spread over the positive levels, 0 is pitmode; three-level phase (25/100/400) fails without it |
+| Settle push counted before it is sent | RESOLVED: counted after `msp_serial_encode()` succeeds; pushes go on until two are sent (Codex: a short burst could leave the guard on forever) |
+| `_power_mw.load()` on every table change | RESOLVED: restore once, from memory (`_boot_power_mw`), only if VTX_POWER is still the rounded value; no storage read (Codex: load() raced a queued save) |
+| Change counter on unchanged entries; switch replayed after RCn_OPTION 94 removed | RESOLVED: only a real change counts (unit test); replay only while `find_channel_for_option(VTX_POWER)` finds a channel; phase fails without it |
+| Undeclared power levels refused (500 -> 400mW vs master) | DISPUTED: Betaflight refuses them too, no VTX sends them; documented, and check_msp_set_vtx_config now tests the refused sequence |
+| `msp_vtx_set_current_configured()` on every report cancels SmartAudio's pending power | RESOLVED: reports recorded field by field whatever else is in use (gating reports instead, as first tried, let `set_defaults()` overwrite a reported setting whose save was still queued; Codex) |
+| Minor: `band_names[]` unchecked in the announcement | RESOLVED: bounded, `_band` read once |
+| Minor: two MSP ports uploading at once | left (not a real configuration) |
+| Minor: MSP_VTX_CONFIG freq from the built-in plan | left, in the PR description |
+| Minor: clear=0 HDZero maps through the default levels | left: HDZero uploads no levels, as on master |
+
+Codex cold read of the fix diff also raised: a moved switch (RC9 -> RC10 at
+runtime) replays RC9's position (left: `read_6pos_switch()` only reports
+debounced changes and cannot be polled; rare); serial passthrough can make
+`msp_serial_encode()` report a frame sent (left); a configured SmartAudio
+port with no VTX registers a provider (now harmless for reports).
+
+Checks at `f8e01081bf` (same tree as `ed4f9cc4e2`, message rewrapped): four MSP tests pass; reverts fail: settle
+guard (VTX_OPTIONS 1), VTX_TYPES (VTX_BAND 4), boot rounding saved
+(second boot pushes index 6; one boot no longer shows it since the
+restore is from memory, so the test reboots twice), switch spread
+(VTX_POWER 25 never reached), unassigned replay (VTX_POWER 400); unit
+tests 10/10 and 2/2, every commit building and the feature-off builds
+ran at v8c, whose code is identical (v8d changes only the test).
+A first attempt at the replay committed three commits with conflict
+markers (a loop that committed on conflict); discarded, and every
+commit is now grepped for markers.
