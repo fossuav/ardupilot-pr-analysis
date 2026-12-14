@@ -572,6 +572,9 @@ SERIAL6 also reports a VTX over CRSF. Builds: alpha3 `ba345ce4` and the
 test branch `5561ddb6` (alpha3, #35191, master's `32ffe97233`, #35670),
 the latter with temporary debug text (`tools/vtx-debug-2026-12-14.patch`).
 Headless: what AP sends is seen, not whether the HDZero changed.
+Tested at `9dbc866a5a`; the PR was restructured to seven commits at
+`90f0d5a64b` the same afternoon (+80/-29 in AP_MSP and AP_VideoTX against
+the tested head), so these results are for the earlier head.
 
 - Both builds: at boot the HDZero sends one SET_VTX_CONFIG (clear 0,
   table 6/8/3, R1, power index 1) and EEPROM_WRITE; AP takes R1 5658 MHz
