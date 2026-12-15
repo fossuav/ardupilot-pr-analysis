@@ -32,6 +32,18 @@ spare-flash commits (the AP_HAL API, SITL emulation, `SPARE_FLASH_KB`,
 the ChibiOS pages and the bootloader's ECC check) in this PR rather than
 split them into one of their own.
 
+**2026-12-15, rebased:** #35552 (`cf94f647aa`), #35553 (`279c4318f6`)
+and #35554 (`d6813a3081`) merged overnight at the heads this PR carried,
+so the rebase onto master `b8362e4470` dropped its first seven commits as
+already applied and replayed its own 14 unchanged (range-diff all `=`).
+Force-pushed as `518c2c82c6`; the old head is kept as local branch
+`pre-rebase/lua-flash-store-20261215`. With images off, CubeOrange and
+MatekF405 Copter `.bin` are byte-identical to master `b8362e4470`
+(`--consistent-builds`, `../32995/tools/commit_sweep.py` base against
+tip), and SITL Copter builds, with no warnings. The description lost the
+paragraphs on the seven commits and on #35552's recount, and now says
+byte-identical to master.
+
 Andy's requirement for the restack: with `AP_SCRIPTING_LUA_IMAGE_ENABLED`
 off, this PR's own commits change no compiler output. Each of the 14 was
 built with `--consistent-builds` by `../32995/tools/commit_sweep.py`, then

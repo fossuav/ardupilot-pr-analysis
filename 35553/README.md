@@ -2,6 +2,9 @@
 
 PR: https://github.com/ArduPilot/ardupilot/pull/35553 (branch `apfs-read-error`)
 
+**Merged 2026-12-15 00:12 UTC** at head `1e99891943` (merge `279c4318f6`); #35513
+was rebased onto master the same day and no longer carries it.
+
 Split out of #35513, which keeps the first commit until this merges. The
 second commit came from a cold Codex read of the first: `feof()` was mapped
 to `apfs_ferror()`, `clearerr()` left end-of-file set, and a zero-length

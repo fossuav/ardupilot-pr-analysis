@@ -2,6 +2,9 @@
 
 PR: https://github.com/ArduPilot/ardupilot/pull/35552 (branch `param-add-keep-count`)
 
+**Merged 2026-12-15 00:03 UTC** at head `21b8acf599` (merge `cf94f647aa`); #35513
+was rebased onto master the same day and no longer carries it.
+
 Split out of #35513, which keeps the same three commits until this merges.
 Each `add_param()` invalidated the parameter count and `param_io_timer`
 recounted every parameter on the IO thread, above scripting's priority:
