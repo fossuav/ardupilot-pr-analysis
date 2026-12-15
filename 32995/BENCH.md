@@ -94,6 +94,9 @@ the zero byte on RP2350. The 2026-10-28 runs used `VTX_OPTIONS` 17.
 The 2026-12-14 runs and the IMU incident are in
 [bench-2026-12-14.md](bench-2026-12-14.md); after them the board was back
 on alpha3 with the restored parameters.
+Since 2026-12-15 it runs the alpha3 restack on the rebased #32995
+(`ec8e06d2`, not yet pushed; Tools/RP2350/HISTORY.md, 2026-12-15) with the
+same parameters, read first into `params-2026-12-15-before-restack.txt`.
 The 4 MB flash dumps of 2026-12-14 in `data/com15-backup/` are not to be
 used for settings (see "Before touching a board").
 The bridge was left stopped.
