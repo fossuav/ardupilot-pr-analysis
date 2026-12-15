@@ -2,6 +2,27 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-15, rebased onto master:** force-pushed as `434ef2238d`, the 102
+commits from `0ed0a32d2b` on `caa5f0d272` cherry-picked onto master
+`b8362e4470` (287 commits on, with #35552-#35554), clean, and all 102
+identical by `git range-diff`. The old head is local branch
+`pre-rebase/32995-20261215`. Master's ChibiOS pin is still `9aebaf4a40`, so
+#113 needed nothing. Checks, with `--consistent-builds` and
+`tools/commit_sweep.py`:
+
+- MatekF405 Copter matches master through #71 and first changes at #72
+  (UART thread start-up), on the new base and on the old one alike;
+  MatekH743 Copter and the CubeRedPrimary bootloader match master at #71.
+- RPI_UAVFC, Pico2 and SITL Copter build at the tip, no warnings.
+- CI's convention check passes but for the three ChibiOS pins on #113
+  commits not yet merged, as before.
+
+Correction: the 2026-12-11 entry's "#76 (old #87, the end of the
+STM32-neutral range)" does not hold. MatekF405 changes at #72-#76 on the
+old base too (#71 `3fe8ab8e83` identical to `caa5f0d272`, #72 not), so the
+STM32-neutral range ends at #71 and the six STM32-changing commits start at
+#72.
+
 **2026-12-13, night, #113's sixth AI review:** AP-Review at `6809535eb3`
 (COMMENT) raised two new should-fix items; neither reaches this PR. RT's
 SMP startup takes no kernel spinlock in the older ARMv8-M-ML-ALT port #113
