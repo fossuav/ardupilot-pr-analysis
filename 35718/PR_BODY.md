@@ -1,6 +1,6 @@
 ### Summary
 
-A generated Lua binding for an object with a semaphore read an enum or userdata result through a reference after giving the semaphore, so where the getter returns a reference to state the semaphore guards, as `AP_AHRS::get_gyro()` does, the copy pushed to Lua raced the thread updating it. The binding now copies the result while the semaphore is held.
+A Lua script calling `ahrs:get_gyro()` can get a vector torn between two AHRS updates. The generated binding takes the AHRS semaphore, binds the result by reference, gives the semaphore, and only then copies the vector to Lua, so the copy races the thread updating it. The same applies to any enum or userdata result read through a binding with a semaphore. Such a binding now copies the result while the semaphore is held.
 
 ### Classification & Testing (check all that apply and add your own)
 

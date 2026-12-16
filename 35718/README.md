@@ -1,7 +1,7 @@
-# Lua bindings: copy a result before giving the object's semaphore (AP_Scripting generator)
+# PR #35718 - Lua bindings: copy a result before giving the object's semaphore (AP_Scripting generator)
 
-Not a PR yet: on Andy's instruction it is not opened yet. Branch
-`pr-scripting-copy-result` off master `209b64a354`, one commit
+Opened 2026-12-16 from `andyp1per:pr-scripting-copy-result`. Branch off
+master `209b64a354`, one commit
 `d6428c5795` (2026-12-16: `d9f5ba8094` with its `amend!` and `fixup!`
 folded in, tree identical; backup `pre-squash/pr-scripting-copy-result-20261216`).
 It was the first commit of `pending-fft-scripting` until that was cut
@@ -12,7 +12,9 @@ down.
 2026-12-16: reviewed with the spectrum binding (COMMENT); Andy chose to
 copy only where the object has a semaphore, which took it from 96 to 32
 bytes; a quick review (Codex cold read) asked for the other semaphore
-kinds to be tested, done. Folded into one commit: APPROVE.
+kinds to be tested, done. Folded into one commit: APPROVE. Opened as
+#35718 at `d6428c5795`, ready for review; CI and the review bot not yet
+seen.
 
 ## What it does
 
@@ -49,6 +51,6 @@ copy only the pointer; an `enum class` result does not convert for
 `lua_pushinteger`; a literal before an output argument misnumbers it;
 very many `'Ref` outputs can skip the stack check.
 
-## PR body draft
+## PR body
 
-[PR_BODY.md](PR_BODY.md)
+[PR_BODY.md](PR_BODY.md), as posted.
