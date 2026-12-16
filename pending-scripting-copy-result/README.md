@@ -1,16 +1,18 @@
 # Lua bindings: copy a result before giving the object's semaphore (AP_Scripting generator)
 
 Not a PR yet: on Andy's instruction it is not opened yet. Branch
-`pr-scripting-copy-result` off master `209b64a354`: `d9f5ba8094` plus
-an `amend!` and a `fixup!` to fold in before it is pushed. It was the
-first commit of `pending-fft-scripting` until that was cut down.
+`pr-scripting-copy-result` off master `209b64a354`, one commit
+`d6428c5795` (2026-12-16: `d9f5ba8094` with its `amend!` and `fixup!`
+folded in, tree identical; backup `pre-squash/pr-scripting-copy-result-20261216`).
+It was the first commit of `pending-fft-scripting` until that was cut
+down.
 
 ## Status (one line)
 
 2026-12-16: reviewed with the spectrum binding (COMMENT); Andy chose to
 copy only where the object has a semaphore, which took it from 96 to 32
 bytes; a quick review (Codex cold read) asked for the other semaphore
-kinds to be tested, done. APPROVE once folded.
+kinds to be tested, done. Folded into one commit: APPROVE.
 
 ## What it does
 
