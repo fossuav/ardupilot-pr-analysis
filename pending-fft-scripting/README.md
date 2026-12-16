@@ -1,8 +1,8 @@
 # Lua access to the gyro FFT's spectrum (AP_GyroFFT, AP_Scripting)
 
 Not a PR yet: on Andy's instruction it is not opened yet. Branch
-`pr-fft-spectrum-v2` stacks on `pending-fft-axis-average`
-(`pr-fft-axis-average`), five commits, head `0df1d8188c`; pre-review
+`pr-fft-spectrum-v2` stacks on #35719 (`35719/`,
+`pr-fft-axis-average`), five commits, head `0df1d8188c`; pre-review
 branch kept as `pre-review/pr-fft-spectrum-v2-20261216`. The binding generator fix that
 was its first commit is now #35718 (`35718/`). The first
 design (`pr-fft-lua`, peaks and spectrum, on the SFD beta as topup2) is

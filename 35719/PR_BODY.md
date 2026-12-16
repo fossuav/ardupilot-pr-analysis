@@ -17,7 +17,7 @@ Not applicable:
 - :x: Infrastructure change (e.g. unit tests, helper scripts)
 
 Testing:
-- New autotest `GyroFFTAverageAxes`: a different tone on each axis, `FFT_NUM_FRAMES` 3. Each axis's FTN2 centre peak sits within 2.5 Hz of its own tone; with the window shared, pitch centres on roll's 250 Hz tone and the test fails.
+- New autotest `GyroFFTAverageAxes`: a different tone on each axis, `FFT_NUM_FRAMES` 3. Each axis's FTN2 centre peak sits within 2.5 Hz of its own tone; on master yaw centres on pitch's 187.5 Hz tone and the test fails.
 - New unit test `test_dsp_average`: the mean of the last N frames, and signals averaged apart. On master it reads 5.0 for a mean of 7.0; it also fails if the signals share one slice counter.
 - `GyroFFT`, `GyroFFTHarmonic`, `GyroFFTAverage`, `GyroFFTContinuousAveraging`, `GyroFFTPostFilter` and `GyroFFTMotorNoiseCheck` pass.
 - 424 bytes on MatekH743 copter.
@@ -25,7 +25,7 @@ Testing:
 ### Description
 
 With `FFT_NUM_FRAMES` set, users will see:
-- each axis's average spans N of its own frames, three times as many FFT cycles as before, so the notch follows a changing frequency more slowly; a third of an old value gives the same lag;
+- each axis's average spans N of its own frames, three times as many FFT cycles as before, so the notch follows a changing frequency more slowly; a third of an old value gives the same lag (2 averaged nothing before, so 0 is the old behaviour there);
 - averaged powers (FTN2 `En*`) rise by N/(N-1);
 - the averaging memory triples, to about 4 KB at window 128 and 4 frames, 28 KB at 512 and 8. If it cannot be allocated, averaging is turned off with a warning.
 
@@ -37,3 +37,4 @@ Detail for reviewers, not needed to review the change in outline:
 - `init()` sized the FFT frame before the memory check could shrink the window, which left the noise calibration with no cycles and pre-arm stuck at "FFT calibrating noise". This predates the change, but counting the larger averaging memory makes it easier to reach, so the frame is now sized after the check. The check counts the averaging at its real size, half a window per frame.
 - The boot noise reference waits until each axis's window is full; learnt from a part-empty average it read up to 5 dB low.
 - The pre-arm self-test selects the axis it reports as.
+- Not flown yet: the change alters what an FFT-driven notch follows whenever `FFT_NUM_FRAMES` is set, so it wants a flight with averaging on before it leaves draft.

@@ -1,8 +1,7 @@
-# Per-axis FFT_NUM_FRAMES averaging, and fixes to the average (AP_HAL, AP_GyroFFT)
+# PR #35719 - Per-axis FFT_NUM_FRAMES averaging, and fixes to the average (AP_HAL, AP_GyroFFT)
 
-Not a PR yet: on Andy's instruction it is not opened yet. Branch
-`pr-fft-axis-average` off master `b8362e4470` (2026-12-16), seven
-commits, head `85e1facefa`. `pending-fft-scripting` stacks on it. The
+Opened as a draft 2026-12-16 from `andyp1per:pr-fft-axis-average`, off
+master `b8362e4470`, seven commits, head `85e1facefa`. `pending-fft-scripting` stacks on it. The
 pre-review branch is kept as `pre-review/pr-fft-axis-average-20261216`.
 
 ## Status (one line)
@@ -12,7 +11,9 @@ own running sum shared by every script, and Andy chose to fix the engine
 so the binding could expose the engine's average ("the engine fix is
 going to be better all round"). One full `/pr-review` (5 Claude
 reviewers across both PRs, 3 Codex cold reads), every finding fixed or
-answered below, the branch rebuilt in the reviewed order. Unflown.
+answered below, the branch rebuilt in the reviewed order. Opened as
+draft #35719 at `85e1facefa` (unflown: it leaves draft after a flight
+with averaging on); CI and the review bot not yet seen.
 
 ## What it does
 
@@ -119,6 +120,6 @@ To break it: drop the `set_num_signals()` call in `AP_GyroFFT::init()`
 and GyroFFTAverageAxes fails; restore the old slice update in
 `update_average_from_sliding_window()` and the unit test fails.
 
-## PR body draft
+## PR body
 
-[PR_BODY.md](PR_BODY.md)
+[PR_BODY.md](PR_BODY.md), as posted.
