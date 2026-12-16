@@ -142,6 +142,27 @@ the Nyquist bin is never averaged; running-sum rounding; negative
 FFT_NUM_FRAMES; SITL's own FFT buffer allocation unchecked; FTN3 energy
 from the unaveraged bins; the self-test's last tone in roll's window.
 
+### Self-test with averaging on a 1 kHz gyro (SITL, 2026-12-16)
+
+Found running the static notch applet's SITL test with FFT_NUM_FRAMES
+3: the FFT's pre-arm self-test fails and the copter never arms. Master
+fails the same way (180 failure messages in 5 s, the same tones, each
+about 1 Hz low; FFT_WINDOW_SIZE 512, INS_FAST_SAMPLE 0, FFT_MINHZ 170,
+FFT_MAXHZ 450), so it is pre-existing and not this PR's. With averaging
+the peak frequency comes from Jain's estimator on the averaged power
+rather than Quinn's on the complex bins, `calc_frequency()` truncates it
+to whole hertz, and the two together exceed the self-test's 1 Hz
+tolerance at 1.95 Hz bins. A numpy model of the self-test agrees on 23
+of SITL's 31 failing tones (the rest sit at the truncation boundary) and
+passes at 2, 4 and 8 kHz (worst 1.78, 2.56 and 4.12 Hz against 1.95,
+3.91 and 7.81). At 2 kHz with FFT_NUM_FRAMES 8 the applet's test passes
+on this branch. A fix (no truncation, or a tolerance that allows for
+the estimator) would be a separate PR.
+
+The branch is carried, with the Lua spectrum on it, on a 4.7 beta as a
+topup (every library file as here; 4.7 needs only its scripting define).
+Not flown yet; the planned flight sets FFT_NUM_FRAMES 8 on a 4 kHz gyro.
+
 ## Reproduce
 
 ```
