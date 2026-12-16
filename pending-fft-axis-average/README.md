@@ -1,0 +1,124 @@
+# Per-axis FFT_NUM_FRAMES averaging, and fixes to the average (AP_HAL, AP_GyroFFT)
+
+Not a PR yet: on Andy's instruction it is not opened yet. Branch
+`pr-fft-axis-average` off master `b8362e4470` (2026-12-16), seven
+commits, head `85e1facefa`. `pending-fft-scripting` stacks on it. The
+pre-review branch is kept as `pre-review/pr-fft-axis-average-20261216`.
+
+## Status (one line)
+
+Written 2026-12-16 after the review of the Lua spectrum binding found its
+own running sum shared by every script, and Andy chose to fix the engine
+so the binding could expose the engine's average ("the engine fix is
+going to be better all round"). One full `/pr-review` (5 Claude
+reviewers across both PRs, 3 Codex cold reads), every finding fixed or
+answered below, the branch rebuilt in the reviewed order. Unflown.
+
+## What it does
+
+- The gyro FFT analyses roll, pitch and yaw in turn through one FFT
+  state, and the FFT_NUM_FRAMES sliding window was shared, so each
+  axis's average (and its peaks, and the harmonic notch) held whichever
+  axes came last. `set_num_signals()` / `select_signal()` in AP_HAL's
+  DSP give each axis its own window and average; AP_GyroFFT asks for
+  three and selects the axis before each frame and in its self-test.
+- The sliding update wrote the current slice and took the next one out,
+  so each frame left one frame early: the average was the last N-1
+  frames over N, and at FFT_NUM_FRAMES 2 the latest frame halved.
+- The notch tune (RCx_OPTION 162) summed into the sliding average's
+  buffer and multiplied by its count, leaving the in-flight average
+  wrong for the rest of the boot. It has its own buffer, cleared at the
+  start, divided at the stop, and a stop with no tune allocates nothing.
+- Pre-existing, made easier to reach by the larger memory count: `init()`
+  sized the FFT frame before the memory check could shrink the window,
+  leaving the noise calibration no cycles and pre-arm stuck at "FFT
+  calibrating noise". The frame is sized after the check.
+- The boot noise reference waits until each axis's window is full.
+
+User-visible with FFT_NUM_FRAMES set: an axis's average spans three
+times as many FFT cycles (a third of an old value gives the same lag),
+averaged powers rise by N/(N-1), and the averaging memory triples (about
+4 KB at window 128 and 4 frames, 28 KB at 512 and 8). Default 0
+unchanged.
+
+## Evidence (tier 2, SITL and unit test, 2026-12-16)
+
+- `GyroFFTAverageAxes`: tones of 250, 187.5 and 312.5 Hz on roll, pitch
+  and yaw (bins 32, 24 and 40 at 1 kHz, window 128), FFT_NUM_FRAMES 3.
+  FTN2 centre peaks over 106 messages: 248.0, 185.0 and 310.0 Hz. On
+  master (the test applied to `b8362e4470`) yaw centres on pitch's
+  185.0 Hz and the test fails; with the HAL fixes but the AP_GyroFFT
+  change removed (shared window) pitch centres on roll's 248.0 Hz. At FFT_NUM_FRAMES 4 the shared window
+  passed (an axis's own tone is in it twice), hence 3.
+- `test_dsp_average`: mean of the last 3 frames of 1..8 is 7.0; the old
+  update gives 5.0 and both tests fail; a slice counter shared between
+  signals fails the second (2.67). At 4 slots a shared counter passed,
+  hence 3 (found in review).
+- GyroFFT, GyroFFTHarmonic, GyroFFTAverage, GyroFFTContinuousAveraging,
+  GyroFFTAverageAxes, GyroFFTPostFilter, GyroFFTMotorNoiseCheck pass.
+- Every commit builds SITL copter and sitl_periph_PPP AP_Periph; the
+  unit test passes from its commit on.
+- MatekH743 copter: +424 bytes.
+
+## Review (2026-12-16)
+
+Claude reviewers on the AP_HAL commits, the AP_GyroFFT and test commits,
+and the whole diff; Codex cold reads of the AP_HAL and AP_GyroFFT parts.
+No must-fix in the code; the findings, all from more than one reader
+unless marked:
+
+| Finding | Disposition |
+|---|---|
+| `fixup!` commit on the branch | Rebuilt without it |
+| Commit order: with the off-by-one fix ahead of the per-axis commit, FFT_NUM_FRAMES 2 averaged each axis with the previous one in between | Per-axis AP_GyroFFT commit moved straight after the HAL structure |
+| Boot noise reference learnt from a part-full per-axis window, up to 5 dB low | Warm-up is the larger of a window of samples and FFT_NUM_FRAMES frames per axis |
+| Memory estimate counted each frame as a whole window, tripled; message described the wrong fallback | Counted at half a window per frame plus the average; message says what happens |
+| Frame sized before the memory check could shrink the window (Codex, pre-existing) | Own commit, ahead of the rest |
+| Lag change not stated | Parameter doc and message |
+| Self-test did not select its signal | `select_signal(_update_axis)` |
+| `set_num_signals()` allocated before freeing; orphaned constructor average; `_signal` not reset | Frees first, resets `_signal` |
+| Tune stop allocated the buffer with no tune started (Codex) | Returns first |
+| Unit test at 4 slots passes a shared slice counter | 3 slots |
+| Off-by-one message misdescribed the mechanism; test message "two commits back"; tune message understated | Reworded |
+| Stale DSP.h comments; const accessor returning a mutable pointer | Fixed |
+| Warning did not say what to do | "lower FFT_NUM_FRAMES" (47 chars) |
+| No guard against MAX_SIGNALS below the axis count | `static_assert` |
+| Test setup copied between two tests | `set_gyro_fft_tones()` helper |
+| Autotest does not prove averaging happens | Left: the unit test covers the average; the autotest covers the axes kept apart, and says so |
+| Pass the signal count to `fft_init()` instead | Declined: changes every HAL backend; one reallocation at init |
+| Notch-tune stop races the FFT thread adding a frame (Codex) | Pre-existing, unchanged in kind; now spoils only the tune result |
+| Negative FFT_NUM_FRAMES reaches `fft_init` as 255 (pre-existing) | Separate change |
+| Out-of-range FFT_MINHZ can wrap the bin range (Codex, pre-existing) | Separate change |
+
+### Audit of the fixes (Codex, 2026-12-16)
+
+21 of 22 CLOSED; the per-axis commit's message did not say the memory
+check can cut the window or turn the FFT off (PARTIAL). New in the
+changed lines, all fixed: the autotest's peak check, rewritten as
+`abs(...) > bin_hz` on a review nit, passed a NaN peak (back to
+`not ... <=`, commented); the unit test's comment said 3 slots were
+"not a multiple or factor" of 3 signals, when being equal is the point;
+the lag advice missed that FFT_NUM_FRAMES 2 averaged nothing before;
+the test's message described the shared window after the fix, not
+master. Declined: the estimate is 108 bytes low at 8 frames (window/2
+against window/2+1 floats); the explicit reboot at the end of the test
+(the playbook asks for it after a Copter flight); the self-test leaves
+its last tone in roll's window for N roll frames after a pre-arm
+self-test, as it did in the shared window (pre-existing in kind).
+
+## Reproduce
+
+```
+git checkout pr-fft-axis-average
+./waf configure --board sitl && ./waf copter
+./waf --targets tests/test_dsp_average && ./build/sitl/tests/test_dsp_average
+Tools/autotest/autotest.py test.Copter.GyroFFTAverageAxes
+```
+
+To break it: drop the `set_num_signals()` call in `AP_GyroFFT::init()`
+and GyroFFTAverageAxes fails; restore the old slice update in
+`update_average_from_sliding_window()` and the unit test fails.
+
+## PR body draft
+
+[PR_BODY.md](PR_BODY.md)

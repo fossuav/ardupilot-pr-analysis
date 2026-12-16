@@ -1,38 +1,34 @@
 ### Summary
 
-Gives Lua scripts the gyro FFT's noise analysis: what it tracks on each axis, and each axis's spectrum. A script can then do its own in-flight noise analysis and act on it (move a notch, warn, change mode) through bindings that already exist.
+Lets a Lua script read the gyro FFT's spectrum of each axis, so in-flight noise analysis, such as placing a static notch on a frame resonance or checking a filter's effect, can be done in a script rather than in firmware. Stacks on #AXIS_PR, which makes `FFT_NUM_FRAMES` average each axis on its own.
 
 ### Classification & Testing (check all that apply and add your own)
 
 - [ ] Checked by a human programmer
 - [x] Automated test(s) verify changes (e.g. unit test, autotest)
-- [ ] Tested manually, description below (e.g. SITL)
+- [x] Tested manually, description below (e.g. SITL)
 - [ ] Tested on hardware
 - [ ] Logs attached
 - [ ] Logs available on request
 
 Not applicable:
-
 - :x: Non-functional change
 - :x: No-binary change
 - :x: Infrastructure change (e.g. unit tests, helper scripts)
 
 Testing:
-
-- FFTScripting puts a different tone on each axis (250, 187.5 and 312.5Hz, each at a bin centre) and flies with FFT_NUM_FRAMES 0 and 4. Through the bindings each axis's spectrum peaks on its own tone at 1400-8100 times the next peak, with 53 bins of 7.8Hz covering FFT_MINHZ to FFT_MAXHZ, the newest 10-25ms old, and the tone's power is the same in both flights. The test fails if the spectrum is taken from the engine's averaged window (the axes mix, and the peak is 1.01 times the next) or if the window scale is dropped there (1.92e4 against 3.87e7).
-- GyroFFT and GyroFFTHarmonic pass unchanged. Builds with SCRIPTING_BINDING_GYROFFT, the FFT or Lua off, and sitl_periph_PPP's AP_Periph.
-- Flash: +1592 bytes on MatekH743 copter, 96 of them from the generator fix. SCRIPTING_BINDING_GYROFFT compiles it out, and the FFT itself is only built on boards over 1MB.
+- New autotest `FFTScripting`: a different tone on each gyro axis, read from Lua without averaging and with `FFT_NUM_FRAMES` 8. Each axis shows its own tone, at most 34 ms old, 31-32 new spectra a second, and a second read gets the same spectrum. A floor bin changes between reports by 0.47-0.51 for one FFT (0.5 in theory) and 0.20-0.24 for the mean of 8. It fails if the copy takes the latest frame, a read consumes it, it freezes, the count does not count or counts time, or the axes share one average.
+- Builds with the binding off, the FFT off, Plane and `sitl_periph_PPP`; forced on without the FFT it stops at the `#error`; the Lua docs and language checks pass.
+- 936 bytes on MatekH743 copter on top of #AXIS_PR. Nothing on 1 MB boards, which build neither Lua nor the FFT.
 
 ### Description
 
-`fft` binds AP_GyroFFT's per-axis results under its semaphore: whether it is analysing, how many peaks are live, the frequency, energy and bandwidth of each of the three tracked peaks, and the harmonic fit.
+`fft:get_spectrum(axis)` returns a table of the power in each bin from `FFT_MINHZ` to `FFT_MAXHZ`, with the first bin's frequency, the bin width, when it was produced, and a count of spectra. It is the spectrum the FFT finds its peaks in, so with `FFT_NUM_FRAMES` set it is that axis's mean of its last frames. Reading does not consume it: any number of scripts can read it, and the count tells a new one from one already read. `fft:analysis_enabled()` says whether the FFT is running.
 
-`fft:get_spectrum(axis)` returns the power in each bin of the axis's latest FFT from FFT_MINHZ to FFT_MAXHZ, with the first bin's frequency, the bin width and when it was computed. The engine overwrites its bins with every axis, so once a script first asks, the FFT thread copies each axis's bins after its analysis, and the binding copies an axis out in one go so its bins all come from one FFT. Nothing is allocated or copied until a script asks; after that it costs 12 bytes per bin (3KB at the largest window).
-
-The first commit fixes the binding generator. An enum or userdata result returned by reference was copied to Lua after the singleton's semaphore was given, so a getter returning guarded state, as these and `AP_AHRS::get_gyro()` do, raced the thread updating it. The copy now happens while the semaphore is held.
+Nothing is allocated or copied until a script first asks. From then until reboot, the FFT thread copies each axis it analyses, under the FFT's semaphore, into a buffer of three windows' bins (3 KB at window 512). The binding copies them out under the semaphore into Lua scratch memory and builds the table once it is released, so a Lua memory error cannot leave the semaphore held. `AP_GYROFFT_SCRIPTING_ENABLED` compiles it out; it is on where both the FFT and external bindings are built.
 
 Detail for reviewers, not needed to review the change in outline:
-
-- The spectrum is each axis's own FFT, not FFT_NUM_FRAMES's average. The engine averages in one window that the three axes share in turn, so its average mixes them; with FFT_NUM_FRAMES set the engine's own peaks have the same problem, which is left for a separate issue.
-- Not bound: the signal to noise getter, as the FFT stores SNR in its own peak order rather than the tracked one, and the weighted centre frequency, whose fallback reads the motors' throttle on the main thread.
-- A failed allocation warns once and is not retried until a reboot, rather than calling calloc on every script call.
+- The first user is an applet that searches a hover's spectra for a resonance clear of the motor bands and places a static notch on it; it is not part of this PR.
+- `analysis_enabled` is a generated method partly because the generator only emits `check_AP_GyroFFT`, which the manual binding uses, for a singleton with at least one generated method.
+- The engine's running average can round a quiet bin a hair below zero; the copy clamps at zero, as a power is never negative.
+- `sitl_periph_PPP` enables Lua but does not link AP_GyroFFT, so the FFT is turned off there, as ChibiOS periph builds already do.

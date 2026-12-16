@@ -1,44 +1,104 @@
-# Lua access to the gyro FFT's peaks and spectrum (AP_GyroFFT, AP_Scripting)
+# Lua access to the gyro FFT's spectrum (AP_GyroFFT, AP_Scripting)
 
-Not a PR yet: on Andy's instruction it is not opened yet, and it goes onto
-the SFD beta as a topup to be tested. Branch `pr-fft-lua` off master `b8362e4470` (2026-12-15),
-reviewed at pre-squash head `fe65852eb6` (backup branch
-`pre-squash/pr-fft-lua-20261215`), squashed 2026-12-16 to `a93d1e8d73`,
-six commits, tree identical.
+Not a PR yet: on Andy's instruction it is not opened yet. Branch
+`pr-fft-spectrum-v2` stacks on `pending-fft-axis-average`
+(`pr-fft-axis-average`), five commits, head `0df1d8188c`; pre-review
+branch kept as `pre-review/pr-fft-spectrum-v2-20261216`. The binding generator fix that
+was its first commit is now `pending-scripting-copy-result`. The first
+design (`pr-fft-lua`, peaks and spectrum, on the SFD beta as topup2) is
+recorded below as history.
 
 ## Status (one line)
 
-Two full `/pr-review` rounds and a quick third, 2026-12-15: round 1
-REQUEST CHANGES (17 findings), all fixed or answered; round 2 found the
-commit order, a truncated test field and an untested power path, all
-fixed; round 3 docs and a Lua scratch allocation, fixed. Waiting on a
-squash, the SFD beta topup and a flight.
+2026-12-16: cut to the spectrum alone and moved onto the engine fix.
+The review of the cut-down version (`pr-fft-spectrum`) found its own
+running sum shared by every script and consumed by whichever read first,
+and a test that did not prove averaging; Andy chose the engine fix, so
+the binding now copies the engine's per-axis average without consuming
+it. One full `/pr-review` of the rebuilt pair, every finding fixed or
+answered below. Unflown.
 
 ## What it does
 
-- `fft` binds AP_GyroFFT's per-axis results under its semaphore:
-  `analysis_enabled`, `get_num_tracked_peaks(axis)`, and per peak (0 the
-  centre, 1 and 2 the shoulders, numbered by strength as in FTN2)
-  `get_noise_center_freq_hz`, `get_center_freq_energy`,
-  `get_noise_center_bandwidth_hz`, plus `get_raw_noise_harmonic_fit`.
-- `fft:get_spectrum(axis)` returns a table of bin powers from FFT_MINHZ
-  to FFT_MAXHZ (below Nyquist), the first bin's frequency, the bin width
-  and the time of the FFT, or nil.
-- The FFT thread copies the axis it has just analysed into a buffer the
-  first `get_spectrum()` allocates (3 x bin count floats, 3 KB at window
-  512). Before that it does nothing. The copy is the axis's own single
-  FFT, scaled for the window as the engine scales it without averaging.
-- `AP_GYROFFT_SCRIPTING_ENABLED` (new `AP_GyroFFT_config.h`, build option
-  `SCRIPTING_BINDING_GYROFFT`) compiles it out; on by default where both
-  `HAL_GYROFFT_ENABLED` and `AP_EXTERNAL_BINDING_ENABLED` are, and an
-  `#error` if forced on without the FFT.
-- First commit: the binding generator copied an enum or userdata result
-  through a const reference after giving the singleton's semaphore. It now
-  copies while the semaphore is held. Unit test
-  `test_result_copied_inside_semaphore`, which fails with the change
-  reverted.
+- `fft:get_spectrum(axis)` returns a table of the power in each bin from
+  FFT_MINHZ to FFT_MAXHZ (below Nyquist), the first bin's frequency, the
+  bin width, when it was produced and a count of spectra since a script
+  first asked. It is the spectrum the FFT finds its peaks in: with
+  FFT_NUM_FRAMES set, that axis's mean of its last frames. Reading does
+  not consume it. `fft:analysis_enabled()` is bound too.
+- Nothing is allocated or copied until a script first asks; then the FFT
+  thread copies each axis it analyses under the FFT semaphore into 3 x
+  bin count floats (3 KB at window 512) until reboot, clamped at zero.
+- `AP_GYROFFT_SCRIPTING_ENABLED` (`AP_GyroFFT_config.h`, build option
+  `SCRIPTING_BINDING_GYROFFT`) compiles it out; on where both the FFT and
+  external bindings are, with an `#error` if forced on without them.
 
-## Evidence (tier 2, SITL, 2026-12-15)
+## Evidence (tier 2, SITL, 2026-12-16)
+
+- FFTScripting, tones of 250, 187.5 and 312.5 Hz on roll, pitch and yaw
+  (bins 32, 24, 40), legs FFT_NUM_FRAMES 0 and 8: every report on its
+  own tone, 1.5e3-2.0e4 times the next peak, power 1.9e4 in both legs,
+  at most 34 ms old, 31-32 new spectra a report, a second read the same.
+  How much a floor bin changes between reports, |new - old| / (new +
+  old), median over bins and reports: 0.47-0.51 for one FFT (0.5 in
+  theory: the ratio of two exponentials is uniform) and 0.20-0.24 for
+  the mean of 8 (0.22 simulated). Threshold at the midpoint, 0.36.
+- Broken on purpose, it fails: copy of the latest frame (tone power
+  1.9e4 against 3.9e7); a read that consumes (second read differs); a
+  copy frozen after 100 frames; a count that does not count; a count
+  that is a clock (983-1024 a report); the axes sharing one average.
+- Before the threshold moved to the midpoint, a first run at
+  FFT_NUM_FRAMES 4 read 0.34-0.36 against 0.4, too close; 8 frames read
+  0.21-0.25. The spread of the floor across bins was tried first and
+  dropped: roll's floor has a fixed shape (spread 1.8 both ways).
+- Builds: every commit SITL copter and sitl_periph_PPP; binding off; FFT
+  off; forced on stops at the `#error`; plane; docs check; Lua language
+  check and luacheck clean.
+- MatekH743 copter: +936 bytes on the engine fix, +1360 against master.
+- The SFD static notch tuner applet passes its SITL test on this branch
+  and on the beta's older binding.
+
+## Review (2026-12-16)
+
+Claude reviewers on the AP_GyroFFT and binding commits and on the whole
+diff, a Codex cold read. No must-fix.
+
+| Finding | Disposition |
+|---|---|
+| Comments long and repeated across the .cpp, the binding and docs.lua | Trimmed; the binding's is one line |
+| Tools commit (feature symbol) ahead of the commit that calls it | Moved after the binding |
+| Count documented as "produced"; it counts copies since a script asked | Docs say so |
+| `get_integer()` narrowed implicitly | `static_cast<uint8_t>` |
+| Buffer passed as a parameter as well as held as a member | The copy reads the member under the semaphore |
+| Floor-change threshold 0.4 too close to one FFT's 1st percentile (about 0.415 for SITL's floor) | Midpoint of 0.5 and 0.22 |
+| Non-consuming reads untested | Script reads roll twice and reports; test fails on a mismatch |
+| 5 reports accepted where the derivation assumed 10 | At least 8 |
+| Frozen spectrum passed; clock as count passed; median hid axis mix-ups | Floor change above 0.1; new spectra at most 3x the FFT's rate; every report within a bin of its tone |
+| Running average can round a quiet bin below zero (Codex) | Copy clamps at zero |
+| Pre- or post-filter not said | Docs |
+| Test setup copied from the engine PR's test | `set_gyro_fft_tones()` |
+| Nothing in the PR uses the API but the test | The PR says what does; no example added |
+| Copy runs until reboot once asked | Stated; freeing it would need state for little gain |
+| Lua scratch is a full window's bins even for a narrow band | Left: one allocation a call, collected |
+| `analysis_enabled()` read at boot while `init()` sets its flags | As before: set once, `_state` first |
+
+Codex audit of the fixes: 12 of 16 CLOSED. PARTIAL: the .cpp comment
+still repeated docs.lua (trimmed further); the re-read could pass
+without ever seeing the same count twice, and an older count read as
+"ok" (now "ok" needs the same count and bins and the test waits for
+one, "newer" is ignored, anything else fails: 104 of 104 re-reads
+were the same count); the report minimum is 8 not 10 (kept: the
+midpoint threshold has margin at 8). OPEN: nil-able returns for LuaLS,
+refuted by running the language check (clean). New, fixed: negative
+counts or ages fell out of the regex unread (now parsed and bounded);
+the peak ratio was checked as a median (now every report; lowest 805
+against 100); the docs said "after the filters" where the tap is
+after the notches that do not follow the FFT, and promised a mean
+even when averaging could not be allocated.
+
+## The first design (2026-12-15), superseded
+
+### Evidence for the first design (tier 2, SITL, 2026-12-15)
 
 Rounds 1-2 on the pre-squash head `ccf8a01a97`; FFTScripting and the docs
 check re-run on `fe65852eb6`, whose tree the squashed `a93d1e8d73` matches.
@@ -67,9 +127,9 @@ check re-run on `fe65852eb6`, whose tree the squashed `a93d1e8d73` matches.
 - Docs regenerated from code match `docs.lua`; luacheck and flake8 clean;
   generator tests 7/7.
 
-## Review rounds
+### Review rounds of the first design
 
-### Round 1 (5 Claude reviewers, 5 Codex cold reads), REQUEST CHANGES
+#### Round 1 (5 Claude reviewers, 5 Codex cold reads), REQUEST CHANGES
 
 | # | Finding | Disposition |
 |---|---|---|
@@ -96,7 +156,7 @@ Codex's "boot race" (scripting reads `_state` before init) was refuted:
 indexing was dismissed as project practice. The round-2 audit found
 1-15 and 17 CLOSED, 16 PARTIAL (the kept one-bin tolerance, above).
 
-### Round 2 (Claude reviewer on the fix commits, Codex cold read and audit)
+#### Round 2 (Claude reviewer on the fix commits, Codex cold read and audit)
 
 | Finding | Disposition |
 |---|---|
@@ -112,7 +172,7 @@ indexing was dismissed as project practice. The round-2 audit found
 | A failed allocation is never retried | Declined: retrying meant calloc on every call (round 1 #13); documented "until a reboot" |
 | `analysis_enabled()` read from Lua while `init()` sets the flags without the lock | Declined: set once at boot, before which Lua reads false; `_state` is set first |
 
-### Round 3 (Codex cold read of the round-2 fixups), quick
+#### Round 3 (Codex cold read of the round-2 fixups), quick
 
 | Finding | Disposition |
 |---|---|
@@ -129,13 +189,14 @@ indexing was dismissed as project practice. The round-2 audit found
 | Power compared on one sample a flight; tone amplitude follows throttle | Declined: measured 1.00 between the flights; 2x allows a 41% amplitude change; leg 0 is the engine's own scaled bins |
 | ReplayGyroFFT example cannot build on sitl_periph_PPP | Declined: CI builds only `bin/AP_Periph` there, and sitl_periph_universal already turns the FFT off |
 
-## Pre-existing, found by the reviews, not fixed here
+### Pre-existing, found by those reviews
 
 - `_thread_state` is copied to `_global_state` under `_sem`, but the FFT
   thread writes `_thread_state._health` / `_health_ms` outside it: a torn
   copy is possible.
 - The engine's sliding window is shared by the three axes and sums S-1
   frames, not S, so with FFT_NUM_FRAMES set its own peaks mix the axes.
+  Fixed by `pending-fft-axis-average`, with the notch-tune averaging.
 - `_missed_cycles` is uint8 and incremented on every miss: after 256
   misses it wraps and a lost peak is carried again for five frames.
 - With FFT_MINHZ above FFT_MAXHZ's bin, `fft_analyse()` can wrap its
@@ -148,15 +209,14 @@ indexing was dismissed as project practice. The round-2 audit found
 ## Reproduce
 
 ```
-git checkout pr-fft-lua
+git checkout pr-fft-spectrum-v2
 ./waf configure --board sitl && ./waf copter
 Tools/autotest/autotest.py test.Copter.FFTScripting
-cd libraries/AP_Scripting/generator && python3 tests/test_generator.py
 ```
 
-To break it: in `AP_GyroFFT::publish_spectrum` copy
-`_state->get_freq_bin(i)` instead (mixed axes), or set `window_scale` to
-1.0f (scaling); FFTScripting fails both.
+To break it, in `AP_GyroFFT::copy_script_spectrum()` copy
+`_state->_freq_bins[i]` (latest frame) or stop counting
+`_script_frames`; FFTScripting fails both.
 
 ## PR body draft
 
