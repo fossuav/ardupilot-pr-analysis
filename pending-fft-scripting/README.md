@@ -196,7 +196,7 @@ indexing was dismissed as project practice. The round-2 audit found
   copy is possible.
 - The engine's sliding window is shared by the three axes and sums S-1
   frames, not S, so with FFT_NUM_FRAMES set its own peaks mix the axes.
-  Fixed by `pending-fft-axis-average`, with the notch-tune averaging.
+  Fixed by #35719, with the notch-tune averaging.
 - `_missed_cycles` is uint8 and incremented on every miss: after 256
   misses it wraps and a lost peak is carried again for five frames.
 - With FFT_MINHZ above FFT_MAXHZ's bin, `fft_analyse()` can wrap its
