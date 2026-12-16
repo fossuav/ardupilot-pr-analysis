@@ -2,8 +2,8 @@
 
 Opened as a draft 2026-12-16 from `andyp1per:pr-fft-axis-average`, off
 master `b8362e4470`, at `85e1facefa` (seven commits); reworked the same
-day on Andy's comments to six commits, local head `6841bc7fbe`, waiting
-on a force push. `pending-fft-scripting` stacks on it. Earlier heads are
+day on Andy's comments to six commits and force-pushed as `6841bc7fbe`
+(leased to `85e1facefa`), body updated. `pending-fft-scripting` stacks on it. Earlier heads are
 kept as `pre-review/` and `pre-redesign/pr-fft-axis-average-20261216`.
 
 ## Status (one line)
@@ -24,7 +24,14 @@ per axis in its constructor (`NUM_AXES`, as AP_HAL cannot see
 `XYZ_AXIS_COUNT`) and AP_GyroFFT calls `select_axis()`;
 `set_num_signals()`, its reallocation and the signal count are gone, and
 so is the notch-tune commit, leaving master's tune code untouched.
-+424 B became +196 B.
++424 B became +196 B. Asked whether it fixes a real bug: #20296 (2022,
+which added the window) means a Welch average of the last N frames of
+one signal ("x is the number of frames to average over"; the self-test
+feeds N frames "to not bias the result"), so both the N-1 window and the
+blended axes are bugs against it; but with the same motor noise on
+every axis the blend was close to each axis's own, so the body now says
+the main change for most users is the lag, and where the axes differ
+it matters.
 
 ## What it does
 

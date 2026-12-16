@@ -29,7 +29,7 @@ With `FFT_NUM_FRAMES` set, users will see:
 - averaged powers (FTN2 `En*`) rise by N/(N-1);
 - the averaging memory triples, to about 4 KB at window 128 and 4 frames, 28 KB at 512 and 8. If it cannot be allocated, averaging is turned off with a warning.
 
-The default, 0, is unchanged.
+The default, 0, is unchanged. Where the noise is the same on every axis, as motor noise usually is, the old blended average was already close to each axis's own, so for most users what changes is the lag. It matters most where the axes differ: a frame resonance on one axis, yaw, or `FFT_HMNC_PEAK` 4 and 5, which pick roll or pitch alone.
 
 Detail for reviewers, not needed to review the change in outline:
 - The FFT state allocates a window and an average for each of the three axes where it allocated the one before, and AP_GyroFFT calls `select_axis()` before each frame, so no HAL backend changes. If either cannot be allocated, both are freed and averaging is off.
