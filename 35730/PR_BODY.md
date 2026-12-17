@@ -31,7 +31,7 @@ A VTX controlled over CRSF has not been tested on hardware.
 | Copter flash, against master | MatekF405 | Durandal |
 |---|---|---|
 | #35191 | +2484 | +2116 |
-| this PR | +776 | +660 |
+| this PR | +756 | +640 |
 
 ### Description
 
@@ -123,5 +123,3 @@ Not changed here:
 - Two transports controlling one VTX is what VTX_TYPES is for, and only CRSF with SmartAudio or Tramp is handled.
 - A power level above the four that SmartAudio 2.0 has, selected with the VTX's button, is not recognised and the power shown is the last one known.
 - The SmartAudio baud rate is still changed while a VTX does not answer. The AKK was usually on its settings within 1s of being powered up again, but it took up to 21s.
-
-

@@ -1,7 +1,7 @@
 # PR #35730 - Work out what a VTX needs in one place (AP_VideoTX, AP_RCTelemetry, AP_MSP, AP_RCProtocol)
 
 Opened 2026-12-17 from `andyp1per:pr-vtx-sticky-changes`, off master
-`209b64a354`. Head `28ba41a746`, 17 commits. A smaller alternative to
+`209b64a354`. Head `a16a53ba15`, 19 commits. A smaller alternative to
 #35191 (j-w9, head `36f307db8a`), whose branch it started from and whose
 tests it builds on. `PR_BODY.md` is the description, `COMMENT.md` the
 comment left on #35191.
@@ -13,9 +13,10 @@ comment left on #35191.
 
 ## Status (one line)
 
-Open; bench tested with a Tramp and a SmartAudio VTX, not with one that is
-controlled over CRSF, and not flown. CI not finished on this head; on
-`b449f06d3c` all 114 jobs passed.
+Open; bench tested with a Tramp and a SmartAudio VTX at `28ba41a746`, not
+with one that is controlled over CRSF, and not flown. The review bot gave
+COMMENT on `28ba41a746`, where all 115 checks passed. CI not finished on
+`a16a53ba15`.
 
 ## Why #35191 was redesigned
 
@@ -44,6 +45,7 @@ one outside a Tramp VTX's range.
 | #35191 at `36f307db8a` (its CI size table) | +2484 | +2116 |
 | `b449f06d3c`, before the bench | +536 | +432 |
 | `28ba41a746` | +776 | +660 |
+| `a16a53ba15` | +756 | +640 |
 
 `AP_VideoTX`, `AP_SmartAudio` and `AP_Tramp` are embedded in `AP_Vehicle`.
 If together they grow, members of `Copter` move past the short instruction
@@ -177,6 +179,19 @@ From independent local reviews, so that they are not worked out again:
 
 The last local review of the code asked for changes. Its Tramp finding was
 fixed in `28ba41a746`, and the rest are in this list.
+
+### AP-Review, 2026-12-17, on `28ba41a746`: COMMENT
+
+Fixed in `5d00bfc492`, after the bench tests, so it has only run in SITL:
+what CRSF had learned of the power levels was kept when SmartAudio took
+over. After a 20dBm report, 200mW was sent as the lowest level.
+`SmartAudioVTXOrCRSF` fails without it. The comment about a VTX moved with
+its button was corrected with it.
+
+Answered and left: a reply clears every unconfirmed change, which the
+settings that follow it put right; two SmartAudio 2.1 levels that are not
+standard; the unlock bit (#35405); short Tramp replies; MSP and SmartAudio
+VTXs together; VTX_POWER written between next_change() and its being read.
 
 ## Decided
 
