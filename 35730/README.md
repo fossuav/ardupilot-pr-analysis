@@ -1,7 +1,7 @@
 # PR #35730 - Work out what a VTX needs in one place (AP_VideoTX, AP_RCTelemetry, AP_MSP, AP_RCProtocol)
 
 Opened 2026-12-17 from `andyp1per:pr-vtx-sticky-changes`, off master
-`209b64a354`. Head `a16a53ba15`, 19 commits. A smaller alternative to
+`209b64a354`. Head `3592a166b8`, 22 commits. A smaller alternative to
 #35191 (j-w9, head `36f307db8a`), whose branch it started from and whose
 tests it builds on. `PR_BODY.md` is the description, `COMMENT.md` the
 comment left on #35191.
@@ -15,7 +15,8 @@ comment left on #35191.
 
 Open; bench tested with a Tramp and a SmartAudio VTX at `28ba41a746`, not
 with one that is controlled over CRSF, and not flown. The review bot gave
-COMMENT on `28ba41a746`. All 115 checks passed there and on `a16a53ba15`.
+COMMENT on `28ba41a746` and `a16a53ba15`. All 115 checks passed on both. CI
+not finished on `3592a166b8`.
 
 ## Why #35191 was redesigned
 
@@ -45,6 +46,7 @@ one outside a Tramp VTX's range.
 | `b449f06d3c`, before the bench | +536 | +432 |
 | `28ba41a746` | +776 | +660 |
 | `a16a53ba15` | +756 | +640 |
+| `3592a166b8` | +736 | +624 |
 
 `AP_VideoTX`, `AP_SmartAudio` and `AP_Tramp` are embedded in `AP_Vehicle`.
 If together they grow, members of `Copter` move past the short instruction
@@ -192,6 +194,19 @@ settings that follow it put right; two SmartAudio 2.1 levels that are not
 standard; the unlock bit (#35405); short Tramp replies; MSP and SmartAudio
 VTXs together; VTX_POWER written between next_change() and its being read.
 
+### AP-Review, 2026-12-17, on `a16a53ba15`: COMMENT
+
+It accepted the answers above. Fixed in `a2042e3b60`, SITL only: after the
+VTX had reported 20 and then 23dBm, a CRSF power of 300mW was sent as level
+15, its highest, as the level was read from the table that the reports
+change. On master only exactly 200mW did that; the rounding widened it.
+CRSF now has its own level for each power. `CRSFVTXPower` fails without it,
+with the VTX at 29dBm. The takeover from CRSF is one write in `55cd50c745`.
+
+Answered and left: two SmartAudio 2.1 powers that are not standard (see
+Decided); powers learned while VTX_ENABLE is 0; settings that were never set
+taken from the first CRSF report, as on master.
+
 ## Decided
 
 - 2026-12-17, Andy: settings the user has not made are stored when the VTX
@@ -208,6 +223,10 @@ VTXs together; VTX_POWER written between next_change() and its being read.
   video.
 - CRSF is never taken to have refused a change: the receiver may answer for a
   VTX that is off, and nothing can be asked that would show a restart.
+- 2026-12-17, Andy: no second custom power slot. A SmartAudio 2.1 VTX that
+  lists two powers that are not standard keeps only the last, so a power
+  below it can be rounded up to it. AP-Review raised it twice as should-fix.
+  Keeping the lowest instead loses the one that the VTX is on.
 
 ## Left
 

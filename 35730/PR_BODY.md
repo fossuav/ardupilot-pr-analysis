@@ -31,7 +31,7 @@ A VTX controlled over CRSF has not been tested on hardware.
 | Copter flash, against master | MatekF405 | Durandal |
 |---|---|---|
 | #35191 | +2484 | +2116 |
-| this PR | +756 | +640 |
+| this PR | +736 | +624 |
 
 ### Description
 
