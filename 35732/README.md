@@ -8,6 +8,29 @@ The pre-squash branch is kept as `pre-squash/pr-fft-gyro-rate-20261217-1439`.
 
 Open, not a draft; flown once (below). CI and the review bot not yet seen.
 
+## Rebased onto #31157 (2026-12-17)
+
+Peter's #31157 (FFT pre-arms: reject FFT_MINHZ at or above FFT_MAXHZ or
+the Nyquist limit, and skip analysis while the configuration is
+invalid) merged to master as `898241a9e0`, and conflicted with this
+branch's `update_parameters()`. Rebased and force-pushed as `600d7f7006`
+(leased on `4736df25dd`; the old head kept locally as
+`pre-rebase/pr-fft-gyro-rate-20261217`):
+- the rate-following block runs first, #31157's parameter read, validity
+  check and clamp after it, so they see the measured rate;
+- this branch's own guard (not taking a rate whose Nyquist cap falls
+  below FFT_MINHZ) is gone: #31157 now marks such a configuration
+  invalid and fails pre-arm, which says why, where the guard kept the
+  old rate silently;
+- #31157's `nyquist_limit_hz()` comment says "its sample rate", not
+  "the configured" one.
+
+Tests on the rebased tree: GyroFFTSampleRate (250.0 Hz on IMU1 at 1030
+Hz and IMU2 at 783 Hz), Copter's six FFT tests, Plane FFTPrearms and
+QuadPlane GyroFFT pass. Two runs failed first with "Did not detect
+reboot": two SITLs run at once in one worktree share its eeprom.bin.
+Run one at a time, both passed.
+
 ## What it does
 
 - AP_GyroFFT took the gyro's sample rate once at boot, before the INS had
