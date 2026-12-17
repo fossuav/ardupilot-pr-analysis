@@ -6,7 +6,7 @@ The pre-squash branch is kept as `pre-squash/pr-fft-gyro-rate-20261217-1439`.
 
 ## Status (one line)
 
-Open, not a draft; unflown. CI and the review bot not yet seen.
+Open, not a draft; flown once (below). CI and the review bot not yet seen.
 
 ## What it does
 
@@ -80,3 +80,15 @@ Found and not fixed here (master too): FFT_MINHZ set above FFT_MAXHZ
 reverses the bin range, and `DSP::step_cmplx_mag()` stores the negative
 length in a uint16_t, so `find_peaks()` reads and writes past its
 buffers. A parameter-reachable memory bug for its own PR.
+
+## Flight (tier 1, 2026-12-17)
+
+The same 6-inch quad as the motivation, on a 4.7 beta that carries this
+branch's six commits, armed 92 s after boot. Its "FFT: calibrated" message
+read 4.0KHz/4.0Hz/93.8Hz, against 4.0KHz/3.9Hz/93.8Hz before. The middle
+figure is half the bin width, the rate over 1024 at window 512: 3.9 Hz is
+the nominal 4000 Hz, and 4.0 Hz needs at least about 4045 Hz, against the
+4059 Hz the INS measured. The message prints at the self-test, early after
+boot, so it shows the rate the FFT had taken by then; nothing logged the
+rate it held at arming. No notch followed the FFT on this flight.
+
