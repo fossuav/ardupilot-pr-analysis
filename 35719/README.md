@@ -33,6 +33,10 @@ every axis the blend was close to each axis's own, so the body now says
 the main change for most users is the lag, and where the axes differ
 it matters.
 
+2026-12-17: flown, with averaging on, on the 4.7 beta that carries it
+(tier 1, below): the flight the draft was waiting for. Leaving draft is
+Andy's call.
+
 ## What it does
 
 - The gyro FFT analyses roll, pitch and yaw in turn through one FFT
@@ -162,6 +166,28 @@ the estimator) would be a separate PR.
 The branch is carried, with the Lua spectrum on it, on a 4.7 beta as a
 topup (every library file as here; 4.7 needs only its scripting define).
 Not flown yet; the planned flight sets FFT_NUM_FRAMES 8 on a 4 kHz gyro.
+
+## Flight (tier 1, 2026-12-17)
+
+One hover, 62 s in ALT_HOLD, on the 4.7 beta topup that carries this
+branch (`SmallFastDrone V4.7.4-beta1 (28dfb397)`). Every library file
+is as on this branch. The log is log16, STAT_BOOTCNT 537. The vehicle
+was a 6-inch 6S quad with a 4 kHz gyro (INS_GYRO_RATE 2), FFT_NUM_FRAMES
+3, FFT_WINDOW_SIZE 512 (7.8 Hz bins), FFT_OPTIONS 0 and 20-248 Hz. The
+static notch applet had set the FFT up and read its per-axis spectra
+through the stacked Lua binding.
+
+- The self-test passed: the copter armed with ARMING_SKIPCHK 0, and a
+  failed self-test blocks arming. This agrees with the model above,
+  whose worst error at 4 kHz is 2.56 Hz against a 3.91 Hz tolerance.
+  The 1 kHz failure is untouched by this flight.
+- The averaged peak followed the motors. Over 11-70 s, FTN1.PkAvg had
+  a median of 132 Hz (p5-p95 113-144 Hz), against a fundamental of
+  132-141 Hz from the four motors' mean ESC RPM. The per-axis SNR
+  medians were 26.6, 26.3 and 28.8 dB.
+- Nothing followed the FFT in this flight: the harmonic notch was on
+  ESC RPM and the static notch was fixed. So the flight exercises the
+  average, the self-test and the binding, not a notch fed by the FFT.
 
 ## Reproduce
 
