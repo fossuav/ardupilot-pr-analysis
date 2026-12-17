@@ -15,8 +15,7 @@ comment left on #35191.
 
 Open; bench tested with a Tramp and a SmartAudio VTX at `28ba41a746`, not
 with one that is controlled over CRSF, and not flown. The review bot gave
-COMMENT on `28ba41a746`, where all 115 checks passed. CI not finished on
-`a16a53ba15`.
+COMMENT on `28ba41a746`. All 115 checks passed there and on `a16a53ba15`.
 
 ## Why #35191 was redesigned
 
