@@ -114,6 +114,18 @@ whenever the numbers below are taken.
   option, 1.04 without; max 1.33 and 1.36), but neither is the flight, so
   these are indicative only.
 
+- Log 26 (3408138/131): log 25's flight again with the GPS at 10 Hz
+  (`GPS1_RATE_MS` 100), 170 s of ACRO at up to 28.3 m/s and 5.45 g. It
+  replays to float rounding, so it gives the comparison log 25 cannot.
+  Replay without the option: the GPS lane's `XKF4.SV` p99 0.97 and max
+  1.19, against 0.86 and 1.14 as flown; the glitch flag up 12.7 % of the
+  flight either way, as it comes from `GPA.SAcc`. At 10 Hz SAcc was over
+  1.5 m/s for 2.7 % of the ACRO's samples against log 25's 5.3 % at 5 Hz,
+  but the GPS still lagged the EKF by 0.20 s against 0.22. The EKF's bad
+  IMU data test held the GPS lane's vertical velocity on GPS for spells
+  of 10-15 s in the ACRO with the option and without it, so not the
+  option's (`XKF3.IVD` reads exactly 0 while it does).
+
 ## Design (at `30dad5fa97`, 2026-12-12)
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
