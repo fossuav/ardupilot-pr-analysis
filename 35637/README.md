@@ -377,3 +377,12 @@ the option by its old name.
   newest sample's `have_vz` and fused from the delayed sample, so a
   placeholder is fused for one buffer delay after a receiver starts
   reporting it.
+
+## 2026-12-18: carried on alpha3-auto-acro for flight
+
+Cherry-picked cleanly onto `alpha3-auto-acro` (`ba40a91cab`, the restacked
+alpha3 with the AutoAcro guided-control commits) with the other of #35637
+and #35649, and pushed as `8346ad8e55`. On that base RPI_UAVFC Copter
+builds with no warnings and SITL's `AbsorbFastYawCorrections` and
+`Replay` (with its `GPSHighGDeweight` case) pass. Not flown yet: the flight
+sets `EK3_OPTIONS` and `FLIGHT_OPTIONS` bit 4 (16).
