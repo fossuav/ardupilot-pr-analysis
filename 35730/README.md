@@ -15,8 +15,8 @@ comment left on #35191.
 
 Open; bench tested with a Tramp and a SmartAudio VTX at `28ba41a746`, not
 with one that is controlled over CRSF, and not flown. The review bot gave
-COMMENT on `28ba41a746` and `a16a53ba15`. All 115 checks passed on both. CI
-not finished on `3592a166b8`.
+COMMENT on `28ba41a746`, `a16a53ba15` and `3592a166b8`, nothing left that it
+calls should-fix. All 115 checks passed on all three.
 
 ## Why #35191 was redesigned
 
@@ -207,6 +207,23 @@ Answered and left: two SmartAudio 2.1 powers that are not standard (see
 Decided); powers learned while VTX_ENABLE is 0; settings that were never set
 taken from the first CRSF report, as on master.
 
+### AP-Review, 2026-12-18, on `3592a166b8`: COMMENT
+
+It accepted the answers above, and found nothing that it calls should-fix.
+Left, on Andy's word that CRSF VTX control is all but deprecated by TBS, so
+it is only kept from getting worse than master:
+
+- Low: CRSF level 1 is both 100 and 200mW, and level 2 both 400 and 500mW.
+  On a VTX that only takes levels, 150 or 450mW is sent for ever once it
+  reports the other power. Master does that for exactly 100 and 400mW and
+  sends nothing for 150 or 450, so this is the same fault on two more
+  values. Fixing it needs what CRSF levels mean settled, and the code does
+  not agree with itself on that (`process_vtx_frame()` against the
+  `VTXFrame` comment).
+- Minor: a CRSF report in the few instructions between the table reset and
+  the store at a takeover. Master lets both transports in at all times.
+- Minor: CRSF saves its rounded power to VTX_POWER, as master does.
+
 ## Decided
 
 - 2026-12-17, Andy: settings the user has not made are stored when the VTX
@@ -223,6 +240,8 @@ taken from the first CRSF report, as on master.
   video.
 - CRSF is never taken to have refused a change: the receiver may answer for a
   VTX that is off, and nothing can be asked that would show a restart.
+- 2026-12-18, Andy: CRSF VTX control is all but deprecated by TBS. Keep it
+  from getting worse than master, and no more.
 - 2026-12-17, Andy: no second custom power slot. A SmartAudio 2.1 VTX that
   lists two powers that are not standard keeps only the last, so a power
   below it can be rounded up to it. AP-Review raised it twice as should-fix.
