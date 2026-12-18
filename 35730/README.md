@@ -16,8 +16,9 @@ comment left on #35191.
 
 Open; bench tested with a Tramp and a SmartAudio VTX at `28ba41a746`, not
 with one that is controlled over CRSF, and not flown. The review bot gave
-COMMENT on `28ba41a746`, `a16a53ba15` and `3592a166b8`, nothing left that it
-calls should-fix. All 115 checks passed on all three.
+COMMENT on `28ba41a746`, `a16a53ba15`, `3592a166b8` and `985eb09f01`,
+nothing left that it calls should-fix. All 115 checks passed on the first
+three.
 
 ## Why #35191 was redesigned
 
@@ -224,6 +225,18 @@ it is only kept from getting worse than master:
 - Minor: a CRSF report in the few instructions between the table reset and
   the store at a takeover. Master lets both transports in at all times.
 - Minor: CRSF saves its rounded power to VTX_POWER, as master does.
+
+### AP-Review, 2026-12-18, on `985eb09f01`: COMMENT
+
+The squash, with the same tree. Left on Andy's word, not worth fixing
+(inspection only, not run):
+
+- Low: a VTX that refused pit mode 60 times and then takes it without
+  answering, as pit mode is turned off, is not sent the exit until its
+  status shows pit mode: Tramp asks every second, SmartAudio while one is
+  due. The suggested fix is to persist while the OPTIONS bit is unconfirmed.
+- Minor: with the channel and pit mode both refused and only the status
+  after each pit command lost, the channel is resent with no warning.
 
 ## Decided
 
