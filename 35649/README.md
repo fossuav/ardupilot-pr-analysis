@@ -80,6 +80,9 @@ from the yaw shaping still slowing a stick turn (hence the 3 s hold).
   lag (+8.2 deg mean) and the pivot loop's settle (-1 deg in 0.29 s)
   match logs 31-32's (+8.8/+8.0, -2/-3 in 0.30 s), which flew without it.
 
+Posted on the PR on 2026-12-18 (issuecomment-7843213513), with "Tested on
+hardware" ticked and a testing line for these flights.
+
 ## Open
 
 - A take-off that gives it something to absorb: hands off yaw for 15 s
