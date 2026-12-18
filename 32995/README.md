@@ -2,6 +2,12 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-18, night, fold pushed:** force-pushed to `davidbuzz` as `6cb59e9979`
+over `434ef2238d`, the lease pinned to the old head, with Andy's grant; GitHub
+reads 99 commits at that head. The description's "is 100 after review" now
+reads 99. alpha3 still carries `434ef2238d` and its two bumps until its next
+restack.
+
 **2026-12-18, night, fold prepared, not pushed:** local branch
 `fold/32995-20261218` in the RP2350 repository, head `6cb59e9979`, 99 commits
 on master `b8362e4470`, with the tree of the PR's head `434ef2238d` (102). The
@@ -987,9 +993,9 @@ commits used to make.
 
 ## Status (one line)
 
-2026-12-18, night: a fold to 99 commits prepared as local
-`fold/32995-20261218` (`6cb59e9979`, same tree), the two pin bumps into #1 and
-the half-duplex echo window into #45, all builds clean; not pushed.
+2026-12-18, night: folded to 99 commits and pushed as `6cb59e9979`, same tree
+as `434ef2238d`: the two pin bumps into #1 and the half-duplex echo window into
+#45, 112 builds clean. alpha3 to be restacked on it.
 
 2026-12-18: head unchanged at `434ef2238d`; flown again in alpha3, logs
 34-35 on `alpha3-auto-acro` `8346ad8e55`: the PIO OSD's first flights, the
