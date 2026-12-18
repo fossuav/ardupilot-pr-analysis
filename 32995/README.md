@@ -25,6 +25,42 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-18, evening, where the OSD investigation stands** (for picking it up
+elsewhere). From the code, `AP_OSD_pico.cpp` and `rp2350/pio/osd_tx.pio`, not
+yet tested:
+
+- Ruled out: a late start (both threads in `STAK` from log 2.0 s, the screen
+  drawn into the buffer every 100 ms) and a script holding the OSD (`osd:`
+  calls stop AP_OSD drawing until 2 s after the last; none of the three logged
+  scripts, `autoacro.lua`, `autoacro_menu.lua` and `LED_roll_cycle.lua`, nor
+  the AutoAcro modules, call it).
+- Lead 1, the standard. `start_scanout()` counts fields for 400 ms and stays
+  PAL if it sees fewer than 8; `check_standard()`, every second while
+  disarmed, switches only after two windows of at least 40 fields a second
+  that read the other standard (split at 55). If PAL timing on this NTSC
+  camera raised field flags at a PAL-like rate it would never switch. Against
+  it: the PAL program's `wait_next_hsync` jumps to `start` on a broad
+  vertical pulse, which should re-lock it on every NTSC field. Nothing reports
+  the init count to the log or a switch at all; the init count goes to
+  `hal.console` only ("OSD: pico ... fields in 400ms").
+- Lead 2, the pixel stream's phase. The program pulls with `pull noblock`,
+  which on an empty FIFO copies X instead of stalling, so late data goes out
+  on later lines, lower on screen. `block_complete()` detects that by
+  `FDEBUG.TXSTALL`, which the RP2040 datasheet sets only for a blocking pull
+  or autopull; the driver's comments say it stalls every field. Check the
+  RP2350 datasheet, or measure.
+- The roll: after it appeared the overlay climbed about 2 lines a field, not
+  the fifth of a screen a field a 50 Hz against 60 Hz mismatch would give.
+- Instrument: `AP_RP2350_DEBUG_REPORT_ENABLED` 1 sends "OSD: fields= late=
+  blank= desync=" every 10 s once any field has been seen, so silence means no
+  sync at all. Planned for the bench, on a scratch branch only: that, plus a
+  message with the init count and one when the standard switches; bench boots
+  with the camera and goggles, timing the OSD from power-on.
+- Data: logs 34 and 35 (`STAT_BOOTCNT` 113 and 114) and the goggles' DVR
+  recording of log 35, `VID_8571.TS` (538 MB, 215 s at 59.94 fps), are with
+  Andy, not in this repository. Frame-by-frame view of the roll: video 55.9-56.9
+  s (`-ss 55.9 -t 1.0`, every frame tiled); video time = log time + 4.9 s.
+
 **2026-12-18, flights:** this head flew again, as alpha3 `4c6bce5909` (which
 carries `434ef2238d` and ChibiOS pin `6d91505ce6`) inside `alpha3-auto-acro`
 `8346ad8e55`, which adds the AutoAcro commits, #35637 and #35649
