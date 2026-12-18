@@ -60,6 +60,28 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-18, night, the scan-out on the bench (COM15):** `alpha3-auto-acro`
+`8346ad8e55` built with `AP_RP2350_DEBUG_REPORT_ENABLED` 1 and a scratch report
+of the standard, the 400 ms init count, `check_standard()`'s last window, the
+switches and the first field (`scratch/osd-sync-debug`, local only), with
+`OSD_TYPE` 6, the bench's NTSC camera and its VTX on F7 in pit mode, Andy
+watching the goggles:
+
+| Start | Scan-out | Goggles |
+|---|---|---|
+| Soft reboot, camera running | `init=23`, NTSC from init, no switch, 601 fields in 10 s, late 0 | locked |
+| Camera plugged in 200 s after a boot without it | PAL from init (`init=0`); fields at 60 a second, 173 late blocks in PAL; switched to NTSC at 210.4 s, about 3 s after the first fields | the picture at once, then the OSD rolled in from the bottom a few seconds later |
+| Cold start, board and camera from the battery together | `init=23`, NTSC from init, no switch | locked straight away |
+
+So the roll-in log 35's video shows is the PAL-to-NTSC switch, and with this
+camera the switch comes 3 s after its fields do, not 52 s. Lead 1 holds as
+the mechanism; what delayed it on the quad is not reproduced here. Left: the
+quad's own camera (a slower start than the 400 ms count, or under 40 clean
+fields a second while it starts, either of which `check_standard()` waits
+through) and arming (`check_standard()` does not run armed). The test is the
+same build on the quad itself, powered as for a flight; and whether log 35
+was armed before 51.75 s.
+
 **2026-12-18, evening, where the OSD investigation stands** (for picking it up
 elsewhere). From the code, `AP_OSD_pico.cpp` and `rp2350/pio/osd_tx.pio`, not
 yet tested:
