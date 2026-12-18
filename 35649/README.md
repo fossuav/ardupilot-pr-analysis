@@ -115,4 +115,6 @@ stored while a build ignored it becomes live with this PR.
   targets, as a script does through `set_target_rate_and_throttle`". The
   commit message still leaves it out.
 - `LOG_BITMASK` bit 0 for `ANG` at the loop rate, so the measure above is
-  not limited by 10 Hz `ATT`.
+  not limited by 10 Hz `ATT`. Not on the RP2350 quad (Andy, 2026-12-18): its
+  microSD's SPI path is too slow for fast attitude logging, so the Guided
+  measurement flies on a different quad.
