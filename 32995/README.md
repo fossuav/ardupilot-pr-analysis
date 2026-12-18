@@ -2,6 +2,29 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-18, flights:** this head flew again, as alpha3 `4c6bce5909` (which
+carries `434ef2238d` and ChibiOS pin `6d91505ce6`) inside `alpha3-auto-acro`
+`8346ad8e55`, which adds the AutoAcro commits, #35637 and `FLIGHT_OPTIONS`
+bit 4. Logs 34 and 35 (`STAT_BOOTCNT` 113 and 114): three Loiter flights,
+the first to 14 m/s, then AutoAcro's display to its 13th move. The quad now
+carries analog video, so these are the first flights of the PIO OSD
+(`OSD_TYPE` 6), with SmartAudio on SERIAL4 and RunCam on SERIAL1.
+
+| Check | Result |
+|---|---|
+| PIO OSD | ran through both logs; OSD thread 824 bytes of stack free, `OSD_c1` 796 of 992; the video was lost for a while in log 35, which the log does not mark (Andy has the video) |
+| Core 1 | 66-68% armed, 52% disarmed (45% with MSP DisplayPort on 2026-11-23) |
+| Core 0 | 61% in Loiter, 70-81% in the display; `PM.Load` 32-42% |
+| Rate loop | worst step in flight 0.8-0.9 ms; 2.1-4.3 ms only on the ground at arming and disarm |
+| CRSF, DShot600, logging | link quality 100%, no ESC telemetry errors, no message dropped |
+| XIP hit rate | 84.5-90%, against 88% on 2026-11-23 |
+| Free memory | 33.7-40 KB, flat |
+| SmartAudio on SERIAL4 | with `VTX_OPTIONS` 0 it re-announced the VTX every 2.5 s and re-saved band and channel every second for the first 100 s of log 34 |
+
+So the 2026-12-11 note's "the analog OSD [has] still not run in flight" no
+longer holds; PWM outputs still have not. What is not the port is in
+`Tools/RP2350/HISTORY.md` on the alpha3 branch, 2026-12-18.
+
 **2026-12-15, rebased onto master:** force-pushed as `434ef2238d`, the 102
 commits from `0ed0a32d2b` on `caa5f0d272` cherry-picked onto master
 `b8362e4470` (287 commits on, with #35552-#35554), clean, and all 102
@@ -886,6 +909,10 @@ commits used to make.
   not seen before.
 
 ## Status (one line)
+
+2026-12-18: head unchanged at `434ef2238d`; flown again in alpha3, logs
+34-35 on `alpha3-auto-acro` `8346ad8e55`: the PIO OSD's first flights, the
+port otherwise clean; video lost for a while in log 35, cause not known.
 
 2026-12-11: folded to 100 commits as `9425ed47f6`, same tree as the flown
 `220b33ead4`, every commit pinning #113 `950c2395b`; all builds clean,
