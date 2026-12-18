@@ -2,6 +2,19 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-18, later, the video:** log 35's DVR recording, synced to the log
+at +4.9 s (`tools/video-2026-12-18/`), settles the row above. The picture never
+went: it broke up as weak analog RF does, and the OSD's characters broke up
+with it, so the overlay was not the cause; the worst of it was in a level
+Loiter hover 21 m out and 20-32 m up, not in the figures, and no current spike
+lines up with it. But the PIO OSD itself did not draw for the first 52 s of
+the log, the camera's own overlay showing from power-on, and then appeared all
+at once at log 51.75 s with nothing in the log at that moment. Not explained:
+the scan-out starts in PAL and the camera is NTSC, but `check_standard()`
+should switch it within about 3 s while disarmed. To reproduce on the bench
+with `AP_RP2350_DEBUG_REPORT_ENABLED` 1 (`Tools/RP2350/HISTORY.md` on alpha3,
+2026-12-18, later).
+
 **2026-12-18, flights:** this head flew again, as alpha3 `4c6bce5909` (which
 carries `434ef2238d` and ChibiOS pin `6d91505ce6`) inside `alpha3-auto-acro`
 `8346ad8e55`, which adds the AutoAcro commits, #35637 and #35649
@@ -913,6 +926,9 @@ commits used to make.
 2026-12-18: head unchanged at `434ef2238d`; flown again in alpha3, logs
 34-35 on `alpha3-auto-acro` `8346ad8e55`: the PIO OSD's first flights, the
 port otherwise clean; video lost for a while in log 35, cause not known.
+Later the same day, from the DVR video: the breakup was analog RF, not the
+OSD, but the PIO OSD did not draw for the first 52 s of log 35, not
+explained.
 
 2026-12-11: folded to 100 commits as `9425ed47f6`, same tree as the flown
 `220b33ead4`, every commit pinning #113 `950c2395b`; all builds clean,
