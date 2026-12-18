@@ -11,6 +11,10 @@ optionally deweight GPS velocity at high g` (`EK3_OPTIONS` bit 4,
 the EKF3 GPS high-g deweighting build option` and `autotest: replay GPS
 high-g deweighting through an accel clip`. Not flown with the option on;
 flown with it on 2026-12-18 (logs 34 and 35, below).
+Reworked 2026-12-18 on top of that head, not pushed: the option now widens
+the GPS velocity check by the receiver's speed accuracy while the IMU shows
+a manoeuvre, and the clip stand-down and the AP_DAL commit go ("Widening the
+check by the receiver's speed accuracy instead", below).
 Names before the rename, as the sections below use them:
 `GpsManoeuvreDeweight`, `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`, members
 `gpsManoeuvre*`, `gpsVelObs*` and `lastAccelClip_ms`.
@@ -300,6 +304,177 @@ for 20% or more of the second before.
   logs `UBX1` from `MON-HW`, which the M10 does not send, and master parses
   `MON-RF` but does not request it.
 
+## Widening the check by the receiver's speed accuracy instead (2026-12-18)
+
+The lag went with the installation, not the receiver (above), so a fixed
+0.6 s lag model is wrong for three of the five quads. The receiver's
+reported speed accuracy goes with the lag (+0.42), and the fusion already
+uses it as the GPS velocity noise. The innovation check does not, on
+purpose ("we don't want the acceptance radius to increase with reported
+GPS accuracy"), so a lag the receiver admits is still rejected.
+
+Experiment `01993bdd2a` on branch `ekf3-gps-sacc-check-exp` (diff in
+`tools/sacc_check/exp_master.patch`, ported to the SFD tree by
+`exp_apply_topup7.py`) adds the speed accuracy squared to the check only,
+never the fusion: bit 5 while the lag estimate exceeds 1 m/s (gated), bit 6
+always. Replay A/B (`tools/sacc_check/run.py`, `score.py`) on the 109 logs
+above, four arms each, the logged `EK3_OPTIONS` with the arm's bit:
+
+`EK3_GLITCH_RAD` 0, as flown:
+
+| Quad (logs) | Rejected: off / deweight / gated / always | Worst ratio: off / deweight / gated / always |
+|---|---|---|
+| Mamba-0035, analog (83) | 54 / 19 / 8 / 1 | 5.39 / 4.09 / 3.82 / 3.67 |
+| Mamba-001F, digital (6) | 3 / 0 / 0 / 0 | 1.38 / 0.75 / 0.87 / 0.60 |
+| SmallFastDronev1 (3) | 23 / 23 / 23 / 23 | 2.01 / 1.95 / 2.01 / 2.01 |
+| TBS_LUCID_H7, the throw quad (8) | 34 / 8 / 8 / 4 | 1.86 / 1.78 / 1.40 / 1.40 |
+| RPI_UAVFC, the RP2350 quad (6) | 21 / 4 / 3 / 0 | 15.2 / 1.37 / 1.25 / 0.74 |
+
+At the default `EK3_GLITCH_RAD` 25 the order is the same (off / deweight /
+gated: 46 / 14 / 9, 5 / 0 / 0, 23 / 23 / 23, 51 / 12 / 9, 17 / 2 / 0).
+
+Velocity against a truth from the IMU, drift-corrected to the GPS over
++-4 s (`score_imu.py`), rms all / in the second after a 2 g moment, m/s, at
+`EK3_GLITCH_RAD` 0:
+
+| Quad | off | deweight | gated |
+|---|---|---|---|
+| Mamba-0035 | 2.719 / 4.609 | 2.728 / 4.658 | 2.720 / 4.609 |
+| Mamba-001F | 2.440 / 1.912 | 2.456 / 1.994 | 2.440 / 1.912 |
+| SmallFastDronev1 | 1.060 / 0.612 | 1.051 / 0.608 | 1.060 / 0.612 |
+| TBS_LUCID_H7 | 0.678 / 2.224 | 0.699 / 2.301 | 0.678 / 2.224 |
+| RPI_UAVFC | 0.340 / 1.152 | 0.344 / 1.137 | 0.340 / 1.152 |
+
+- At `EK3_GLITCH_RAD` 0 a failed velocity check is fused anyway, and the
+  scaling that path applies is recomputed away before the gain (Other
+  checks), so a check-only change moves only the health figures there.
+  The velocity moved in 4 of 112 replays (`vdiff.py`): by 0.2-0.4 m/s on
+  three, and by 12 m/s vertically on a Mamba-0035 log after the pilot
+  switched to RTL and disarmed in a 25 m/s dive, with the quad on the
+  ground.
+- At 25, where a failed check is not fused, gated against off moved the
+  RP2350 quad's velocity from 0.332 to 0.322 m/s rms and the throw quad's
+  from 0.703 to 0.683 m/s.
+- The deweighting's extra fusion noise cost 1-4% in hard pulls on three of
+  the five; the check costs nothing there.
+
+SITL with the experiment (`imufault.py` with `AP_WORKTREE` at the
+experiment, `tab_imufault.py`). SITL reports a speed accuracy of 0, which
+the EKF floors at `EK3_VELNE_M_NSE` (0.3 m/s), so the gated and always
+arms add 0.09 (m/s)^2 to the check while open, about what a real M10
+reports in a hover. A first round, one run per cell, was read as noise
+between arms; a second (`sitl2/`, two runs per cell, SITL's speed accuracy
+units fixed and floored at 0.2 m/s) repeats to 0.01 s, so the differences
+are the check's. Lane switch after an accel bias on IMU1:
+
+| Bias (m/s/s) | off (r1 / r2) | gated (r1 / r2) | deweighting (round 1) |
+|---|---|---|---|
+| 2 | 1.38 / 1.39 s | 1.39 / 1.38 s | 1.38 s |
+| 5 | 0.58 / 0.58 s | 0.78 / 0.78 s | 0.58 s |
+| 10 | 0.38 / 0.38 s | 0.57 / 0.58 s | 0.78 s |
+| 20 | 0.38 / 0.38 s | 0.38 / 0.38 s | 0.78 s |
+
+A GPS velocity error the receiver admits, in a hover (`gpsverr.py`:
+`SIM_GPS1_VERR_X` for 20 s, which SITL applies as noise of that amplitude
+and reports as the speed accuracy; `tab_verr.py`), second round:
+
+| Noise | Peak SV: off / gated / always | Drift: off / gated / always | Lane switches |
+|---|---|---|---|
+| 2 m/s | 0.70 / 0.70 / 0.18 | 0.2 / 0.2 / 0.2 m | none |
+| 5 m/s | 1.75 / 1.75 / 0.46 | 0.1 / 0.5 / 0.5 m | 3 / 3 / 0 |
+
+The gated check rejects in a hover as off does; the always arm accepts
+the noise. The fusion weights an admitted error down by its accuracy
+whether the check passes it or not, so the drift stays small: the 2.4 m
+the always arm drifted in the first round came from SITL sending the
+accuracy 10x too small (below). All three had "GPS Glitch or Compass
+error" from the speed accuracy check.
+
+Andy's choices (2026-12-18): replace the deweighting with the gated check,
+one bit, and drop the stand-down after an accel clip with the AP_DAL clip
+flag it needed. The IMU now only opens the gate; how much the check widens
+comes from the GPS, so a clipping or faulty IMU widens it only by what a
+good GPS reports. In the logs that carry the flag the hold closed the gate
+on 46 GPS steps, all on the throw quad, with no rejection during one; the
+AutoAcro logs predate the flag.
+
+On the PR branch, on top of the flown commits (unflown, so not squashed):
+
+- `7e8e755ca0` AP_NavEKF3: widen the GPS velocity check by its speed
+  accuracy at high g. Bit 4 keeps its name for now.
+- `157928abf0` Tools: the feature marker follows to
+  `getGpsHighGCheckVar()`.
+- `f38813aa32` autotest: the Replay case drops the clip and replays the
+  flight again with the option off, requiring the velocity test ratio to
+  differ (48 of 3286 steps).
+- `2eefe06559` AP_DAL: the clip flag goes; AP_DAL is master's again.
+- `6589687b45` fixup! of the first: the option's text keeps the warning
+  that an IMU fault can delay a lane switch, with the SITL figures.
+
+Checks: on the 32 of 37 logs a master-based Replay runs to the end (the six
+RP2350 logs, the 20 AutoAcro logs tried, six SFD logs), `7e8e755ca0`'s bit
+4 replays every XKF1 and XKF4 row and EKF message as the experiment's bit 5
+(`eq`). The five it aborts on, the throw quad's four 2026-12-18 logs and one
+SmallFastDronev1 log, need the SFD tree, and they are the ones with the clip
+flag. SITL with the feature compiled out builds without warnings and with
+no `GpsHighG` symbol. `test.Copter.Replay` passes; with
+`getGpsHighGCheckVar()` returning at once it fails ("Option did not change
+the GPS velocity check (0 of 3280 steps)").
+
+Carried on the SFD beta for flight as topup8 the same day (bit 8 there).
+Replayed with bit 8 on the 106 SFD-tree logs of the A/B, it matches the
+experiment's gated arm on 104. The throw quad's 2026-12-18 logs 25 and 26,
+the two with the clip flag set during clips, differ in 80 and 75 XKF4 rows,
+where the hold had stood the check down: the velocity test ratio lower by
+up to 0.24 and 0.32, under 1 either way, with the velocity and EKF
+messages identical. So dropping the hold changed no rejection on the logs
+that can show it.
+
+Owed:
+- A flight: the check has only been replayed.
+- Where to set the constants (below).
+- A behaviour autotest (an admitted error accepted in a dash, rejected in
+  a hover, rejected in the dash without the option) needs SITL's speed
+  accuracy right. SITL's NAV-PVT puts a cm/s value in the mm/s field
+  (`SIM_GPS_UBLOX.cpp:317`, still on master), 10x too small. Fixing it
+  lets jamming report up to 50 m/s, and the Plane jamming test's 20 s wait
+  for GPS use to resume would then be shorter than the EKF's 5 s envelope
+  takes to fall below the 1 m/s speed accuracy check: a separate PR.
+- Renaming the option, define and Replay case away from "deweight".
+
+### The two constants (2026-12-18)
+
+`GPS_HIGH_G_LAG_S` now sets how long the gate stays open after a
+manoeuvre and `GPS_HIGH_G_MIN_ERR_MPS` when it opens. Swept one at a time
+on the 32 logs above (`tools/sacc_check/run_sw.py`, Replays built with the
+constant changed), counting logged XKF4 rows with SV >= 1, against the
+share of armed GPS steps with the gate open, from the IMU velocity the
+instrumented Replay printed (`gate_share.py`, all 112 logs):
+
+| Quad | off | 0.3 s | 0.6 s | 1.2 s | 0.5 m/s | 2 m/s |
+|---|---|---|---|---|---|---|
+| Mamba-0035, SV >= 1 rows (17 logs) | 497 | 249 | 95 | 1 | 25 | 230 |
+| RPI_UAVFC, SV >= 1 rows (6 logs) | 43 | 16 | 8 | 2 | 2 | 16 |
+| Mamba-0035, gate open | - | 21% | 30% | 39% | 43% | 19% |
+| Mamba-001F, gate open | - | 40% | 51% | 63% | 65% | 37% |
+| SmallFastDronev1, gate open | - | 44% | 55% | 61% | 62% | 42% |
+| TBS_LUCID_H7, gate open | - | 21% | 27% | 30% | 34% | 19% |
+| RPI_UAVFC, gate open | - | 12% | 15% | 18% | 21% | 11% |
+
+Mamba-001F and SmallFastDronev1 had no row at SV >= 1 on any arm. The
+throw quad's four older logs had 775 on every arm, off included: master's
+EKF does not reproduce those flights, and its check fails whatever the
+option does. Mamba-0035's worst SV, 108, is the same on every arm.
+
+Both constants are a smooth trade with no knee: a longer time constant or
+a lower threshold clears more rejections and opens the gate more often.
+The chosen values sit inside the curve with margin both ways, which is
+all these logs show; 1.2 s clears nearly all the rest for about 3-12
+points more of open gate. An open gate adds only what the receiver
+reports, 0.3-0.6 m/s here, so about 0.09-0.36 (m/s)^2 on a base of about
+0.1.
+
+## The deweighting, as it was until 2026-12-18
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
 motion by a first-order 0.6 s time constant would show, a leaky sum of the

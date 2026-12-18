@@ -1,0 +1,119 @@
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3.h b/libraries/AP_NavEKF3/AP_NavEKF3.h
+index e66300f706..0c969e3478 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3.h
++++ b/libraries/AP_NavEKF3/AP_NavEKF3.h
+@@ -470,6 +470,8 @@ private:
+         OptflowMayUseTerrainAlt = (1<<2),
+         AglKfForOptflow         = (1<<3),  // Use IMU-aided 2-state AGL KF for optflow scaling
+         GpsHighGDeweight    = (1<<4),  // Deweight GPS velocity by the velocity change over a lagging receiver's lag
++        GpsSpdAccCheck      = (1<<5),  // EXPERIMENT: widen the GPS velocity check by the reported speed accuracy while manoeuvring
++        GpsSpdAccCheckAlways = (1<<6), // EXPERIMENT: the same, always
+     };
+     bool option_is_enabled(Option option) const {
+         return (_options & (uint32_t)option) != 0;
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
+index 0818b9a45e..3ea3c14cfe 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
++++ b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
+@@ -95,7 +95,8 @@ void NavEKF3_core::ResetVelocity(resetDataSource velResetSource)
+  */
+ void NavEKF3_core::updateGpsHighGLagErr(const Vector3F &delVelNav)
+ {
+-    if (!frontend->option_is_enabled(NavEKF3::Option::GpsHighGDeweight)) {
++    if (!frontend->option_is_enabled(NavEKF3::Option::GpsHighGDeweight) &&
++        !frontend->option_is_enabled(NavEKF3::Option::GpsSpdAccCheck)) {
+         gpsHighG.lagErr.zero();
+         gpsHighG.lastAccelClip_ms = 0;
+         return;
+@@ -162,19 +163,57 @@ void NavEKF3_core::updateGpsHighGVar()
+   velocity is loaded on the newest sample's validity, so the delayed
+   sample can hold a placeholder.
+  */
+-void NavEKF3_core::getGpsHighGObsVar(ftype &varNE, ftype &varD) const
++bool NavEKF3_core::gpsVelCheckAxesAreGps() const
+ {
+-    varNE = 0;
+-    varD = 0;
+     // the GPS velocity is loaded only when aiding is absolute
+     if (!gpsHighG.velObsNE || fusingStationaryZeroVel) {
+-        return;
++        return false;
+     }
+     bool velZTested = frontend->sources.useVelZSource(AP_NavEKF_Source::SourceZ::GPS, core_index) && gpsDataDelayed.have_vz;
+ #if EK3_FEATURE_EXTERNAL_NAV
+     velZTested = velZTested || (frontend->sources.useVelZSource(AP_NavEKF_Source::SourceZ::EXTNAV, core_index) && extNav.useVel);
+ #endif
+-    if (velZTested && !(gpsHighG.velObsD && gpsDataDelayed.have_vz)) {
++    return !(velZTested && !(gpsHighG.velObsD && gpsDataDelayed.have_vz));
++}
++
++/*
++  EXPERIMENT: the GPS velocity check widened by the receiver's reported
++  speed accuracy ((m/s)^2 per axis). Fusion already uses it as the GPS
++  velocity noise; the check does not, so that a receiver reporting poor
++  accuracy does not widen what it accepts. GpsSpdAccCheck adds it only
++  while the IMU says the vehicle is manoeuvring: the lag estimate over
++  GPS_HIGH_G_MIN_ERR_MPS, no clip in its memory and the IMU data not bad.
++  GpsSpdAccCheckAlways adds it on every step.
++ */
++void NavEKF3_core::getGpsSpdAccCheckVar(ftype &varNE, ftype &varD) const
++{
++    static constexpr ftype GPS_HIGH_G_MIN_ERR_MPS = 1.0;
++    varNE = 0;
++    varD = 0;
++    if (!(gpsSpdAccuracy > 0) || !gpsVelCheckAxesAreGps()) {
++        return;
++    }
++    bool add = frontend->option_is_enabled(NavEKF3::Option::GpsSpdAccCheckAlways);
++    if (!add && frontend->option_is_enabled(NavEKF3::Option::GpsSpdAccCheck)) {
++        const bool clipHold = (gpsHighG.lastAccelClip_ms != 0) && (int32_t(imuDataDelayed.time_ms - gpsHighG.lastAccelClip_ms) < GPS_HIGH_G_CLIP_HOLD_MS);
++        const bool imuManoeuvre = (gpsHighG.lagErr.xy().length() > GPS_HIGH_G_MIN_ERR_MPS) || (fabsF(gpsHighG.lagErr.z) > GPS_HIGH_G_MIN_ERR_MPS);
++        add = imuManoeuvre && !clipHold && !badIMUdata;
++    }
++    if (!add) {
++        return;
++    }
++    const ftype var = sq(constrain_ftype(gpsSpdAccuracy, 0, 50.0f));
++    varNE = var;
++    if (gpsHighG.velObsD) {
++        varD = var;
++    }
++}
++
++void NavEKF3_core::getGpsHighGObsVar(ftype &varNE, ftype &varD) const
++{
++    varNE = 0;
++    varD = 0;
++    if (!gpsVelCheckAxesAreGps()) {
+         return;
+     }
+     varNE = gpsHighG.varNE;
+@@ -1029,6 +1068,13 @@ void NavEKF3_core::FuseVelPosNED()
+             R_OBS_DATA_CHECKS[1] += highGVarNE;
+             R_OBS_DATA_CHECKS[2] += highGVarD;
+         }
++        if (!badIMUdata && (badIMUdata_ms != imuSampleTime_ms)) {
++            ftype saccVarNE, saccVarD;
++            getGpsSpdAccCheckVar(saccVarNE, saccVarD);
++            R_OBS_DATA_CHECKS[0] += saccVarNE;
++            R_OBS_DATA_CHECKS[1] += saccVarNE;
++            R_OBS_DATA_CHECKS[2] += saccVarD;
++        }
+ #endif
+ 
+         // Test horizontal position measurements
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_core.h b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
+index 2b661fa440..c0d75c4305 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3_core.h
++++ b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
+@@ -908,6 +908,10 @@ private:
+ 
+     // extra GPS velocity variances for this fusion step, for EK3_OPTIONS GpsHighGDeweight ((m/s)^2)
+     void getGpsHighGObsVar(ftype &varNE, ftype &varD) const;
++    // EXPERIMENT: the speed accuracy variances added to this step's GPS velocity check
++    void getGpsSpdAccCheckVar(ftype &varNE, ftype &varD) const;
++    // EXPERIMENT: true if the velocity check this step tests every axis on the GPS's observation
++    bool gpsVelCheckAxesAreGps() const;
+ #endif
+ 
+     // reset the vertical position state using the last height measurement

@@ -1,0 +1,45 @@
+# The speed accuracy check (2026-12-18)
+
+Scripts behind "Widening the check by the receiver's speed accuracy
+instead" in `../../README.md`. Data paths come from `FORENSIC_DIR` (the
+logs, the Replay binaries and every output directory below it) and
+`REPLAY_FLEET_DIR` (the log-analyze skill, for its BIN parser); the logs
+are listed in `FORENSIC_DIR/acro/fingerprint.txt` and `FORENSIC_DIR/lag/`
+as for `../forensic`.
+
+The experiment:
+- `exp_master.patch`: the experiment on the PR head `d768eba227`, as
+  commit `01993bdd2a`: `EK3_OPTIONS` bit 5 adds the speed accuracy
+  squared to the GPS velocity check while the lag estimate exceeds 1 m/s,
+  bit 6 always.
+- `exp_apply_topup7.py`: the same on the SFD 4.7 tree, bits 9 and 10.
+- `sitl_sacc_patch.py`: SITL's NAV-PVT speed accuracy in mm/s, and a
+  0.2 m/s floor, for the second SITL round only.
+
+Replay:
+- `run.py`: four arms per log (off, the deweighting, gated, always),
+  `AB_PASS` naming the output directory and `AB_PARMS` adding overrides
+  (`EK3_GLITCH_RAD=25` for the second pass). `Replay.ab.topup7` and
+  `Replay.ab.rp2350` are the two trees built with the experiment and
+  `../forensic/forensic_replay_print.patch`.
+- `score.py`: rejections, ratios, logged SV, velocity against the GPS
+  shifted by its lag, glitch flags and EKF messages per quad.
+- `score_imu.py`: velocity against the IMU's own, drift-corrected to the
+  GPS over +-4 s, for both passes.
+- `vdiff.py`: how far each arm moved the EKF velocity from off.
+- `run_eq.py`: the PR's new bit 4 against the experiment's bit 5, on one
+  master-based tree.
+- `run_sw.py`, `gate_share.py`: the sweep of `GPS_HIGH_G_LAG_S` and
+  `GPS_HIGH_G_MIN_ERR_MPS` (Replays built with each changed), and how
+  often each would hold the gate open.
+- `run_t8.py`: SFD topup8's bit 8 on the SFD-tree logs, to compare with the
+  experiment's gated arm.
+
+SITL (`AP_WORKTREE` at the experiment, built for SITL; run each under
+`unshare -rn sh -c 'ip link set lo up && ...'`, one at a time):
+- `sitl1_run_all.sh`, `tab_imufault.py`: `../imufault.py` for four arms
+  and four biases.
+- `sitlverr_run_all.sh`, `gpsverr.py`, `tab_verr.py`: a GPS velocity error
+  the receiver reports, in a hover.
+- `sitl2_run_all.sh`, `tab_imufault2.py`, `tab_verr2.py`: both again with
+  `sitl_sacc_patch.py` applied, two runs per cell.
