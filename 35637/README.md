@@ -126,6 +126,61 @@ whenever the numbers below are taken.
   of 10-15 s in the ACRO with the option and without it, so not the
   option's (`XKF3.IVD` reads exactly 0 while it does).
 
+## Forensic review of the 2026-12-18 flights (instrumented Replay)
+
+What bit 8 (bit 4 upstream) did step by step, from a Replay that prints
+each GPS velocity test: the variance it added, the test ratio, the
+innovations, and a shadow lag estimate that runs with the option off too,
+so an option-off run shows what it would have done (`tools/forensic/`).
+Each log was replayed as flown and with the bit flipped. The throw quad's
+logs 22, 26 and 27 and the RP2350 quad's log 35 replay exactly; log 34
+matches until its logging gaps (444 s); a 6-inch quad's logs 23-25 (bit
+off, Alt Hold with the throttle pumped) start at arming, so their replays
+are their own EKF, not the flight, and are indicative. The yardstick for
+accuracy is the GPS velocity shifted back by its best-fit lag behind the
+EKF; it is GPS itself, so it favours an EKF that follows GPS, and a small
+loss of agreement is expected even where bit 8 is right.
+
+| Log | Peak | Steps it acted | Extra sd p50 / p95 | Rejected (ratio >= 1), off -> on | Worst ratio, off -> on | Velocity vs lagged GPS rms, off -> on |
+|---|---|---|---|---|---|---|
+| RP2350 quad, 35 (AutoAcro) | 6.5 g | 34% | 1.5 / 5.0 m/s | 13 -> 4 | 15.2 -> 1.37 | 2.149 -> 2.150 m/s (260 ms) |
+| Throw quad, 26 (ACRO) | 6.9 g | 59% | 3.3 / 5.0 | 16 -> 6 | 1.43 -> 1.31 | 1.74 -> 1.85 (180 ms) |
+| Throw quad, 22 (Loiter) | 2.1 g | 64% | 1.7 / 4.0 | 0 -> 0 | 0.22 -> 0.22 | 0.427 -> 0.438 (140 ms) |
+| Throw quad, 27 (Alt Hold hover) | 4.6 g | 0.3% | - | 0 -> 0 | 0.04 -> 0.04 | 0.097 -> 0.097 |
+| 6-inch quad, 23-25 (replay's EKF) | 2.2-3.7 g | 0.5-4.6% | up to 1.0 | 0 -> 0 | 0.10 at most | unchanged |
+
+- On the receiver it was written for it does its job: the Split-S that
+  would have rejected GPS velocity at a ratio of 15 stays at 1.37, and
+  rejections fall from 13 to 4, with velocity accuracy against the lagged
+  GPS unchanged.
+- On the throw quad's receiver it acts far more than its error warrants.
+  Its lag estimate, in the steps over 1 m/s, came to 3 times the GPS's
+  actual disagreement in the ACRO (fit 0.31) and 12 times in the Loiter
+  (0.08); on the RP2350 quad 0.59. A first-order lag of 0.6 s, fitted to
+  the RP2350 quad's receiver, overstates a receiver lagging 0.14-0.18 s
+  by about that much: it deweighted GPS on 64% of the steps of a gentle
+  Loiter, where the GPS was within 0.22 m/s (p50) of the EKF.
+- In log 26's ACRO it kept 10 of 16 rejected steps in, but the velocity
+  agreed worse with the lagged GPS (rms 1.74 to 1.85, p95 3.41 to 3.75);
+  the vertical axis agreed better (1.21 to 1.14). Moved by up to 3.2 m/s.
+- It stood down on 378 of the 1,489 steps of log 26 where it would have
+  acted: 347 on the EKF's bad IMU data test, 25 in a clip hold, 6 on the
+  vertical axis rule. The bad IMU data spells are the hardest flying.
+- The receiver's reported speed accuracy predicts the disagreement about
+  as well as the lag estimate (correlation 0.33 against 0.38 on log 26,
+  0.52 against 0.51 on log 35), but where the disagreement exceeded 2
+  m/s it read a median 0.86-0.94 m/s against the estimate's 2.06-4.77.
+  EKF3 already uses it as the GPS velocity noise in fusion; the
+  innovation check uses a fixed noise plus `accNavMag`. The receiver
+  under-reports and the lag estimate over-reports on these receivers.
+- No EKF message, lane switch or glitch flag changed in any log; the
+  glitch flag (12.3% of log 26) is the receiver's speed accuracy.
+
+So the option is worth having where the receiver lags by about its time
+constant, and costs a little accuracy where it lags less. A lag the EKF
+measures, rather than a constant fitted to one receiver, would answer
+both; not tried.
+
 ## Design (at `30dad5fa97`, 2026-12-12)
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
