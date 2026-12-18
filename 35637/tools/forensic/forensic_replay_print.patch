@@ -11,7 +11,7 @@ index 6d734aa27d..70682edba9 100644
          // the hold has ended at the fusion time horizon, which lags this by
          // less than the hold; forgetting it here, every frame, stops the
 diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
-index 0818b9a45e..32034e8076 100644
+index 0818b9a45e..ba96997c3f 100644
 --- a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
 +++ b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
 @@ -4,6 +4,7 @@
@@ -22,18 +22,31 @@ index 0818b9a45e..32034e8076 100644
  
  #define P (const_cast<const Matrix24 &>(Pmut))
  
-@@ -95,6 +96,10 @@ void NavEKF3_core::ResetVelocity(resetDataSource velResetSource)
+@@ -95,6 +96,13 @@ void NavEKF3_core::ResetVelocity(resetDataSource velResetSource)
   */
  void NavEKF3_core::updateGpsHighGLagErr(const Vector3F &delVelNav)
  {
 +    {
 +        const float dbgLeak = constrain_float(float(imuDataDelayed.delVelDT) / GPS_HIGH_G_LAG_S, 0.0f, 1.0f);
 +        dbgLagErr = dbgLagErr * (1.0f - dbgLeak) + delVelNav.tofloat();
++        dbgVimu += delVelNav;
++        ::printf("XIMU,%lu,%u,%.4f,%.4f,%.4f\n", (unsigned long)imuDataDelayed.time_ms, (unsigned)core_index,
++                 (double)dbgVimu.x, (double)dbgVimu.y, (double)dbgVimu.z);
 +    }
      if (!frontend->option_is_enabled(NavEKF3::Option::GpsHighGDeweight)) {
          gpsHighG.lagErr.zero();
          gpsHighG.lastAccelClip_ms = 0;
-@@ -1019,9 +1024,15 @@ void NavEKF3_core::FuseVelPosNED()
+@@ -648,6 +656,9 @@ void NavEKF3_core::SelectVelPosFusion()
+         CorrectGPSForAntennaOffset(gpsDataDelayed);
+         // calculate innovations and variances for reporting purposes only
+         CalculateVelInnovationsAndVariances(gpsDataDelayed.vel, frontend->_gpsHorizVelNoise.get(), frontend->gpsNEVelVarAccScale, gpsVelInnov, gpsVelVarInnov);
++        ::printf("XGPS,%lu,%u,%.4f,%.4f,%.4f,%.3f,%u\n", (unsigned long)gpsDataDelayed.time_ms, (unsigned)core_index,
++                 (double)gpsDataDelayed.vel.x, (double)gpsDataDelayed.vel.y, (double)gpsDataDelayed.vel.z,
++                 (double)gpsSpdAccuracy, unsigned(gpsDataDelayed.have_vz));
+ #if EK3_FEATURE_GPS_HIGH_G_DEWEIGHT
+         updateGpsHighGVar();
+         gpsVelVarInnov.x += gpsHighG.varNE;
+@@ -1019,9 +1030,15 @@ void NavEKF3_core::FuseVelPosNED()
  #if EK3_FEATURE_GPS_HIGH_G_DEWEIGHT
          // added after the aliasing check, so that it keeps its own threshold,
          // and not on a step that check has just found the IMU data bad
@@ -49,7 +62,7 @@ index 0818b9a45e..32034e8076 100644
              R_OBS[0] += highGVarNE;
              R_OBS[1] += highGVarNE;
              R_OBS[2] += highGVarD;
-@@ -1119,6 +1130,17 @@ void NavEKF3_core::FuseVelPosNED()
+@@ -1119,6 +1136,17 @@ void NavEKF3_core::FuseVelPosNED()
                  varVelSum += varInnovVelPos[i];
              }
              velTestRatio = innovVelSumSq / (varVelSum * sq(MAX(0.01 * (ftype)frontend->_gpsVelInnovGate, 1.0)));
@@ -89,15 +102,16 @@ index c41c259aae..ffdeca056d 100644
      // transform body delta velocities to delta velocities in the nav frame
      Vector3F delVelNav  = Tbn_temp*delVelNewCorrected;
 diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_core.h b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
-index 97dd214cfc..243e28667f 100644
+index 97dd214cfc..d8214473dc 100644
 --- a/libraries/AP_NavEKF3/AP_NavEKF3_core.h
 +++ b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
-@@ -1173,6 +1173,11 @@ private:
+@@ -1173,6 +1173,12 @@ private:
          bool velObsD;               // true if this step's vertical velocity observation is the GPS's
          uint32_t lastAccelClip_ms;  // time an accel this lane uses or would switch to last clipped, 0 if none (msec)
      } gpsHighG;
-+    // FORENSIC scratch: shadow lag estimate and clip time, kept with the option off too
++    // FORENSIC scratch: shadow lag estimate, clip time, IMU-only velocity
 +    Vector3f dbgLagErr;
++    Vector3F dbgVimu;
 +    uint32_t dbgLastClip_ms;
 +    ftype dbgAddNE, dbgAddD;
 +    bool dbgAddSkipped;

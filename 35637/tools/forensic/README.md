@@ -6,6 +6,10 @@ for each EKF3 core:
 
 - `XYCS,TimeUS,core,sum,step`: the output's yaw correction sum and this
   step's correction (rad), at every output predictor step;
+- `XIMU,ms,core,vN,vE,vD`: the IMU's own velocity, the EKF's nav-frame
+  delta velocities summed, at every prediction step;
+- `XGPS,ms,core,vN,vE,vD,sAcc,haveVz`: each GPS velocity sample at its
+  delay-compensated time;
 - `XHGF,TimeUS,core,VTR,ANE,AD,IN,IE,ID,LE,LZ,BI,CH,SK,OB,VO,IM,ms`: at each
   GPS velocity test, the test ratio, the variances bit 8 added, the
   velocity innovations, a shadow lag estimate that runs with the option
@@ -23,3 +27,7 @@ flown and once with the bit flipped, keeping stdout as
 `logs/<name>.bin`, under `FORENSIC_DIR`. `REPLAY_FLEET_DIR` points at
 the log-analyze skill for its BIN parser. Then `a35637.py`,
 `a35637_cal.py`, `sacc.py` and `a35649.py <name>...`.
+
+`apply_patch.py` applies the patch to either tree from its root.
+`lagfit.py` and `lagmodel.py` fit the receiver's lag from the `XIMU`
+and `XGPS` lines (`FORENSIC_LAG_DIR` holds `<name>.txt`).

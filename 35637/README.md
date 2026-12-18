@@ -181,6 +181,53 @@ constant, and costs a little accuracy where it lags less. A lag the EKF
 measures, rather than a constant fitted to one receiver, would answer
 both; not tried.
 
+## The M10's lag against the dynamics (2026-12-18)
+
+The RP2350 quad, the throw quad and a third quad fly the same receiver:
+a u-blox M10 (ROM SPG 5.10) at 5 Hz (one log at 10 Hz), `GPS_NAVFILTER`
+8, `GPS1_DELAY_MS` 0, so the driver's 0.12 s on 4.7 and master alike. The
+reference is the IMU's own velocity: the EKF's delta velocities
+integrated, printed by an instrumented Replay (`tools/forensic/`,
+`apply_patch.py`), against each GPS sample at its delay-compensated time.
+A running median over +-4 s takes out the IMU's drift, and a constant
+heading correction is fitted per log (-6 to +15 deg). Logs: the RP2350
+quad's 29-32, 34 and 35 (7,529 samples), the throw quad's 13-16, 22 and
+25-27 (13,574), the third quad's 113-115 (4,399); `lagfit.py`,
+`lagmodel.py`.
+
+Extra lag beyond the 0.12 s, as a first-order time constant, by the
+largest acceleration in the second before the sample:
+
+| Peak | RP2350 quad | Throw quad | Third quad |
+|---|---|---|---|
+| under 0.5 g | 0.02 s | 0.02 s | 0.02 s |
+| 0.5-1 g | 0.02 | 0.04 | 0.02 |
+| 1-2 g | 0.02 | 0.10 | 0.02 |
+| 2-3 g | 0.04 | 0.14 | 0.02 |
+| 3-4 g | 0.16 | 0.16 | 0.02 (61 samples) |
+| 4-6 g | 0.26 | 0.22 | - |
+
+- The RP2350 and throw quads agree from 3 g. Their whole-log lags
+  differed (0.26 s and 0.14-0.18 s) because log 35 is nearly all figures
+  and log 22 a gentle Loiter.
+- A lag that follows the dynamics, 0.06 s per g of that peak, capped at
+  0.4 s and fitted on the throw quad, takes the RP2350 quad's error at a
+  peak of 2 g or more from 4.16 to 2.60 m/s rms (its best constant lag
+  3.54, its own fit of the same form 2.52) and overall from 0.78 to 0.61.
+  Fitted on the RP2350 quad it transfers less well, as its logs have few
+  samples between 1 and 3 g.
+- It makes the third quad worse (0.48 to 0.75 m/s): that receiver showed
+  no extra lag even through 10-15 m/s of horizontal velocity change in
+  0.5 s, where the throw quad's lagged 0.14 s with 3.5 m/s of error.
+  Signal does not explain it (the throw quad had the most satellites, 26
+  median, HDOP 0.53, against 17 and 0.83). The cause is open.
+- Even the best model leaves 1.7-2.6 m/s rms at the high peaks, so the
+  error is not all lag.
+- Against these, bit 8's fixed 0.6 s is 2-4 times the lag at 4-6 g, over
+  ten times it below 2 g, and wrong for a receiver that does not lag. A lag
+  the EKF learns from its own GPS innovations against the IMU's velocity
+  change would cover all three; not tried.
+
 ## Design (at `30dad5fa97`, 2026-12-12)
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
