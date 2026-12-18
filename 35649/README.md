@@ -101,7 +101,25 @@ stored while a build ignored it becomes live with this PR.
   (134.6-139.6 s), under 2 deg in every other, and -0.2 deg over the
   flight. Coarser than log 34's stick-quiet measure above, and with the
   stick in use the hold could not be judged.
-- Log 25 (3408138/128): on through 131.6 s of ACRO; not measured.
+- Log 25 (3408138/128): on through 131.6 s of ACRO. Its in-flight
+  alignment (4.2 s after take-off) stepped core 0's yaw -1.9 deg, taken as
+  a reset, and with the yaw stick centred the EKF corrected -3.3 deg in
+  the 10 s after (`tools/yaw_after_takeoff.py`), the vehicle turning -2.8.
+  `tools/bit4_quiet.py`, steps with the vehicle turning under 2 deg/s: a
+  correction of +3.59 deg, the target moved +2.61, the vehicle -0.88.
+- Log 27 (3408138/133, 2026-12-18, a static notch tuner hover in Alt Hold,
+  hands off yaw): the alignment 13.2 s after take-off stepped the yaw 0.2
+  deg; the EKF then corrected -5.2 deg in 10 s while the vehicle turned
+  +0.9. Over 84 s with the yaw stick centred, 23 steps carried corrections
+  faster than 1 deg/s, -5.57 deg in all: predicted absorbed -4.07, the
+  target moved -4.26, the vehicle turned +0.92. Without the option the
+  vehicle would have turned about 5.6 deg for them. Andy saw no twitch.
+- Log 22 and log 26 had the yaw stick in use 47-77% of the 10 s after
+  their alignments, so they are not judged, and `bit4_quiet.py` reads
+  core 0 only, while log 22 flew long stretches on core 1.
+- This quad's alignments are small (0.2-3.1 deg, corrections 1-7 deg over
+  10 s), so as on the RP2350 quad it shows the option doing its part, not
+  the large take-off yaw it is for.
 
 ## Open
 
