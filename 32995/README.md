@@ -60,6 +60,30 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-18, night, GPIO23 on the quad over SWD:** a picoprobe on the quad,
+`tools/osd-sync-2026-12-18/osd_swd.py` waiting for the board to answer and
+sampling from power-on, without halting: GPIO23 (the comparator's output) at
+about 2,800 samples a second, `vsync_count` and the board's uptime each
+second (`quad-coldboot-gpio23.txt`). A cold start from the battery; Andy saw
+the OSD after about 20 s.
+
+| Uptime | GPIO23 | Scan-out |
+|---|---|---|
+| 3.5 s | set up by the OSD | waiting for sync (PIO1 SM0 at 2) |
+| 4.5-18 s | 100% high, no edges | 1 field |
+| 19 s | 97.4% high, 136 edges | fields start |
+| 20-22 s | 95 to 93% high, edges to about 400 a second | 61 fields a second |
+| from 22 s | 92.5% high, as locked | locked |
+
+So for 15 s after the OSD starts the comparator gives no sync pulses at all,
+while the camera's picture reaches the goggles, and the pulses then fade in
+over about 3 s as the sync tips cross its threshold: the video's DC level
+settling, or the camera's sync amplitude growing, ahead of the comparator.
+The scan-out counts fields from the first pulses and switches within 3 s, and
+no software can place the overlay without sync, so the fix is on the analog
+side. The bench camera on COM15 locked at once, a cold start included; the
+quad's camera on COM15 tells camera from board.
+
 **2026-12-18, night, the same build on the quad (log 37, boot 117):** the
 quad on that debug build, powered from the battery as for a flight with
 `LOG_DISARMED` 1; Andy saw the OSD appear after about 20 s. The report, from
