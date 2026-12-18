@@ -1,0 +1,79 @@
+diff --git a/libraries/AP_OSD/AP_OSD_pico.cpp b/libraries/AP_OSD/AP_OSD_pico.cpp
+index 10c899aad7..56facfb3f2 100644
+--- a/libraries/AP_OSD/AP_OSD_pico.cpp
++++ b/libraries/AP_OSD/AP_OSD_pico.cpp
+@@ -35,6 +35,15 @@ extern const AP_HAL::HAL& hal;
+ volatile uint32_t AP_OSD_pico::vsync_count;
+ volatile uint32_t AP_OSD_pico::late_blocks;
+ volatile uint32_t AP_OSD_pico::desyncs;
++
++#if AP_RP2350_DEBUG_REPORT_ENABLED
++// TEMP bench debug for the scan-out sync investigation, not for commit
++static volatile uint32_t dbg_init_fields;
++static volatile uint32_t dbg_switches;
++static volatile uint32_t dbg_switch_ms;
++static volatile uint32_t dbg_win_n, dbg_win_dt;
++static uint32_t dbg_first_field_ms;
++#endif
+ volatile uint32_t AP_OSD_pico::blank_blocks;
+ 
+ /*
+@@ -157,13 +166,19 @@ void AP_OSD_pico::report_stats(void)
+     const uint32_t late = late_blocks;
+     const uint32_t blank = blank_blocks;
+     const uint32_t desync = desyncs;
+-    if (fields != 0) {
+-        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "OSD: fields=%lu late=%lu blank=%lu desync=%lu",
+-                      (unsigned long)(fields - last_fields),
+-                      (unsigned long)(late - last_late),
+-                      (unsigned long)(blank - last_blank),
+-                      (unsigned long)(desync - last_desyncs));
+-    }
++    if (fields != 0 && dbg_first_field_ms == 0) {
++        dbg_first_field_ms = now_ms;
++    }
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "OSD: fields=%lu late=%lu blank=%lu desync=%lu",
++                  (unsigned long)(fields - last_fields),
++                  (unsigned long)(late - last_late),
++                  (unsigned long)(blank - last_blank),
++                  (unsigned long)(desync - last_desyncs));
++    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "OSD: %s init=%lu win=%lu/%lu sw=%lu@%lu 1st=%lu",
++                  is_pal ? "PAL" : "NTSC", (unsigned long)dbg_init_fields,
++                  (unsigned long)dbg_win_n, (unsigned long)dbg_win_dt,
++                  (unsigned long)dbg_switches, (unsigned long)dbg_switch_ms,
++                  (unsigned long)dbg_first_field_ms);
+     last_fields = fields;
+     last_late = late;
+     last_blank = blank;
+@@ -718,6 +733,10 @@ void AP_OSD_pico::set_standard(bool pal)
+  */
+ void AP_OSD_pico::apply_standard(bool pal)
+ {
++#if AP_RP2350_DEBUG_REPORT_ENABLED
++    dbg_switches = dbg_switches + 1;
++    dbg_switch_ms = AP_HAL::millis();
++#endif
+     chSysLock();
+     set_standard(pal);
+     produced = 0;
+@@ -895,6 +914,9 @@ bool AP_OSD_pico::start_scanout(bool pal)
+     const uint32_t before = vsync_count;
+     hal.scheduler->delay(400);
+     const uint32_t fields = vsync_count - before;
++#if AP_RP2350_DEBUG_REPORT_ENABLED
++    dbg_init_fields = fields;
++#endif
+     if (fields >= 8) {
+         const bool measured_pal = fields < 22;   // 20 at 50 Hz, 24 at 60 Hz
+         if (measured_pal != is_pal) {
+@@ -929,6 +951,10 @@ void AP_OSD_pico::check_standard(void)
+     const uint32_t n = vsync_count - std_window_fields;
+     std_window_ms = now_ms;
+     std_window_fields += n;
++#if AP_RP2350_DEBUG_REPORT_ENABLED
++    dbg_win_n = n;
++    dbg_win_dt = dt_ms;
++#endif
+ 
+     // a window spanning a gap in the calls, or under 40 fields a second from
+     // a camera starting or dropping out, says nothing about the standard

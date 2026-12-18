@@ -60,6 +60,25 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-18, night, the PIO OSD's start-up delay, summary** (the entries
+below are the steps, newest first). Symptom: on the quad's analog camera
+ArduPilot's OSD appears 20-50 s after power-on (log 37: about 20 s; log 35:
+51.75 s, disarmed throughout), rolling in from the bottom, while the
+camera's own picture and overlay are there from the start. Mechanism: the
+board's sync comparator, feeding GPIO23, passes no sync pulses from that
+camera for 15 s or more after the OSD starts; they then fade in over about
+3 s, and the scan-out, which starts on PAL, switches to NTSC within 3 s of
+the first. The roll-in is that switch. The bench camera on COM15 gives
+sync at once, on a cold start too. Software cannot place the overlay without
+sync, so a fix is on the analog side (the quad's camera or its video input
+ahead of the comparator); the next test is the quad's camera on COM15. The
+branch README's known limitations say to wait for the OSD before arming, as
+the standard is corrected only while disarmed. Instrumentation and data:
+`tools/osd-sync-2026-12-18/` (`osd-standard-report.patch`, the scratch
+report on `alpha3-auto-acro`; `osd_swd.py`, the SWD sampler;
+`quad-coldboot-gpio23.txt`); log 37 untracked in
+`data/2026-12-18-osd-debug/`.
+
 **2026-12-18, night, GPIO23 on the quad over SWD:** a picoprobe on the quad,
 `tools/osd-sync-2026-12-18/osd_swd.py` waiting for the board to answer and
 sampling from power-on, without halting: GPIO23 (the comparator's output) at
