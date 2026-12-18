@@ -60,6 +60,31 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-18, night, the same build on the quad (log 37, boot 117):** the
+quad on that debug build, powered from the battery as for a flight with
+`LOG_DISARMED` 1; Andy saw the OSD appear after about 20 s. The report, from
+the log's MSG lines (the log is with Andy, a copy untracked in
+`data/2026-12-18-osd-debug/`):
+
+| Log time | Scan-out |
+|---|---|
+| 10.5 s | boot banner |
+| 20.1 s | PAL, `init=0`, no fields in the window |
+| about 22.5 s | fields begin (458 in 20-30 s, 184 late under PAL timing) |
+| 25.6 s | switched to NTSC (`sw=1@25622`), 3 s after the first fields |
+| 40.2 s | 602 fields in 10 s, NTSC, locked |
+
+So `check_standard()` did its part as on the bench; what is late is the
+first field. The scan-out counted none for 22 s after boot on this camera,
+as presumably for about 49 s in log 35, while the camera's own picture
+showed from power-on. The sync pin (GPIO23) is a plain input behind the
+board's comparator, with no threshold set in software, so either the
+comparator gives no usable edges on this camera's signal for that long, or
+the camera's early sync lacks the vertical pattern the PIO program waits
+for. The bench camera was seen at once, plugged in at any time. To split
+it: one boot with RunCam off (`SERIAL1_PROTOCOL` -1), and the quad's camera
+on COM15, where the picoprobe can sample GPIO23 through those 20 s.
+
 **2026-12-18, night, the scan-out on the bench (COM15):** `alpha3-auto-acro`
 `8346ad8e55` built with `AP_RP2350_DEBUG_REPORT_ENABLED` 1 and a scratch report
 of the standard, the 400 ms init count, `check_standard()`'s last window, the
