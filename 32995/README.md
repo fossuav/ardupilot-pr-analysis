@@ -4,8 +4,8 @@ Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ar
 
 **2026-12-18, flights:** this head flew again, as alpha3 `4c6bce5909` (which
 carries `434ef2238d` and ChibiOS pin `6d91505ce6`) inside `alpha3-auto-acro`
-`8346ad8e55`, which adds the AutoAcro commits, #35637 and `FLIGHT_OPTIONS`
-bit 4. Logs 34 and 35 (`STAT_BOOTCNT` 113 and 114): three Loiter flights,
+`8346ad8e55`, which adds the AutoAcro commits, #35637 and #35649
+(`FLIGHT_OPTIONS` bit 4). Logs 34 and 35 (`STAT_BOOTCNT` 113 and 114): three Loiter flights,
 the first to 14 m/s, then AutoAcro's display to its 13th move. The quad now
 carries analog video, so these are the first flights of the PIO OSD
 (`OSD_TYPE` 6), with SmartAudio on SERIAL4 and RunCam on SERIAL1.
