@@ -78,9 +78,14 @@ camera the switch comes 3 s after its fields do, not 52 s. Lead 1 holds as
 the mechanism; what delayed it on the quad is not reproduced here. Left: the
 quad's own camera (a slower start than the 400 ms count, or under 40 clean
 fields a second while it starts, either of which `check_standard()` waits
-through) and arming (`check_standard()` does not run armed). The test is the
-same build on the quad itself, powered as for a flight; and whether log 35
-was armed before 51.75 s.
+through) and arming (`check_standard()` does not run armed). Andy: the quad was not armed
+before the OSD appeared, so `check_standard()` ran through the 52 s and read
+under 55 fields a second for every window: under 40 drops the window as a
+camera starting, 40-55 reads as PAL. On the bench PAL timing counted this
+NTSC camera at 60 a second. Left: the quad's camera, and RunCam on its
+SERIAL1, which the bench has not. The test is the same build on the quad,
+powered from the battery as for a flight with `LOG_DISARMED` 1, its report
+logged as MSG every 10 s.
 
 **2026-12-18, evening, where the OSD investigation stands** (for picking it up
 elsewhere). From the code, `AP_OSD_pico.cpp` and `rp2350/pio/osd_tx.pio`, not
