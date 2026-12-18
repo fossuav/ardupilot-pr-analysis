@@ -69,6 +69,9 @@ filter diverges after the gaps, and its numbers are indicative.
   at "Glitch cleared" 9 s later. Replayed off and on, the glitch comes at
   the same instant and the steps nearly match (-3.9 and -3.8 m, +8.7 and
   +8.5 m; `tools/hsteps.py`), so the option does not cause or cure them.
+- Posted on the PR the same day (issuecomment-7843212870), with "Tested on
+  hardware" ticked and the description's "Not yet flown with the option
+  on" replaced by the display's result.
 - The card's prediction for the display, 0.12-0.30 at gate 500 from logs
   31-32 replayed, was low for the Immelmann, juicy flick, float Immelmann
   and Split-S (0.40-0.54); all stayed under 0.8.
