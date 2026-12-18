@@ -9,7 +9,8 @@ the EKF when an accelerometer clipped` (RISI bit 5), `AP_NavEKF3:
 optionally deweight GPS velocity at high g` (`EK3_OPTIONS` bit 4,
 `GpsHighGDeweight`, behind `EK3_FEATURE_GPS_HIGH_G_DEWEIGHT`), `Tools: add
 the EKF3 GPS high-g deweighting build option` and `autotest: replay GPS
-high-g deweighting through an accel clip`. Not flown with the option on.
+high-g deweighting through an accel clip`. Not flown with the option on;
+flown with it on 2026-12-18 (logs 34 and 35, below).
 Names before the rename, as the sections below use them:
 `GpsManoeuvreDeweight`, `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`, members
 `gpsManoeuvre*`, `gpsVelObs*` and `lastAccelClip_ms`.
@@ -23,6 +24,54 @@ first fold), `pre-review2/ekf3-gps-manoeuvre-deweight-20261212` (the
 round-one fixes before they were folded) and
 `pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
 folded).
+
+## Flown with the option on (2026-12-18, logs 34 and 35)
+
+The RP2350 quad flew `alpha3-auto-acro` `8346ad8e55`, which carries this
+PR at `d768eba227` (all four patch-ids match), with `EK3_OPTIONS` 16,
+`EK3_VEL_I_GATE` 500, `FS_EKF_THRESH` 1.1 and `LOG_REPLAY` 1. Log 34
+(`STAT_BOOTCNT` 113) is three Loiter flights, the first to 14 m/s at up to
+61 deg of pitch; log 35 (114) is AutoAcro's display, 13 of its 20 moves.
+Not the like-for-like with log 30: no float loop on its own, and the
+threshold was still 1.1.
+
+Replay at `8346ad8e55` (`tools/ab_replay.py`, `tools/att_diff_q.py`):
+log 35's run with the option as flown reproduces the flight's core 0 to
+1.8e-4 m/s and its XKF4 exactly. Log 34's does not (0.5 m/s, 5 m):
+`LOG_DISARMED` 2 stopped its log for 12 minutes on the ground, so Replay's
+filter diverges after the gaps, and its numbers are indicative.
+
+| Window | `XKF4.SV` peak, option off | on, as flown |
+|---|---|---|
+| Log 35, line 1 | 0.58 | 0.17 |
+| Log 35, float loop (8 m, 13.5 m/s) | 0.39 | 0.11 |
+| Log 35, Immelmann | 0.55 | 0.40 |
+| Log 35, juicy flick | 0.46 | 0.45 |
+| Log 35, pivot loop | 0.73 | 0.24 |
+| Log 35, float Immelmann | 0.76 | 0.49 |
+| Log 35, Split-S | 3.90 | 0.54 |
+| Log 35, 15 s after the abort | 2.67 | 1.17 |
+| Log 34, fast Loiter flight | 0.61 | 0.36 |
+
+- Without the option the Split-S would have tripped the applet's EKF/GPS
+  watch at either threshold; with it the display flew on to its next
+  gate. The watch did not trip in the flight.
+- What the option moved: velocity 0.09 m/s median and 0.78 at most while
+  moving (log 35), 0.12 and 0.50 in log 34's Loiter, as log 29's replay
+  predicted (0.12, 0.57); attitude 1.3 deg at most in log 35 and 2.7 in
+  log 34, from the quaternions (log 35's Euler read 10.5 deg, folded);
+  height 0.47 m at most.
+- EKF against GPS (`ekf_gps_check.py`): -0.10 m/s mean in log 35, -0.06
+  in log 34, no IMU clips at up to 6.5 g.
+- The Split-S's "GPS Glitch" (reported speed accuracy 3.05 m/s) and both
+  height steps followed as the replays of logs 29-32 predicted: -3.5 m at
+  the fall back to the baro, which LoopSpin's gate then read, and +8.5 m
+  at "Glitch cleared" 9 s later. Replayed off and on, the glitch comes at
+  the same instant and the steps nearly match (-3.9 and -3.8 m, +8.7 and
+  +8.5 m; `tools/hsteps.py`), so the option does not cause or cure them.
+- The card's prediction for the display, 0.12-0.30 at gate 500 from logs
+  31-32 replayed, was low for the Immelmann, juicy flick, float Immelmann
+  and Split-S (0.40-0.54); all stayed under 0.8.
 
 ## Design (at `30dad5fa97`, 2026-12-12)
 
@@ -241,7 +290,9 @@ the option by its old name.
 - Fly it on the RP2350 quad with `EK3_OPTIONS` 16, carried into alpha3,
   with `EK3_VEL_I_GATE` 500 and `FS_EKF_THRESH` 0.8 for a like-for-like
   with log 30 (the quad flew logs 31-32 with 1000 and 1.1, field-test
-  settings to return to).
+  settings to return to). 2026-12-18: carried on `alpha3-auto-acro` and
+  flown in logs 34-35 at gate 500 but threshold 1.1 (above); the float
+  loop alone at 0.8 is still owed.
 - A Discord or Discourse note of the EKF fusion change.
 - Two upstream fixes found on the way, separate PRs: the
   `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
@@ -250,8 +301,9 @@ the option by its old name.
 
 ## Not covered
 
-- Flight with the option on. Other receivers and dynamic models: the time
-  constant and the 1 m/s floor come from one M10 on one airframe.
+- Flight with the option on (2026-12-18: flown, above). Other receivers
+  and dynamic models: the time constant and the 1 m/s floor come from one
+  M10 on one airframe.
 
 ## Other checks
 
