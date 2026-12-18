@@ -290,8 +290,10 @@ for 20% or more of the second before.
   m/s at 3 g+) are a heading problem of its own.
 - The lag follows the receiver's own speed accuracy at p95 (+0.42) and
   the compass field's spread (+0.30) more than satellites (+0.19) or HDOP
-  (-0.15). The throw quad carries the GPS module the analog Mamba quad
-  flew, so the module is not it; the installation around it is.
+  (-0.15). The throw quad was rebuilt from an earlier Marmotte with the
+  same GPS module (Andy). If that earlier frame is the analog Mamba quad
+  (assumed, not yet confirmed), the module is not it; the installation
+  around it is.
 - Neither 4.7 nor master logs the M10's noise or jamming readings: 4.7
   logs `UBX1` from `MON-HW`, which the M10 does not send, and master parses
   `MON-RF` but does not request it.
