@@ -1,7 +1,16 @@
-# Copter: do not turn the vehicle for fast EKF yaw corrections (FLIGHT_OPTIONS bit 4)
+# PR 35649: Copter: option not to turn the vehicle for fast EKF yaw corrections
 
-Not a PR yet. Six local commits of 2026-12-13 on `alpha3-auto-acro`
-(RP2350 repository), `4994ca9b9b` to `8346ad8e55`:
+https://github.com/ArduPilot/ardupilot/pull/35649, opened 2026-12-13 from
+andyp1per `pr-yaw-correction-absorb`, head `413c721a0e`, six commits.
+AP-Review's fourth round (2026-12-13 20:07) gave ACCEPT; labels Copter,
+EKF, AIReview; no human review yet. This record was first committed on
+2026-12-18 as `pending-yaw-absorb/`, wrongly headed "not a PR": nothing
+here recorded the PR until then.
+
+The six commits flew on the RP2350 quad inside `alpha3-auto-acro`
+(`4994ca9b9b` to `8346ad8e55`): five are patch-identical to the PR's, and
+the Copter commit (`93548cd527` against the PR's `4db5562228`) differs in
+context lines only (`git range-diff`), so the flown code is the PR's.
 
 | Commit | What |
 |---|---|
@@ -24,9 +33,11 @@ in steady flight); where those replays are recorded is not known here.
 
 ## Status (one line)
 
-2026-12-18: flown on the RP2350 quad (logs 34-35); ran at small size in
-Loiter, and was on unmeasured through an AutoAcro display, where it also
-acts (below). Its commit message's list of modes leaves Guided out.
+2026-12-18: flown on the RP2350 quad (logs 34-35) at the PR's code; ran
+at small size in Loiter, and was on unmeasured through an AutoAcro display,
+where it also acts (below). The PR's description and commit message list
+the modes it acts in and leave Guided's rate path out. The quad has no
+take-off yaw, so these flights show it doing no harm, not its fix.
 
 ## Where it acts
 
@@ -74,6 +85,7 @@ from the yaw shaping still slowing a stick turn (hence the 3 s hold).
   after the alignment, ideally with `COMPASS_MOTCT` 0 for one Alt Hold
   flight, against the same take-off with the option off.
 - Decide whether it should act in Guided's rate path, and say so in the
-  commit message either way; until then keep it off for AutoAcro.
+  commit message and the PR description either way; until then keep it
+  off for AutoAcro.
 - `LOG_BITMASK` bit 0 for `ANG` at the loop rate, so the measure above is
   not limited by 10 Hz `ATT`.
