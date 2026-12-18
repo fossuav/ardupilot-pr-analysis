@@ -1,0 +1,47 @@
+AP_HAL_ChibiOS: keep RP2350 PIO UART interrupts safe across cores
+
+The receive purges in _discard_input(), _hd_echo_check() and begin()
+masked the PIO vector with nvicDisableVector(), which only reaches the
+core that calls it. On RP2350 the NVIC is per core, so a purge from
+the other core - FETtec from the rcout thread on core1, say - cleared
+the ring under a live interrupt and then enabled the vector on a
+second core. The transmit drain in _write() took the kernel lock but
+the interrupt drained the same ring without it.
+
+Each port now has its own atomic lock, held by the interrupt and by
+the purges and the _write() drain on either core. This keeps the port
+off the kernel spinlock, which both cores contend for. The thread side
+masks every kernel-priority interrupt on its own core before taking
+the lock. Masking only the port's own interrupt is not enough: any
+kernel interrupt that leaves through chSysUnlockFromISR() zeroes
+BASEPRI, and the port's interrupt then spins for ever on a lock held
+on its own core. On RPI_UAVFC that hung core0 within seconds of boot.
+
+_end() clears both of the instance's PIO interrupt enables, which both
+cores see, so a stopped transmitter cannot keep firing on a core whose
+vector is still enabled.
+
+On a half-duplex port the receive interrupt drops our own echo while
+_hd_echo_active is set. Closed only from flush() or available(), the
+window also dropped any reply that arrived before the caller next
+looked. SmartAudio flushes straight after writing, so it worked; FPort
+and SRXL2 do not flush.
+
+uart_tx now raises flag sm just before it releases the line, by which
+time the receiver has pushed the last echoed byte at the centre of its
+stop bit, and the interrupt purges the RX FIFO and closes the window
+there, unless a byte is still in the FIFO or being shifted out. The
+window opens in the transmit drain as each byte goes to the FIFO, not
+in write(), so it opens and closes under the same port lock and neither
+core can close it on a byte the other has just sent. The receive
+programs move up one slot for the extra instruction, which takes the
+block to 30 of its 32 slots.
+
+On RPI_UAVFC with a SmartAudio v2 VTX on SERIAL4, and AP_SmartAudio
+changed for the test to skip its flush and read 150 ms after each
+request, the 35 s after boot went from 276 bytes sent and none
+received to one request and its 11 byte reply. Unchanged SmartAudio
+still reads the VTX at boot and sets channel, power and pit mode, over
+three runs before and after.
+
+No change to compiled output on STM32 boards.

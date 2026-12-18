@@ -2,6 +2,24 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-18, night, fold prepared, not pushed:** local branch
+`fold/32995-20261218` in the RP2350 repository, head `6cb59e9979`, 99 commits
+on master `b8362e4470`, with the tree of the PR's head `434ef2238d` (102). The
+two ChibiOS pin bumps go into #1, which now pins #113 `6809535eb3`; #49, the
+PIO UART half-duplex echo window that log 34 ran on SERIAL4, goes into #45,
+"keep RP2350 PIO UART interrupts safe across cores", which had the echo check
+in the form #49 rewrites. Both messages take the folded commits' text.
+Checked: head tree identical, each commit changed only by the pin and, at
+#45-#48, exactly #49's patch, authors and dates kept,
+`check_branch_conventions.py` passed. Built (`tools/fold-20261218/`): the six
+STM32 targets on master's tree byte-identical at master's ChibiOS and the new
+pin; MatekH743 Copter at #1, #9, #13 and #24 the same `.bin` as master;
+RPI_UAVFC Copter at the 60 commits from #30 that feed it, its bootloader at
+26, Plane at #30 and #99, Pico2 and Laurel at 8 commits each and their
+bootloaders at the first and the head: 112 builds, all OK, no warnings. To
+push: a force-push to `davidbuzz` with Andy's grant, then the description's
+"is 100 after review" to 99, and alpha3 restacked on it.
+
 **2026-12-18, later, the video:** log 35's DVR recording, synced to the log
 at +4.9 s (`tools/video-2026-12-18/`), settles the row above. The picture never
 went: it broke up as weak analog RF does, and the OSD's characters broke up
@@ -968,6 +986,10 @@ commits used to make.
   not seen before.
 
 ## Status (one line)
+
+2026-12-18, night: a fold to 99 commits prepared as local
+`fold/32995-20261218` (`6cb59e9979`, same tree), the two pin bumps into #1 and
+the half-duplex echo window into #45, all builds clean; not pushed.
 
 2026-12-18: head unchanged at `434ef2238d`; flown again in alpha3, logs
 34-35 on `alpha3-auto-acro` `8346ad8e55`: the PIO OSD's first flights, the

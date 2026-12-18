@@ -1,0 +1,12 @@
+9aebaf4a4 MatekH743 copter exit=0 dfc30d013830cddd build/MatekH743/bin/arducopter.bin
+9aebaf4a4 MatekF405 copter exit=0 045f9ddbedbb26f4 build/MatekF405/bin/arducopter.bin
+9aebaf4a4 MatekF765-Wing plane exit=0 a758f52a9e2ae85c build/MatekF765-Wing/bin/arduplane.bin
+9aebaf4a4 MatekG474-Periph AP_Periph exit=0 a5e7cd2e50ed775f build/MatekG474-Periph/bin/AP_Periph.bin
+9aebaf4a4 MatekL431-Periph AP_Periph exit=0 f3347335036be46d build/MatekL431-Periph/bin/AP_Periph.bin
+9aebaf4a4 CubeOrange bootloader exit=0 cd9fb2024ffbcf17 build/CubeOrange/bin/AP_Bootloader.bin
+6809535eb MatekH743 copter exit=0 dfc30d013830cddd build/MatekH743/bin/arducopter.bin
+6809535eb MatekF405 copter exit=0 045f9ddbedbb26f4 build/MatekF405/bin/arducopter.bin
+6809535eb MatekF765-Wing plane exit=0 a758f52a9e2ae85c build/MatekF765-Wing/bin/arduplane.bin
+6809535eb MatekG474-Periph AP_Periph exit=0 a5e7cd2e50ed775f build/MatekG474-Periph/bin/AP_Periph.bin
+6809535eb MatekL431-Periph AP_Periph exit=0 f3347335036be46d build/MatekL431-Periph/bin/AP_Periph.bin
+6809535eb CubeOrange bootloader exit=0 cd9fb2024ffbcf17 build/CubeOrange/bin/AP_Bootloader.bin

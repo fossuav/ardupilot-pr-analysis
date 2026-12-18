@@ -1,0 +1,49 @@
+modules: update ChibiOS for RP2350 support
+
+Moves modules/ChibiOS to the head of ArduPilot/ChibiOS#113, which adds
+the RP2350 port. Its first commit backports chibios-upstream trunk at
+c018723beb (2026-12-10) for the RP HAL, device headers, boards and
+startup files: RP2350 startup and IMAGE_DEF, and RP drivers for ADC,
+DMA, embedded flash, GPIO, I2C, PIO, PWM, SPI, timer, UART, USB and
+watchdog. It takes the RTCv1 and RTCv2 drivers from trunk 0931003ebb,
+which clear an alarm interrupt still pending when the alarm is changed
+(#772) and re-arm a repeating alarm whose next match is over a year away
+(#802), and the ADC, DMA and PAL drivers from 10f6810f2f, which give a
+conversion's completion to the core that allocated the ADC's DMA
+channels (#817) and sample a PAL line's callback and parameter together
+(#818). ArduPilot builds with HAL_USE_RTC off, and this port uses each
+of the ADC, DMA and PAL drivers from one core, so neither race can
+happen here. The ARMv8-M-ML-ALT kernel port with RP2 SMP support stays
+on its March version, which RT 7.0.6 builds; trunk's later one needs
+RT 8. The commits on top are ArduPilot's own: per-core SRAM idle loops,
+the .ramtext copy before the PLL switch, XIP-safe scheduler and DMA
+metadata, SPI start and abort handling, the refusal of a flash lockout
+this port cannot provide, a fix to the March port's MPU context offset,
+and the fix for chSysWaitSystemState() sampling the kernel state only
+once, which hung core1 when it reached c1_main() before core0 had
+finished chSysInit().
+
+The boot sequence is chibios-upstream #793's: from flash only the flash
+clock divider is raised, the core voltage is raised and left to settle
+before the PLL switch, and the flash timing is written from RAM with
+the QMI idle. A board sets the voltage with RP_VREG_MV, and a clock or
+voltage above the rated one needs RP_ALLOW_OVERCLOCK. The boot flash can
+run continuous read with a shorter deselect time
+(RP_QMI_USE_CONTINUOUS_READ, RP_QMI_MIN_DESELECT_NS), off unless a
+board defines them. An SMP build chooses with RP_EFL_XIP_SAFETY how a
+flash write keeps the other core off XIP, and runs each core's idle
+thread from its own SRAM loop only under CH_CFG_RP2350_SRAM_IDLE_LOOPS.
+
+The changes outside the RP port are inert for STM32. hal_usb.h gains a
+default USB_USE_EP0_THREAD FALSE that only the RP USB driver tests.
+chinstances.c swaps in the per-core idle loops only under RP2350 with
+SMP and CH_CFG_RP2350_SRAM_IDLE_LOOPS. chSysWaitSystemState() now reads
+the state through a volatile pointer, and only the RP2350 core1 startup
+calls it. hal_safety.h is trunk's. ArduPilot's STM32 builds use neither
+mpu_v8m.h, the ARMv8-M-ML-ALT port nor ChibiOS's linker rules, where
+rules_data.ld now bounds .ramtext. MatekH743 and MatekF405 Copter,
+MatekF765-Wing Plane, MatekG474-Periph and MatekL431-Periph AP_Periph
+and the CubeOrange bootloader are byte-identical.
+
+No change to compiled output on STM32 boards.
+

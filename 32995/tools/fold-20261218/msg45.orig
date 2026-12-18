@@ -1,0 +1,25 @@
+AP_HAL_ChibiOS: keep RP2350 PIO UART interrupts safe across cores
+
+The receive purges in _discard_input(), _hd_echo_check() and begin()
+masked the PIO vector with nvicDisableVector(), which only reaches the
+core that calls it. On RP2350 the NVIC is per core, so a purge from
+the other core - FETtec from the rcout thread on core1, say - cleared
+the ring under a live interrupt and then enabled the vector on a
+second core. The transmit drain in _write() took the kernel lock but
+the interrupt drained the same ring without it.
+
+Each port now has its own atomic lock, held by the interrupt and by
+the purges and the _write() drain on either core. This keeps the port
+off the kernel spinlock, which both cores contend for. The thread side
+masks every kernel-priority interrupt on its own core before taking
+the lock. Masking only the port's own interrupt is not enough: any
+kernel interrupt that leaves through chSysUnlockFromISR() zeroes
+BASEPRI, and the port's interrupt then spins for ever on a lock held
+on its own core. On RPI_UAVFC that hung core0 within seconds of boot.
+
+_end() clears both of the instance's PIO interrupt enables, which both
+cores see, so a stopped transmitter cannot keep firing on a core whose
+vector is still enabled.
+
+No change to compiled output on STM32 boards.
+
