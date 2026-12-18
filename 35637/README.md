@@ -262,6 +262,40 @@ residual) cannot decide a bin:
 - The Marmotte still disagrees with GPS by a median 1.6 m/s at 6-8 g, but
   no lag reduces it, so that error is not lag-shaped.
 
+### What goes with the lag (2026-12-18)
+
+All 112 logs above, one row each (`tools/forensic/perlog.py`,
+`summarise.py`), by flight controller (its unique id). The error is split
+along and across the horizontal acceleration of the 0.3 s before: a
+receiver lag shows along it, a heading error in the EKF (which the IMU
+reference shares) across it. Inverted means the body's z axis pointing up
+for 20% or more of the second before.
+
+| Flight controller | Logs | Lag along at 3 g+ | Upright -> inverted (1.5 g+) | Across at 3 g+ | Compass per amp | sAcc p95 |
+|---|---|---|---|---|---|---|
+| MambaH743v4 A (analog VTX) | 85 | -0.02 s | -0.03 -> -0.00 s | 1.0 m/s | -1.3 mG/A | 0.55 m/s |
+| MambaH743v4 B (digital) | 7 | -0.03 | -0.04 -> -0.03 | 0.6 | +0.9 | 0.34 |
+| SmallFastDronev1 | 3 | 0.00 | 0.00 -> 0.00 | 1.4 | +0.5 | 0.67 |
+| TBS_LUCID_H7 (throw quad) | 8 | +0.10 | 0.10 -> 0.20 | 1.2 | -1.7 | 0.44 |
+| RPI_UAVFC (RP2350 quad) | 6 | +0.14 | 0.01 -> 0.12 | 2.3 | +4.7 | 1.07 |
+
+- Inversion is not the cause: the analog Mamba quad spent 27-36% of its
+  high-g time inverted (1,860 samples) with no lag, and across the 73 logs
+  with 20 or more high-g samples the lag does not follow the share
+  inverted (Spearman 0.00). On the two that lag, inverted samples lag
+  about twice as much, as a receiver short of signal margin would.
+- Nor is compass interference: the lag does not follow the compass's
+  change per amp (-0.06); the throw quad's is the analog Mamba quad's.
+  The RP2350 quad's coupling (4.7 mG/A) and its across-track error (2.3
+  m/s at 3 g+) are a heading problem of its own.
+- The lag follows the receiver's own speed accuracy at p95 (+0.42) and
+  the compass field's spread (+0.30) more than satellites (+0.19) or HDOP
+  (-0.15). The throw quad carries the GPS module the analog Mamba quad
+  flew, so the module is not it; the installation around it is.
+- Neither 4.7 nor master logs the M10's noise or jamming readings: 4.7
+  logs `UBX1` from `MON-HW`, which the M10 does not send, and master parses
+  `MON-RF` but does not request it.
+
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
 motion by a first-order 0.6 s time constant would show, a leaky sum of the
