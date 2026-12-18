@@ -76,6 +76,44 @@ filter diverges after the gaps, and its numbers are indicative.
   31-32 replayed, was low for the Immelmann, juicy flick, float Immelmann
   and Split-S (0.40-0.54); all stayed under 0.8.
 
+## Flown on the throw quad (2026-12-18, logs 22 and 25)
+
+The SFD beta's 4.7.4 refresh1 topup7 (`3e6a4e1e`) carries this PR at
+`d768eba227` as `EK3_OPTIONS` bit 8, as bits 4-7 are taken there, with
+4.7's external-nav variable name; `git range-diff` shows nothing else.
+The throw quad (TBS_LUCID_H7, a u-blox M10 at 5 Hz, `GPS_NAVFILTER` 8)
+flew `EK3_OPTIONS` 478 from boot, its GPS lane and a flow lane on
+separate cores (`EK3_SRC_OPTIONS` 8), with `EK3_GLITCH_RAD` 0,
+`EK3_VEL_I_GATE` 500 and `LOG_REPLAY` 1. The GPS lane was primary
+whenever the numbers below are taken.
+
+- Log 22 (3408138/124): 171 s of Loiter at a median 4.3 m/s and up to
+  12.6 m/s, 2.07 g at most. It replays exactly at topup7. Replay without
+  the option (222) moves only the GPS lane, by up to 0.42 m/s, 0.46 m and
+  1.4 deg, the largest at 1.3-1.8 g. Against GPS taken 0.15 s late the
+  GPS lane reads 0.338 m/s median and 0.924 p95 with the option, 0.321 and
+  0.909 without; `XKF4.SV` p99 0.17 against 0.21, max 0.46 against 0.47.
+  In Loiter it costs 0.01-0.02 m/s of agreement with GPS.
+- Log 25 (3408138/128): 131.6 s of ACRO at up to 30.2 m/s and 800 deg/s,
+  then Loiter and an RTL that `WP_SPD` 40 and `WP_ACC` 60 took to 31 m/s
+  within a second. In the flight `XKF4.SV` passed 1 once (1.07) and `SP`
+  stayed at or under 0.66. Its four "GPS Glitch or Compass error"
+  messages, each cleared, came from the receiver's speed accuracy, not the
+  innovation tests: `GPA.SAcc` rose to 2.0-2.9 m/s in the hard pulls,
+  against EKF3's in-flight limit of 1.5 m/s on its filtered value. The
+  option does not act on that check. Log 35's Split-S glitch above (3.05
+  m/s) is the same mechanism. The accelerometers clipped (20 and 23) in
+  the second the ACRO began, not in the glitch windows.
+- Log 25 does not replay. Both cores part from the flight at arming
+  (320.36 s), where the flight's `XKFS.MAG_FUSION` is 3, the yaw anchored
+  on the ground under `EK3_MAG_CAL` 7, and Replay's is 2. Only Replay then
+  reports "ground mag anomaly, yaw re-aligned", and its GPS lane ends up
+  to 5.7 m/s from the flight's. There are no log drops, and log 22 on the
+  same airframe and settings replays exactly; the cause is open. Replays
+  with 478 and 222 differ only on the GPS lane (`SV` p99 0.72 with the
+  option, 1.04 without; max 1.33 and 1.36), but neither is the flight, so
+  these are indicative only.
+
 ## Design (at `30dad5fa97`, 2026-12-12)
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
@@ -296,6 +334,8 @@ the option by its old name.
   settings to return to). 2026-12-18: carried on `alpha3-auto-acro` and
   flown in logs 34-35 at gate 500 but threshold 1.1 (above); the float
   loop alone at 0.8 is still owed.
+- A hard flight on the throw quad with the option off, the like-for-like
+  log 25 cannot give by Replay (above).
 - A Discord or Discourse note of the EKF fusion change.
 - Two upstream fixes found on the way, separate PRs: the
   `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
