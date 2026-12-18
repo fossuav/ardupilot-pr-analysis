@@ -35,8 +35,9 @@ in steady flight); where those replays are recorded is not known here.
 
 2026-12-18: flown on the RP2350 quad (logs 34-35) at the PR's code; ran
 at small size in Loiter, and was on unmeasured through an AutoAcro display,
-where it also acts (below). The PR's description and commit message list
-the modes it acts in and leave Guided's rate path out. The quad has no
+where it also acts (below). The commit message lists the modes it acts in
+and leaves Guided's rate path out; the PR description names it since
+2026-12-18, Andy's choice for now. The quad has no
 take-off yaw, so these flights show it doing no harm, not its fix.
 
 ## Where it acts
@@ -86,6 +87,9 @@ from the yaw shaping still slowing a stick turn (hence the 3 s hold).
   flight, against the same take-off with the option off.
 - Decide whether it should act in Guided's rate path, and say so in the
   commit message and the PR description either way; until then keep it
-  off for AutoAcro.
+  off for AutoAcro. 2026-12-18: Andy chose to describe it for now; the PR
+  description's list of modes ends "and Guided when it is given rate
+  targets, as a script does through `set_target_rate_and_throttle`". The
+  commit message still leaves it out.
 - `LOG_BITMASK` bit 0 for `ANG` at the loop rate, so the measure above is
   not limited by 10 Hz `ATT`.
