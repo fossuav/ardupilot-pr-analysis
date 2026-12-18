@@ -1,8 +1,13 @@
 # #32995 fold of 2026-12-18
 
 Rebuilds #32995 from `434ef2238d` (102 commits, `old.lst`) as local branch
-`fold/32995-20261218`, head `6cb59e9979` (99 commits, `new.lst`), with the same
-tree. Logs 34 and 35 of 2026-12-18 flew what it folds:
+`fold/32995-20261218b`, head `1c1201a44e` (99 commits, `new.lst`), with the same
+tree; pushed to `davidbuzz` on 2026-12-18. The first run, `fold/32995-20261218`
+at `6cb59e9979`, was pushed before it and replaced: it took each message from
+`git log --format=%B`, which adds a newline that `commit-tree` keeps, so 98 of
+its 99 messages ended in a blank line. The script now takes the raw message and
+checks every one against its original; the trees of the two runs are identical
+commit for commit, so the builds below stand for both. Logs 34 and 35 of 2026-12-18 flew what it folds:
 
 - the two ChibiOS pin bumps (`ff236f30ee`, RTC alarm fixes; `434ef2238d`, ADC
   and PAL SMP fixes) into #1 `603af13bf1`, so every commit pins #113
