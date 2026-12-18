@@ -1,0 +1,79 @@
+# Copter: do not turn the vehicle for fast EKF yaw corrections (FLIGHT_OPTIONS bit 4)
+
+Not a PR yet. Six local commits of 2026-12-13 on `alpha3-auto-acro`
+(RP2350 repository), `4994ca9b9b` to `8346ad8e55`:
+
+| Commit | What |
+|---|---|
+| `4994ca9b9b` | AP_Math: `wrap_PI_exact`, leaves an angle within +-pi unchanged, unit test |
+| `fc257b0f0d` | AP_NavEKF3: sums the output's tracking corrections about the earth vertical (primary core), no behaviour change |
+| `6b41bb15b3` | AP_AHRS: `get_yaw_correction_sum_rad()`, followed across estimator changes and attitude resets |
+| `982c026a5e` | AC_AttitudeControl: `shift_attitude_target_yaw_rad()` |
+| `93548cd527` | Copter: `FLIGHT_OPTIONS` bit 4 (16) rotates the attitude target with the part of each loop's correction faster than 1 deg/s; bit 3 left unused (REQUIRE_POSITION_FOR_ARMING in 4.6.0-beta1 to beta3) |
+| `8346ad8e55` | autotest: `AbsorbFastYawCorrections` |
+
+The problem it answers, from its commit message: a copter holding heading
+often yaws by itself just after take-off, by 10-100 deg over a few
+seconds, as the EKF corrects the in-flight yaw alignment it took 2.5 m up
+at climb current. The autotest (`SIM_MAG_MOT_X` 5, ACRO take-off): 70-86
+deg turned with the option off, 3-6 deg with it on while the EKF corrects
+28-31 deg; a 0.3 deg/s gyro bias learned in Loiter drifts the heading 2
+deg with it on. The commit's comment cites 154 replayed flight logs (at
+most 7.7 deg flown after a yaw reset, a median 0.06 deg a minute unflown
+in steady flight); where those replays are recorded is not known here.
+
+## Status (one line)
+
+2026-12-18: flown on the RP2350 quad (logs 34-35); ran at small size in
+Loiter, and was on unmeasured through an AutoAcro display, where it also
+acts (below). Its commit message's list of modes leaves Guided out.
+
+## Where it acts
+
+The option rotates `_attitude_target`. In Stabilize, Acro, Alt Hold,
+Loiter and PosHold the heading is held by integrating a rate into that
+target, so the rotation stays. Guided's rate path
+(`input_rate_bf_roll_pitch_yaw_rads`, which a script reaches through
+`set_target_rate_and_throttle`) integrates the same target, so the option
+acts there too, which the commit message does not say; AutoAcro flies
+its figures that way. `input_quaternion` re-aims at the commanded
+attitude every loop, so an earth heading is still turned to, at the
+shaper's yaw rate.
+
+## Flown (2026-12-18, logs 34 and 35)
+
+`alpha3-auto-acro` `8346ad8e55` on the RP2350 quad (`4456706`, boots 113
+and 114), `FLIGHT_OPTIONS` 16, with #35637 on (`../35637/`). The yaw
+correction sum is not logged, so the measures are built from what is:
+the EKF's correction is the change in `ATT.Yaw` less the bias-corrected
+gyro turn (`IMU` at 100 Hz, `XKF1` gyro bias), and with the yaw stick
+centred nothing but the option moves `ATT.DesYaw` in these modes, apart
+from the yaw shaping still slowing a stick turn (hence the 3 s hold).
+
+- Log 34, `tools/bit4_quiet.py`: with the yaw stick centred 3 s or more
+  (27 s of the flying), 24 of the 10 Hz steps had a correction faster
+  than 1 deg/s, -3.41 deg in all. The target moved -2.09 deg with them,
+  against -2.01 predicted (each step's correction less 1 deg/s of it),
+  and the gyros turned +0.33 deg. So it ran, as designed, at a size no
+  pilot would see. Over all stick-quiet steps a fit gives target step =
+  0.77 x correction + 0.39 x gyro turn, the second term the shaping tail.
+- Log 34, `tools/yaw_after_takeoff.py`: after each of the three in-flight
+  yaw alignments the EKF corrected -0.6, +3.7 and -4.2 deg over 10 s. The
+  yaw stick was in use in every window (12-15% of samples outside the
+  deadzone), so the card's hands-off take-off was not flown, but there
+  was no large correction to absorb: this quad, `COMPASS_MOTCT` 2 and an
+  IST8310 at 5.9 mG/A since 2026-11-23, does not show the take-off yaw.
+- Log 35: on through AutoAcro's display (13 moves). 10 Hz attitude
+  through 650 deg/s figures cannot show what it did. The Immelmann's arc
+  lag (+8.2 deg mean) and the pivot loop's settle (-1 deg in 0.29 s)
+  match logs 31-32's (+8.8/+8.0, -2/-3 in 0.30 s), which flew without it.
+
+## Open
+
+- A take-off that gives it something to absorb: hands off yaw for 15 s
+  after the alignment, ideally with `COMPASS_MOTCT` 0 for one Alt Hold
+  flight, against the same take-off with the option off.
+- Decide whether it should act in Guided's rate path, and say so in the
+  commit message either way; until then keep it off for AutoAcro.
+- `LOG_BITMASK` bit 0 for `ANG` at the loop rate, so the measure above is
+  not limited by 10 Hz `ATT`.
