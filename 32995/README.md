@@ -15,6 +15,16 @@ should switch it within about 3 s while disarmed. To reproduce on the bench
 with `AP_RP2350_DEBUG_REPORT_ENABLED` 1 (`Tools/RP2350/HISTORY.md` on alpha3,
 2026-12-18, later).
 
+**2026-12-18, evening, correction:** "appeared all at once" above is wrong.
+Frame by frame at 60 fps the OSD's top line flashed at the bottom of the
+picture, the whole OSD showed in place for one frame, and from video 56.4 s it
+stayed but sat 60% down and climbed about 2 lines a field, while the camera's
+overlay stayed put; Andy saw it "smear on from the bottom". So the overlay was
+drawn but not locked vertically to the camera: a scan-out sync or line count
+fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
+is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
+camera and about 500 at PAL timing, before and after it appears.
+
 **2026-12-18, flights:** this head flew again, as alpha3 `4c6bce5909` (which
 carries `434ef2238d` and ChibiOS pin `6d91505ce6`) inside `alpha3-auto-acro`
 `8346ad8e55`, which adds the AutoAcro commits, #35637 and #35649
