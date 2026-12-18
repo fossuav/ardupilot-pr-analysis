@@ -59,9 +59,10 @@ for pos, sha in enumerate(old, 1):
     fmt = git('log', '-1', '--format=%an%x00%ae%x00%ad%x00%cn%x00%ce%x00%cd', '--date=raw', sha)
     an, ae, ad, cn, ce, cd = fmt.rstrip('\n').split('\x00')
     if pos in MSGS:
-        msg = open(os.path.join(HERE, MSGS[pos])).read()
+        msg = open(os.path.join(HERE, MSGS[pos])).read().rstrip('\n') + '\n'
     else:
-        msg = git('log', '-1', '--format=%B', sha)
+        # the raw message: %B adds a newline, and commit-tree keeps it
+        msg = git('cat-file', 'commit', sha).split('\n\n', 1)[1]
     cenv = dict(ienv, GIT_AUTHOR_NAME=an, GIT_AUTHOR_EMAIL=ae, GIT_AUTHOR_DATE=ad,
                 GIT_COMMITTER_NAME=cn, GIT_COMMITTER_EMAIL=ce, GIT_COMMITTER_DATE=cd)
     parent = git('commit-tree', tree, '-p', parent, env=cenv, inp=msg).strip()
@@ -79,6 +80,9 @@ for pos, sha, nsha in new:
     expect = {'modules/ChibiOS'} | (set(fold_files) if INTO_POS <= pos < FOLD_POS else set())
     if names != expect:
         problems.append('#%d %s: changed %s, expected %s' % (pos, sha[:10], sorted(names), sorted(expect)))
+    if pos not in MSGS and (git('cat-file', 'commit', sha).split('\n\n', 1)[1]
+                            != git('cat-file', 'commit', nsha).split('\n\n', 1)[1]):
+        problems.append('#%d: message differs from the original' % pos)
     if INTO_POS <= pos < FOLD_POS:
         got = git('diff', sha, nsha, '--', *fold_files)
         strip = lambda d: [l for l in d.splitlines() if not l.startswith('index ')]

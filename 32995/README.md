@@ -2,6 +2,17 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-18, night, the fold re-pushed as `1c1201a44e`:** the push below,
+`6cb59e9979`, had 98 of its 99 messages ending in a blank line that no
+original had: `fold32995.py` took them from `git log --format=%B`, which adds a
+newline, and `commit-tree` keeps it. `1c1201a44e` has the same tree at every
+commit, so the builds below stand, and each message byte for byte as the
+original's but for #1 and #45. Force-pushed over `6cb59e9979` with the lease
+pinned to it; GitHub reads 99 commits. The script now reads the raw message and
+checks it, as does `tools/restack_same_tree.py`, with which alpha3 was
+restacked onto `1c1201a44e` (`Tools/RP2350/HISTORY.md` on alpha3, 2026-12-18,
+night).
+
 **2026-12-18, night, fold pushed:** force-pushed to `davidbuzz` as `6cb59e9979`
 over `434ef2238d`, the lease pinned to the old head, with Andy's grant; GitHub
 reads 99 commits at that head. The description's "is 100 after review" now
@@ -993,9 +1004,10 @@ commits used to make.
 
 ## Status (one line)
 
-2026-12-18, night: folded to 99 commits and pushed as `6cb59e9979`, same tree
-as `434ef2238d`: the two pin bumps into #1 and the half-duplex echo window into
-#45, 112 builds clean. alpha3 to be restacked on it.
+2026-12-18, night: folded to 99 commits, head `1c1201a44e` (re-pushed over
+`6cb59e9979`, whose messages had a stray blank line), same tree as
+`434ef2238d`: the two pin bumps into #1 and the half-duplex echo window into
+#45, 112 builds clean; alpha3 restacked on it.
 
 2026-12-18: head unchanged at `434ef2238d`; flown again in alpha3, logs
 34-35 on `alpha3-auto-acro` `8346ad8e55`: the PIO OSD's first flights, the
