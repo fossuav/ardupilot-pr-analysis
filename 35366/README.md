@@ -160,3 +160,20 @@ differences; the yaw target and Loiter's position target moved with
 them, the yaw rate stayed within 2.2 deg/s and GPS moved 0.48 m in the
 next 8 s. The flow lane then flew the vehicle for 148 s on log120 and 57
 s on log124, landings included. Both logs replay exactly as flown.
+
+## 2026-12-18: between a GPS lane and a flow lane, the throw quad's log22 (tier 1)
+
+The throw quad (log22, 3408138/124) on the SFD beta's 4.7.4 refresh1
+topup7 (`3e6a4e1e`, this PR at the beta's `864528982c`), set up as SFD-O4
+is: `EK3_SRC_OPTIONS` 8, core 0 on set 1 (GPS) and core 1 on set 2
+(flow), `EK3_OPTIONS` 478 with bit 1. Five selections on RC7, all in
+Loiter in flight, each printing "EKF primary IMU0" or "EKF primary IMU1"
+with `XKF4.PI` following; none disarmed, high not used. Its log21
+switched between two GPS lanes, 0.01-0.09 m apart; here the lanes were
+1.6-7.5 m apart in position, as a flow lane drifts, 0.10-0.53 m/s in
+velocity, and up to 2.6 deg in yaw and 1.6 deg in pitch. `ATT.Yaw` and
+`ATT.DesYaw` stepped together by the yaw difference. Loiter's position
+error in the 3 s after each switch was at most 0.33-1.51 m, against
+0.25-2.00 m in the 2 s before, and the rate errors in the 0.5 s after
+were within those of the flight around them. It landed on the flow lane
+and sat armed for 13.9 s at under 0.01 m/s. The log replays exactly.
