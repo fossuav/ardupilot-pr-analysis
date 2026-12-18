@@ -1,7 +1,8 @@
 # PR #35730 - Work out what a VTX needs in one place (AP_VideoTX, AP_RCTelemetry, AP_MSP, AP_RCProtocol)
 
 Opened 2026-12-17 from `andyp1per:pr-vtx-sticky-changes`, off master
-`209b64a354`. Head `3592a166b8`, 22 commits. A smaller alternative to
+`209b64a354`. Head `985eb09f01`, 11 commits, squashed on 2026-12-18 from
+`3592a166b8` (22 commits, same content). A smaller alternative to
 #35191 (j-w9, head `36f307db8a`), whose branch it started from and whose
 tests it builds on. `PR_BODY.md` is the description, `COMMENT.md` the
 comment left on #35191.
@@ -275,5 +276,6 @@ channel is made. Keep the power at 200mW or below.
 
 Working commits behind the folded ones, on Andy's machine only:
 `pre-squash/pr-vtx-sticky-changes-20261217-1201` (`ed85975a2d`, 44 commits),
-`-final` (`eec7441c7b`) and `-hardware` (`7fbb80f0b8`, the content of
-`28ba41a746`).
+`-final` (`eec7441c7b`), `-hardware` (`7fbb80f0b8`, the content of
+`28ba41a746`) and `-review3` (`3592a166b8`, the 22 commits behind
+`985eb09f01`).
