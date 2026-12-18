@@ -121,8 +121,56 @@ stored while a build ignored it becomes live with this PR.
   10 s), so as on the RP2350 quad it shows the option doing its part, not
   the large take-off yaw it is for.
 
+## Forensic review of the 2026-12-18 flights (instrumented Replay)
+
+The instrumented Replay in `../35637/tools/forensic/` prints the output
+predictor's yaw correction at every step, so the correction is the EKF's
+own rather than `ATT.Yaw` against the gyro. Each loop's absorption
+follows Copter's rule: the part of the primary core's correction faster
+than 1 deg/s, with a new series on a primary change. It is checked
+against the flight's `ATT.DesYaw` and its bias-corrected gyro turn. The
+replays are exact on the throw quad's logs 22, 26 and 27 and the RP2350
+quad's log 35, all flown with the bit on. A 6-inch quad flew it off, but
+its logs start at arming and do not replay, so no flight today gives an
+exact option-off control; the slow part of each correction, which is
+still flown, serves as one.
+
+| Log | Corrections in all | Faster than 1 deg/s (absorbed) | Absorbed a minute armed | Largest in 5 s |
+|---|---|---|---|---|
+| Throw quad, 22 (Loiter) | 51.1 deg | 10.9 deg (21%) | 3.5 deg | 5.5 deg, after the in-flight alignment |
+| Throw quad, 26 (ACRO) | 73.6 | 17.2 (23%) | 5.5 | 9.3, after the in-flight alignment |
+| Throw quad, 27 (Alt Hold) | 33.1 | 8.8 (27%) | 4.4 | 3.2 |
+| RP2350 quad, 35 (AutoAcro) | 28.7 | 7.4 (26%) | 4.7 | 2.9, in the Guided figures |
+
+- Log 27 tests it cleanly: 98 s of Alt Hold with the yaw stick centred 2
+  s or more and under 10 deg of tilt. Fitted jointly over those holds,
+  each degree of absorbed correction turned the vehicle +0.09 deg and each
+  degree flown -1.02 deg, where absorbing predicts 0 and -1. The attitude
+  target moved by the absorbed amount to 0.56 deg (p50, 1.31 p95), and
+  the EKF's yaw change matched the gyro turn plus the correction to 0.09
+  deg (p50). Its largest hold: -7.3 deg of correction, -5.1 of it fast;
+  the target moved -4.7 and the vehicle +1.7, where flying it all would
+  have turned it about +7.3. The 10 Hz measure above agrees (-5.6, -4.3,
+  +0.9).
+- The fast corrections cluster in the 2-5 s after the in-flight yaw
+  alignment: on log 22 +2.3, -2.8 and -1.4 deg in successive seconds from
+  132 s, on log 26 -4.1, -6.9, +3.6 and +2.6 from 131 s. They swing both
+  ways, so flown they would have yawed the vehicle up to 10 deg and back
+  within seconds of take-off; absorbed, it held its nose. The pilot was
+  flying then (yaw stick in use, 25-43 deg of tilt), and other shaping
+  moves the target as well, so those seconds are not checked against it.
+- With the yaw stick centred the target still moves while the shaped yaw
+  rate decays after a release (21 deg in 1.2 s after a 100 deg/s turn on
+  log 22) and while braking at high tilt (3.5 deg), neither the option's
+  doing; hence the 2 s and 10 deg conditions on a hold.
+- The heading error at the ends of the holds was at most 0.5 deg (p95). The
+  slower corrections, 73-79% of the total, are still flown, as learning a
+  gyro bias needs.
+
 ## Open
 
+- An exact option-off control: the 6-inch quad with `LOG_DISARMED` 2, so
+  its logs start at boot and replay.
 - A take-off that gives it something to absorb: hands off yaw for 15 s
   after the alignment, ideally with `COMPASS_MOTCT` 0 for one Alt Hold
   flight, against the same take-off with the option off.
