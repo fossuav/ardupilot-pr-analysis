@@ -275,6 +275,17 @@ explainers, not flown or tested. Throw's source switches call
 EKF core. Recorded with the lane-selection change it belongs to:
 `../34456/README.md`, "Known and deliberately not fixed here".
 
+2026-12-18: still so on the SFD beta's 4.7.4 refresh1 topup7
+(`3e6a4e1e`), in a new form. Since #34456 became a refusal (`a2c786613f`),
+`set_posvelyaw_source_set()` returns false under `EK3_SRC_OPTIONS` bit 3,
+and throw ignores it (`mode_throw.cpp:121` on entry, `:1263` at
+completion): it prints "Throw: EKF Source Set 3" and "EKF Source Set 2",
+and the throw flies on the primary lane with its aiding on. Derived from
+the source, not flown: the throw quad flew bit 3 on 12-18 (logs 22 and 25)
+without a throw, and the SFD flight card sets `EK3_SRC_OPTIONS` 0 before
+throws. A pre-arm failure for a throw source set under bit 3 is the
+obvious fix, not made.
+
 
 ## 2026-10-30: AP-Review blockers fixed, spin tests made to recover (local)
 
