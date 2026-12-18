@@ -384,5 +384,6 @@ Cherry-picked cleanly onto `alpha3-auto-acro` (`ba40a91cab`, the restacked
 alpha3 with the AutoAcro guided-control commits) with the other of #35637
 and #35649, and pushed as `8346ad8e55`. On that base RPI_UAVFC Copter
 builds with no warnings and SITL's `AbsorbFastYawCorrections` and
-`Replay` (with its `GPSHighGDeweight` case) pass. Not flown yet: the flight
-sets `EK3_OPTIONS` and `FLIGHT_OPTIONS` bit 4 (16).
+`Replay` (with its `GPSHighGDeweight` case) pass. Flown in logs 34 and 35
+with `EK3_OPTIONS` and `FLIGHT_OPTIONS` bit 4 (16): "Flown with the option
+on", above.
