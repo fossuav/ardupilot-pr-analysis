@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lagfit as L
 G = 9.80665
 CAP = 0.4
-DEC_HZ = 50.0
+DEC_HZ = 25.0
 
 def prep(rows):
     for r in rows:
@@ -22,12 +22,17 @@ def prep(rows):
         r['t50'], r['v50'], r['p50'] = t, v, peak
 
 def tv_lpf(t, v, tau):
-    out = np.empty_like(v)
-    out[0] = v[0]
     dt = 1.0 / DEC_HZ
-    alpha = 1.0 - np.exp(-dt / np.maximum(tau, 1e-3))
-    for i in range(1, len(v)):
-        out[i] = out[i - 1] + alpha[i] * (v[i] - out[i - 1])
+    alpha = (1.0 - np.exp(-dt / np.maximum(tau, 1e-3))).tolist()
+    out = np.empty_like(v)
+    for j in range(3):
+        x = v[:, j].tolist()
+        y = [x[0]] * len(x)
+        prev = x[0]
+        for i in range(1, len(x)):
+            prev = prev + alpha[i] * (x[i] - prev)
+            y[i] = prev
+        out[:, j] = y
     return out
 
 def resid(r, pred, sel):

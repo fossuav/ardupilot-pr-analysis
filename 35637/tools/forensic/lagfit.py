@@ -18,12 +18,14 @@ def load(name, core=0):
     ti, vi, tg, vg, sa = [], [], [], [], []
     for line in open(os.path.join(D, name + '.txt')):
         f = line.split(',')
-        if int(f[2]) != core:
+        if len(f) < 6 or int(f[2]) != core:
             continue
         if f[0] == 'XIMU':
             ti.append(int(f[1])); vi.append((float(f[3]), float(f[4]), float(f[5])))
         else:
             tg.append(int(f[1])); vg.append((float(f[3]), float(f[4]), float(f[5]))); sa.append(float(f[6]))
+    if len(ti) < 2 or len(tg) < 2:
+        return np.array([]), np.zeros((0, 3)), np.array([]), np.zeros((0, 3)), np.array([])
     ti, vi = np.array(ti) * 1e-3, np.array(vi)
     # one sample per IMU time
     ti, idx = np.unique(ti, return_index=True)
@@ -92,6 +94,7 @@ def score(rows, model, params, sel=None):
     out = []
     for p in params:
         num, n = 0.0, 0
+        pooled = []
         for r in rows:
             if model == 'delay':
                 pred = rot(interp3(r['tg'] - p, r['ti'], r['vi']), r['psi'])
@@ -99,9 +102,15 @@ def score(rows, model, params, sel=None):
                 pred = rot(interp3(r['tg'], r['ti'], r['lpf'][p]), r['psi'])
             e = residual(r['tg'], r['vg'], pred, r['rate'])
             m = np.ones(len(e), bool) if sel is None else sel(r)
+            if os.environ.get('LAG_ROBUST'):
+                pooled.append(np.hypot(e[m, 0], e[m, 1]))
             num += float(np.sum(e[m, 0] ** 2 + e[m, 1] ** 2))
             n += int(m.sum())
-        out.append(math.sqrt(num / n) if n else float('nan'))
+        if os.environ.get('LAG_ROBUST'):
+            v = np.concatenate(pooled) if pooled else np.array([])
+            out.append(float(np.median(v)) if len(v) else float('nan'))
+        else:
+            out.append(math.sqrt(num / n) if n else float('nan'))
     return np.array(out), n
 
 def prepare(rows):

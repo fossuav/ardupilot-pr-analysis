@@ -228,7 +228,40 @@ largest acceleration in the second before the sample:
   the EKF learns from its own GPS innovations against the IMU's velocity
   change would cover all three; not tried.
 
-## Design (at `30dad5fa97`, 2026-12-12)
+### Superseded 2026-12-18 by the AutoAcro logs
+
+Two more quads fly the same M10 at the same settings: the AutoAcro
+Marmotte (85 replayable logs, boots 95-502, July to October, SFD 4.7.0
+betas and 4.6.3) and a second AutoAcro quad (7 logs, boots 686-852). Their
+85,000 GPS samples, through the same instrumented Replay and fit, include
+5,000 at a peak of 3 g or more and 1,860 at 6-8 g. Neither shows extra lag
+at any level, and nor does the third quad above; median horizontal error,
+the score here so that one log with a broken reference (a 320 m/s
+residual) cannot decide a bin:
+
+| Peak | AutoAcro Marmotte | Second AutoAcro quad | Third quad | RP2350 quad | Throw quad |
+|---|---|---|---|---|---|
+| 2-3 g | 0.02 s (0.5 m/s) | 0.02 (0.3) | 0.02 (0.2) | 0.02 (0.6) | 0.12 (1.9 -> 1.2) |
+| 3-4 g | 0.02 (0.7) | 0.02 (0.6) | 0.02 (0.5) | 0.12 (1.0 -> 0.8) | 0.22 (1.9 -> 0.9) |
+| 4-5 g | 0.02 (0.8) | 0.02 (0.6) | - | 0.24 (2.8 -> 1.8) | 0.26 (2.2 -> 1.2) |
+| 6-8 g | 0.02 (1.6) | 0.02 (0.9) | - | - | 0.06 (1.2 -> 1.1) |
+
+- Every series logged the driver's 0.12 s as the GPS delay (`RGPI.Lg`), so
+  the compensation is the same everywhere. Below 1 g no series lags, so
+  this is not transport delay: two installations' receivers fall behind in
+  hard pulls and three do not, on the same chip, ROM, rate and dynamic
+  model setting. The RP2350 quad flies the same AutoAcro figures as the
+  Marmotte. What separates them is not found; signal does not (the throw
+  quad has the most satellites).
+- So the finding above, that the M10's lag follows the dynamics, holds for
+  two of five installations, not for the receiver. The models fitted on
+  them make every non-lagging series worse (the AutoAcro Marmotte from
+  1.37 to 1.93-1.99 m/s rms), and the best model for those is no extra
+  lag. A lag fixed in code, bit 8's 0.6 s or any other, is wrong for most
+  of this fleet; one the EKF learns per vehicle is what the data supports.
+- The Marmotte still disagrees with GPS by a median 1.6 m/s at 6-8 g, but
+  no lag reduces it, so that error is not lag-shaped.
+
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
 motion by a first-order 0.6 s time constant would show, a leaky sum of the
