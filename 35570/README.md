@@ -214,3 +214,14 @@ the "Tools: Replay:" prefix to "Replay:". The rest are patch-identical.
 Replay only, so the firmware is unchanged; the beta still carries
 `aebee79c7f`'s version until its next refresh or topup. Derived from the
 range-diff, not run.
+
+## 2026-12-18: the throw quad's log22 on topup7, bit 7 from boot (tier 1b)
+
+The throw quad (log22, 3408138/124) on the SFD beta's 4.7.4 refresh1
+topup7 (`3e6a4e1e`), `EK3_OPTIONS` 478, which has bit 7, from boot, its
+GPS lane and a flow lane on separate cores and five switches between
+them in Loiter. The log replays exactly. Replay with bit 7 off (350)
+moves the attitude by at most 0.27 deg (rms 0.01-0.02) and the velocity
+by 0.007 m/s, core 1 only from its first switch to primary, as on log21:
+the notches run on the primary IMU. The switching on in the air is still
+owed (SFD flight card F5).
