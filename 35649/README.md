@@ -83,6 +83,26 @@ from the yaw shaping still slowing a stick turn (hence the 3 s hold).
 Posted on the PR on 2026-12-18 (issuecomment-7843213513), with "Tested on
 hardware" ticked and a testing line for these flights.
 
+## Flown on the throw quad (2026-12-18, logs 22 and 25)
+
+The SFD beta's 4.7.4 refresh1 topup7 (`3e6a4e1e`) carries the six
+commits at `413c721a0e`; `git range-diff` shows context only, with the
+AP_AHRS commit ported onto 4.7. The throw quad (TBS_LUCID_H7) has had
+`FLIGHT_OPTIONS` 16 stored since its first SFD setup in November, when
+bit 4 meant nothing, so both flights ran the option from boot without
+anyone choosing it. Bit 4 was never defined upstream either, but a value
+stored while a build ignored it becomes live with this PR.
+
+- Log 22 (3408138/124), Loiter, the yaw stick in use most of the flight.
+  The in-flight yaw alignment moved core 0's yaw 3.5 deg and core 1's 0.6,
+  taken as a reset (`ATT.Yaw` and `ATT.DesYaw` together). After it the
+  primary core's corrections, `XKF1.Yaw` against the bias-corrected gyro's
+  earth-frame turn in 0.1 s steps, came to at most 5 deg in a 5 s window
+  (134.6-139.6 s), under 2 deg in every other, and -0.2 deg over the
+  flight. Coarser than log 34's stick-quiet measure above, and with the
+  stick in use the hold could not be judged.
+- Log 25 (3408138/128): on through 131.6 s of ACRO; not measured.
+
 ## Open
 
 - A take-off that gives it something to absorb: hands off yaw for 15 s
