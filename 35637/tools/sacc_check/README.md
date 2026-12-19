@@ -43,3 +43,18 @@ SITL (`AP_WORKTREE` at the experiment, built for SITL; run each under
   the receiver reports, in a hover.
 - `sitl2_run_all.sh`, `tab_imufault2.py`, `tab_verr2.py`: both again with
   `sitl_sacc_patch.py` applied, two runs per cell.
+
+The 1.2 s time constant and the rename (2026-12-19):
+- `run_sw.py` takes `SW_PASS`, `SW_ARMS` and `SW_PARMS`: `sw25` is the
+  sweep's off, 0.6 s and 1.2 s arms at `EK3_GLITCH_RAD` 25.
+- `run_t8.py` takes `T8_BIN`, `T8_ARM`, `T8_PASS` and `T8_PARMS`: `t8x`
+  is SFD topup8 rebuilt with `GPS_HIGH_G_LAG_S` 1.2 (`Replay.topup8_12`),
+  `t8x25` that and topup8 itself at `EK3_GLITCH_RAD` 25.
+- `mk_cmb.py`: `cmb0` and `cmb25`, all 112 logs as off / 0.6 s / 1.2 s,
+  linked from the passes above (SFD-tree logs from `ab`/`ab25`, `t8ab`/
+  `t8x25` and `t8x`/`t8x25`; the RP2350 logs from `sw`/`sw25`).
+- `sw_count.py`, `ekfdiff.py`: logged rows with SV >= 1 and the EKF
+  messages that moved, per quad.
+- `score_imu.py` takes `IMU_PASSES` and `IMU_ARMS`.
+- `sitl12_run_all.sh`: the gated arm of the second SITL round again with
+  the experiment tree at 1.2 s.

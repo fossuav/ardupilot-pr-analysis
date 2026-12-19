@@ -14,7 +14,10 @@ flown with it on 2026-12-18 (logs 34 and 35, below).
 Reworked 2026-12-18 on top of that head, not pushed: the option now widens
 the GPS velocity check by the receiver's speed accuracy while the IMU shows
 a manoeuvre, and the clip stand-down and the AP_DAL commit go ("Widening the
-check by the receiver's speed accuracy instead", below).
+check by the receiver's speed accuracy instead", below). On 2026-12-19 the
+option was renamed `GpsHighGVelCheck` and its lag set to 1.2 s, and SITL's
+speed accuracy fixed on its own branch ("1.2 s, the rename and SITL's speed
+accuracy", below).
 Names before the rename, as the sections below use them:
 `GpsManoeuvreDeweight`, `EK3_FEATURE_GPS_MANOEUVRE_DEWEIGHT`, members
 `gpsManoeuvre*`, `gpsVelObs*` and `lastAccelClip_ms`.
@@ -430,17 +433,7 @@ up to 0.24 and 0.32, under 1 either way, with the velocity and EKF
 messages identical. So dropping the hold changed no rejection on the logs
 that can show it.
 
-Owed:
-- A flight: the check has only been replayed.
-- Where to set the constants (below).
-- A behaviour autotest (an admitted error accepted in a dash, rejected in
-  a hover, rejected in the dash without the option) needs SITL's speed
-  accuracy right. SITL's NAV-PVT puts a cm/s value in the mm/s field
-  (`SIM_GPS_UBLOX.cpp:317`, still on master), 10x too small. Fixing it
-  lets jamming report up to 50 m/s, and the Plane jamming test's 20 s wait
-  for GPS use to resume would then be shorter than the EKF's 5 s envelope
-  takes to fall below the 1 m/s speed accuracy check: a separate PR.
-- Renaming the option, define and Replay case away from "deweight".
+Owed: see the end of "1.2 s, the rename and SITL's speed accuracy".
 
 ### The two constants (2026-12-18)
 
@@ -473,6 +466,100 @@ all these logs show; 1.2 s clears nearly all the rest for about 3-12
 points more of open gate. An open gate adds only what the receiver
 reports, 0.3-0.6 m/s here, so about 0.09-0.36 (m/s)^2 on a base of about
 0.1.
+
+## 1.2 s, the rename and SITL's speed accuracy (2026-12-19)
+
+Andy's choices after the sweep: rename the option, its define and the
+Replay case away from "deweight", set `GPS_HIGH_G_LAG_S` to 1.2 s, and fix
+SITL's speed accuracy in a PR of its own.
+
+On the PR branch, on top of `6589687b45`, not pushed:
+- `084bfa597f` AP_NavEKF3: `GpsHighGDeweight` becomes `GpsHighGVelCheck`
+  and `EK3_FEATURE_GPS_HIGH_G_DEWEIGHT` becomes
+  `EK3_FEATURE_GPS_HIGH_G_VEL_CHECK`. The SITL EKF3 objects disassemble the
+  same but for 24 line-number constants, every one shifted by the two
+  comment lines `6589687b45` added (the objects compared predate it).
+- `6c7af1dd09` Tools and `ba49f75804` autotest follow; the Replay case is
+  `GPSHighGVelCheck`.
+- `7e1c2187d0` fixup!: 1.2 s with its reason, and "over 1.2 s" in the
+  bit's text.
+- `56ca12fd90` fixup!: the IMU-fault figures in the check's comment.
+- `aaa2607387` amend!: the redesign commit's message, with the figures
+  below.
+
+A `git merge-tree` run of the autosquash order folds the fixups and replays
+the three renames without a conflict, ending at the branch's tree. The
+renames stay separate commits (STYLE-1).
+
+Logged XKF4 rows with SV >= 1 on all 112 logs (`mk_cmb.py`,
+`sw_count.py`): the SFD-tree logs on topup8 rebuilt at each constant
+(bit 8, the PR's check), the RP2350 logs on the PR's own tree. The 0.6 s
+counts match the experiment's gated arm row for row.
+
+| Quad (logs) | off | 0.6 s | 1.2 s | off, radius 25 | 0.6 s, 25 | 1.2 s, 25 |
+|---|---|---|---|---|---|---|
+| Mamba-0035 (88) | 892 | 148 | 32 | 766 | 231 | 33 |
+| Mamba-001F (7) | 20 | 0 | 0 | 29 | 0 | 0 |
+| SmallFastDronev1 (3) | 46 | 46 | 46 | 46 | 46 | 46 |
+| TBS_LUCID_H7 (8) | 131 | 24 | 9 | 205 | 29 | 9 |
+| RPI_UAVFC (6) | 43 | 8 | 2 | 36 | 2 | 2 |
+| All | 1132 | 226 | 89 | 1082 | 308 | 90 |
+
+In the same count the old deweighting left 374 and 419, and the check
+widened always 72 and 72. SmallFastDronev1's 46 are the same on every arm.
+
+- Velocity against the IMU truth (`score_imu.py` on `cmb0`/`cmb25`): 1.2 s
+  the same as 0.6 s and off at radius 0, where a failed check is still
+  fused; at 25 the same as 0.6 s or better (TBS_LUCID_H7 0.678/2.224 m/s
+  against 0.683/2.240, off 0.703/2.230), both better than off on Mamba-0035
+  and RPI_UAVFC.
+- EKF messages (`ekfdiff.py`): at radius 0, 7 fewer lane switches at 0.6 s
+  and 8 at 1.2 s, which also drops two vertical velocity resets at rest;
+  at 25, 8 and 9 fewer. One log gains two lane switches with either.
+- The PR's Replay at 1.2 s reproduces the sweep's `t12` XKF4 rows exactly
+  on two logs. `test.Copter.Replay` passes, the option now changing the
+  test ratio on 142 of 3280 steps (48 at 0.6 s).
+- Flash, copter against the merge base (`size_compare_branches.py`):
+  MatekH743 +592 bytes, MatekF405 no change.
+
+SITL at 1.2 s (`sitl12_run_all.sh`, the experiment tree at 1.2 s with
+`sitl_sacc_patch.py`; off and 0.6 s are round 2's), lane switch after an
+accel bias step on IMU1, two runs each:
+
+| Bias (m/s/s) | off | 0.6 s | 1.2 s |
+|---|---|---|---|
+| 2 | 1.38-1.39 s | 1.38-1.39 s | 1.38-1.39 s |
+| 5 | 0.58 s | 0.78 s | 0.79 s |
+| 10 | 0.38 s | 0.57-0.58 s | 0.58 s |
+| 20 | 0.38 s | 0.38 s | 0.38 s |
+
+In a hover with a velocity error the receiver admits, the peak SV was 0.69
+at 2 m/s and 1.74 at 5 m/s (off 0.70 and 1.75), drift 0.2 and 0.3 m, and
+three lane switches at 5 m/s as off. The gate opens within a moment of a
+manoeuvre or a fault whatever the constant, so 1.2 s only holds it open
+longer after one, and neither test shows a cost for that.
+
+SITL's fix, branch `sitl-ublox-pvt-sacc` off master `f6f7ff25ae`, not
+pushed, no open PR covering it:
+- `37b81c71e2` autotest: Plane's dead reckoning tests wait up to 40 s for
+  GPS use after jamming, not 20.
+- `feba99f5a0` SITL: `pvt.s_acc = d->speed_acc * 1000`. `c08d982c0c`
+  (2024-04-30) filled it from NAV-VELNED's cm/s value, and the driver
+  ignores NAV-VELNED once it has NAV-PVT.
+
+Measured with the fix: Deadreckoning and DeadreckoningNoAirSpeed resume GPS
+25.6 and 24.4 s after jamming stops, against 14.7 and 13.4 on master, so
+the 20 s wait fails without the first commit. EKFlaneswitch,
+PlaneDAATakeoffModeCarriedNoReaction, Copter GPSWeightedBlending and Rover
+JammingSimulation pass on both; no other autotest sets a VERR or jamming,
+the only ways SITL reports a non-zero speed accuracy.
+
+Owed:
+- A flight at 1.2 s: topup8 flies 0.6 s.
+- The squash (a rebase grant), the PR description, a full `/pr-review`.
+- The SITL PR's description and push.
+- The behaviour autotest (an admitted error accepted in a dash, rejected
+  in a hover and without the option), on top of the SITL fix.
 
 ## The deweighting, as it was until 2026-12-18
 

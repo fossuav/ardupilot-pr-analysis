@@ -9,6 +9,11 @@ OUR_T7 = 256 | 512 | 1024
 OUR_RP = 16 | 32 | 64
 ARMS_T7 = {'off': 0, 'base': 16, 't03': 16, 't12': 16, 'g05': 16, 'g2': 16}
 ARMS_RP = ARMS_T7
+# SW_PASS names the output directory under FORENSIC_DIR, SW_ARMS picks arms, SW_PARMS adds Replay
+# parameter overrides, e.g. SW_PASS=sw25 SW_ARMS='off base t12' SW_PARMS='EK3_GLITCH_RAD=25'
+PASS = os.environ.get('SW_PASS', 'sw')
+WANT_ARMS = os.environ.get('SW_ARMS', '').split() or list(ARMS_T7)
+EXTRA = [a for kv in os.environ.get('SW_PARMS', '').split() for a in ('--parm', kv)]
 
 def opts_of(path):
     data = open(path, 'rb').read(6 * 1024 * 1024)
@@ -33,18 +38,20 @@ jobs = []
 for label, path, tree in logs:
     base = opts_of(path) & ~(OUR_T7 | OUR_RP)
     for arm, bit in (ARMS_T7 if tree == 't7' else ARMS_RP).items():
+        if arm not in WANT_ARMS:
+            continue
         jobs.append((label, path, tree, arm, base | bit))
 
 def run(job):
     label, path, tree, arm, opts = job
-    out = os.path.join(D, 'sw', 'out', '%s-%s.npz' % (label.replace(':', '_'), arm))
+    out = os.path.join(D, PASS, 'out', '%s-%s.npz' % (label.replace(':', '_'), arm))
     if os.path.exists(out):
         return label, arm, 'done'
-    wd = os.path.join(D, 'sw', 'work-%s-%s' % (label.replace(':', '_'), arm))
+    wd = os.path.join(D, PASS, 'work-%s-%s' % (label.replace(':', '_'), arm))
     shutil.rmtree(wd, ignore_errors=True)
     os.makedirs(wd)
     try:
-        p = subprocess.run(['nice', '-n', '10', BIN[arm], '--force-ekf3', '--parm', 'EK3_OPTIONS=%d' % opts, path],
+        p = subprocess.run(['nice', '-n', '10', BIN[arm], '--force-ekf3', '--parm', 'EK3_OPTIONS=%d' % opts] + EXTRA + [path],
                            cwd=wd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, errors='replace', timeout=5400)
         rc, text = p.returncode, p.stdout
     except subprocess.TimeoutExpired:

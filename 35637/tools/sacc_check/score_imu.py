@@ -6,7 +6,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import lagfit as L
 import common as C
 D = os.environ.get('FORENSIC_DIR', '.')
-ARMS = ('off', 'b8', 'sg', 'sa')
+# IMU_PASSES and IMU_ARMS pick other runs, e.g. 'sw' and 'off base t12' for the constant sweep
+PASSES = os.environ.get('IMU_PASSES', 'ab ab25').split()
+ARMS = tuple(os.environ.get('IMU_ARMS', 'off b8 sg sa').split())
 uid = {l.split(' ', 1)[0]: l.split(' ', 1)[1].strip() for l in open(D + '/corr/uid.txt')}
 SERIES = {'MambaH743v4 0035003E3230510B36353631': 'Mamba-0035 (analog)', 'MambaH743v4 001F00393230510736353631': 'Mamba-001F (digital)',
           'TBS_LUCID_H7 003E00263433510234303639': 'TBS_LUCID_H7', 'SmallFastDronev1 002200383233511636343932': 'SFD-O4',
@@ -32,7 +34,7 @@ def one(label):
         dr = np.stack([np.interp(t, r['tg'], drift[:, j]) for j in range(3)], axis=1)
         return v + dr
     out = {}
-    for passname in ('ab', 'ab25'):
+    for passname in PASSES:
         for a in ARMS:
             p = os.path.join(D, passname, 'out', '%s-%s.npz' % (label.replace(':', '_'), a))
             if not os.path.exists(p):
@@ -58,7 +60,7 @@ def one(label):
     return label, out
 
 if __name__ == '__main__':
-    labels = sorted({f.rsplit('-', 1)[0].replace('_', ':', 1) for f in os.listdir(os.path.join(D, 'ab', 'out')) if f.endswith('-off.npz')})
+    labels = sorted({f.rsplit('-', 1)[0].replace('_', ':', 1) for f in os.listdir(os.path.join(D, PASSES[0], 'out')) if f.endswith('-off.npz')})
     agg = collections.defaultdict(lambda: collections.defaultdict(lambda: [0.0, 0, 0.0, 0]))
     with concurrent.futures.ProcessPoolExecutor(8) as ex:
         for label, out in ex.map(one, labels):
@@ -68,9 +70,12 @@ if __name__ == '__main__':
             for k, (e2, n, e2h, nh) in out.items():
                 a = agg[s][k]
                 a[0] += e2; a[1] += n; a[2] += e2h; a[3] += nh
-    for passname, gr in (('ab', 'EK3_GLITCH_RAD 0 (as flown)'), ('ab25', 'EK3_GLITCH_RAD 25 (default)')):
+    titles = {'ab': 'EK3_GLITCH_RAD 0 (as flown)', 'ab25': 'EK3_GLITCH_RAD 25 (default)'}
+    names = {'off': 'off', 'b8': 'bit 8', 'sg': 'sAcc gated', 'sa': 'sAcc always'}
+    for passname in PASSES:
+        gr = titles.get(passname, passname)
         print('\n%s: EKF velocity against the IMU truth, rms m/s, all / in the second after a 2 g moment' % gr)
-        print('   %-18s' % '' + ''.join('%18s' % x for x in ('off', 'bit 8', 'sAcc gated', 'sAcc always')))
+        print('   %-18s' % '' + ''.join('%18s' % names.get(x, x) for x in ARMS))
         for s in ['Mamba-0035 (analog)', 'Mamba-001F (digital)', 'SFD-O4', 'TBS_LUCID_H7', 'RP2350']:
             cells = []
             for a in ARMS:

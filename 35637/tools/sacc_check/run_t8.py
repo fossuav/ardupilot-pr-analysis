@@ -3,11 +3,15 @@ import numpy as np
 sys.path.insert(0, os.environ['REPLAY_FLEET_DIR'])
 import replay_fleet as rf
 D = os.environ.get('FORENSIC_DIR', '.')
-RT7 = D + '/Replay.topup8'
+# T8_BIN (a Replay under FORENSIC_DIR, default Replay.topup8), T8_ARM (the output name, default t8),
+# T8_PASS (the directory, default t8ab) and T8_PARMS (overrides, e.g. EK3_GLITCH_RAD=25)
+RT7 = D + '/' + os.environ.get('T8_BIN', 'Replay.topup8')
+PASS = os.environ.get('T8_PASS', 't8ab')
+EXTRA = [a for kv in os.environ.get('T8_PARMS', '').split() for a in ('--parm', kv)]
 RRP = None
 OUR_T7 = 256 | 512 | 1024
 OUR_RP = 16 | 32 | 64
-ARMS_T7 = {'t8': 256}
+ARMS_T7 = {os.environ.get('T8_ARM', 't8'): 256}
 ARMS_RP = {'off': 0, 'b8': 16, 'sg': 32, 'sa': 64}
 
 def opts_of(path):
@@ -35,14 +39,14 @@ for label, path, tree in logs:
 
 def run(job):
     label, path, tree, arm, opts = job
-    out = os.path.join(D, 't8ab', 'out', '%s-%s.npz' % (label.replace(':', '_'), arm))
+    out = os.path.join(D, PASS, 'out', '%s-%s.npz' % (label.replace(':', '_'), arm))
     if os.path.exists(out):
         return label, arm, 'done'
-    wd = os.path.join(D, 't8ab', 'work-%s-%s' % (label.replace(':', '_'), arm))
+    wd = os.path.join(D, PASS, 'work-%s-%s' % (label.replace(':', '_'), arm))
     shutil.rmtree(wd, ignore_errors=True)
     os.makedirs(wd)
     try:
-        p = subprocess.run(['nice', '-n', '10', RT7 if tree == 't7' else RRP, '--force-ekf3', '--parm', 'EK3_OPTIONS=%d' % opts, path],
+        p = subprocess.run(['nice', '-n', '10', RT7 if tree == 't7' else RRP, '--force-ekf3', '--parm', 'EK3_OPTIONS=%d' % opts] + EXTRA + [path],
                            cwd=wd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True, errors='replace', timeout=5400)
         rc, text = p.returncode, p.stdout
     except subprocess.TimeoutExpired:
