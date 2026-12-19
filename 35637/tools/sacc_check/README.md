@@ -58,3 +58,12 @@ The 1.2 s time constant and the rename (2026-12-19):
 - `score_imu.py` takes `IMU_PASSES` and `IMU_ARMS`.
 - `sitl12_run_all.sh`: the gated arm of the second SITL round again with
   the experiment tree at 1.2 s.
+
+The self-review round (2026-12-19):
+- `steady_gate.py`: how often the gate is open where the GPS showed under
+  `STEADY_MSS` (default 1.0) for the previous 4 s.
+- `sitln2_run_all.sh`: the capped check in SITL (`AP_WORKTREE` at the PR,
+  `sitl_sacc_patch.py` applied).
+- `port_variant.py`: the PR's block on the topup8 tree, with variant A or
+  B of the cap, for the comparison in `../../README.md`.
+- `run_sw.py` takes any arm name in `SW_ARMS` as `Replay.sw_<name>`.

@@ -561,6 +561,56 @@ Owed:
 - The behaviour autotest (an admitted error accepted in a dash, rejected
   in a hover and without the option), on top of the SITL fix.
 
+## Self-review and the cap (2026-12-19)
+
+A full `/pr-review` at `aaa2607387`: three Claude readers and three Codex
+cold reads, verdict REQUEST CHANGES. The findings that drove changes:
+nothing bounded the widening (three readers), the check repeated the
+velocity test's vertical condition and could widen on a step fusing a
+vertical placeholder, the option's text was untrue of the code, the
+comments were too long, and the Replay case passed on any change of the
+test ratio. Refuted: folding 1.2 s into flown code (neither the redesign
+nor topup8 has flown), camelCase names (the file's), and the marker being
+inlined (present on three H7 GCC builds, `nm`).
+
+How often the gate is open where the GPS showed under 0.5 m/s/s for the
+previous 4 s (`steady_gate.py`, the code's own leaky sum on the printed IMU
+velocity): Mamba-001F 0.3% at 0.6 s and 12.4% at 1.2 s, its IMU showing a
+steady 0.4-0.9 m/s/s the GPS did not; Mamba-0035 0.3% and 1.2%; TBS_LUCID_H7
+and RPI_UAVFC 0%; SmallFastDronev1 8% at both, from one log open throughout.
+
+New commits on the PR branch, after the renames, each measured:
+- `463f2dd1fd` the widening moves into the velocity test and takes its
+  axes (`imax`); the duplicate vertical condition goes; a fused vertical
+  placeholder adds nothing; constants beside their use; comments trimmed.
+  32 logs at both radii replay identically.
+- `b8fedb6b3e` (with `c86a485cf9` and `30a967edab`) caps each axis at the
+  lag error: north and east at `|lagErr.xy|^2`, down at `lagErr.z^2`, one
+  shared gate. 112 logs: 93 and 105 rejected samples (89 and 90 uncapped),
+  velocity unchanged. SITL with `sitl_sacc_patch.py`
+  (`sitln2_run_all.sh`): lane switch 0.78 s at 5 m/s/s and 0.58 s at 10,
+  hover peak SV 1.74 at 5 m/s.
+- `d5704a1b3e` the feature marker becomes `updateGpsHighGLagErr`.
+- `ea047cf954` the Replay case: higher on some samples, lower on none, the
+  same in GPS-steady flight. Fails with the widening negated (98 lower) and
+  with the gate removed (12 changed in steady flight); passes with 88-120
+  higher.
+
+Alternatives measured for the cap, Mamba-0035 rejected samples on the
+SFD-tree logs at radius 0 / 25 (`port_variant.py`):
+shared gate and full cap 36 / 48, separate horizontal and vertical gates
+160 / 215, half the horizontal cap on each axis 73 / 85, both 168 / 223.
+The cheaper-looking per-axis design costs four times the rejections.
+
+Flash, copter against the merge base: MatekH743 +600, MatekF405 none.
+Feature-off SITL builds clean with no `GpsHighG` symbol.
+
+The squash was not done: the grant typed for the branch could not unlock
+a rebase in the `ardupilot-rp2350` worktree from this session (the token
+goes to that repository, the hook reads this one's), so it was revoked
+unused and the squash and push are the user's. Pre-squash backup branch:
+`pre-squash/ekf3-gps-manoeuvre-deweight-20261219-1036`.
+
 ## The deweighting, as it was until 2026-12-18
 
 The extra GPS velocity standard deviation is the error a receiver lagging the

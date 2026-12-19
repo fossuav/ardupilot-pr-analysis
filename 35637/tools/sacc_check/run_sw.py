@@ -4,7 +4,6 @@ sys.path.insert(0, os.environ['REPLAY_FLEET_DIR'])
 import replay_fleet as rf
 D = os.environ.get('FORENSIC_DIR', '.')
 RT7 = RRP = None
-BIN = {a: D + '/Replay.sw_' + ('base' if a == 'off' else a) for a in ('off', 'base', 't03', 't12', 'g05', 'g2')}
 OUR_T7 = 256 | 512 | 1024
 OUR_RP = 16 | 32 | 64
 ARMS_T7 = {'off': 0, 'base': 16, 't03': 16, 't12': 16, 'g05': 16, 'g2': 16}
@@ -13,6 +12,10 @@ ARMS_RP = ARMS_T7
 # parameter overrides, e.g. SW_PASS=sw25 SW_ARMS='off base t12' SW_PARMS='EK3_GLITCH_RAD=25'
 PASS = os.environ.get('SW_PASS', 'sw')
 WANT_ARMS = os.environ.get('SW_ARMS', '').split() or list(ARMS_T7)
+# any other arm name runs Replay.sw_<name> with bit 4
+for a in WANT_ARMS:
+    ARMS_T7.setdefault(a, 16)
+BIN = {a: D + '/Replay.sw_' + ('base' if a == 'off' else a) for a in ARMS_T7}
 EXTRA = [a for kv in os.environ.get('SW_PARMS', '').split() for a in ('--parm', kv)]
 
 def opts_of(path):
