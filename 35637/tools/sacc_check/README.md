@@ -67,3 +67,12 @@ The self-review round (2026-12-19):
 - `port_variant.py`: the PR's block on the topup8 tree, with variant A or
   B of the cap, for the comparison in `../../README.md`.
 - `run_sw.py` takes any arm name in `SW_ARMS` as `Replay.sw_<name>`.
+
+The corpus (2026-12-19):
+- `corpus_ab.py REPLAY LIST OUTDIR BIT [JOBS]`: every log with the bit
+  cleared and set, the rest of `EK3_OPTIONS` as logged; keeps the re-run
+  cores' XKF1 and XKF4, the GPS, the MSG and Replay's EKF3 lines.
+- `corpus_score.py OUTDIR LIST`: per log and per vehicle, rejections,
+  changes of primary, EKF messages other than Replay's lane switch lines,
+  velocity and position moved, and velocity against GPS.
+- `calm.py`: velocity against GPS where both arms are within 5 m/s of it.

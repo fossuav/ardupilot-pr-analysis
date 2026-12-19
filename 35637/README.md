@@ -611,6 +611,40 @@ goes to that repository, the hook reads this one's), so it was revoked
 unused and the squash and push are the user's. Pre-squash backup branch:
 `pre-squash/ekf3-gps-manoeuvre-deweight-20261219-1036`.
 
+## The corpus with the option forced on (2026-12-19)
+
+The PR head as SFD topup9 (bit 8 there, the same code byte for byte),
+replayed over the 1,058-log corpus the SFD refreshes use (copters, 30
+planes, the AutoAcro logs and support logs of every kind), each log twice:
+the high-g bit cleared and set, every other `EK3_OPTIONS` bit as logged
+(`corpus_ab.py`, `corpus_score.py`, `calm.py`). With each log's own options
+topup9 replays as topup8 on all 1,058.
+
+- No replay failed or differed in exit status; 2 logs have no XKF4.
+- The velocity test ratio moved on 616 of 1,056 logs. Logged rows at a
+  ratio of 1 or more: copters 97,113 to 61,295; planes 1,293 to 666 apart
+  from one log whose EKF is 42 m/s from its GPS in both arms (96,577 to
+  98,777).
+- Changes of primary (XKF4.PI): copters 1,383 to 1,301, more on 11 logs and
+  fewer on 32; planes 641 to 600. Replay prints "lane switch" far more
+  often than its primary changes (4,637 messages for 29 changes on one
+  log), so the messages are no measure.
+- Other EKF messages: 12 fewer compass switches, 11 fewer at-rest vertical
+  velocity resets, 3 more ground mag anomaly yaw re-alignments, 1 fewer GPS
+  yaw alignment.
+- EKF velocity against GPS where both arms are within 5 m/s of it (812
+  logs with GPS): identical on 768, better by 2% and 0.02 m/s on 21, worse
+  on 4, the worst 1.02 to 1.12 m/s rms on a harmonic notch test flight
+  whose primary changed 4 times with the option and never without. One of
+  the four clips; the other three vibrate no more than logs it improves.
+- The largest differences, up to 500 m/s, are logs whose EKF diverges or
+  crashes in both arms.
+
+Open: more primary changes where lanes disagree suggests the lane score
+compares ratios each lane widened from its own IMU's lag; keeping the
+score on the unwidened ratio would test that. On a plane the gate is open
+through any turn steeper than about 5 degrees of bank at 1.2 s.
+
 ## The deweighting, as it was until 2026-12-18
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
