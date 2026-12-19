@@ -667,6 +667,42 @@ The EKF failsafe and `healthy()` still read the widened ratio.
 On a plane the gate is open through any turn steeper than about 5 degrees
 of bank at 1.2 s (derived, not measured).
 
+## The lane score on the PR (2026-12-19)
+
+The prototype as two commits on the PR head `3e2fb96f89`, after a Claude
+reviewer and a Codex read (not pushed; fixups to fold before the push):
+`423a16df60` AP_NavEKF3 and `4f16f49d66` autotest, with `49881741c6`,
+`ed62238ca2` and `020758b683` folding into them. The review changed three
+things: the unwidened variance is summed directly rather than recovered by
+subtraction (single precision), the stored factor defaults to 1 so a core
+restart leaves master's score, and bit 4's text says the EKF failsafe, and
+the lane switch Copter and Plane ask for just before it, still read the
+widened ratio (Copter `ekf_check.cpp` calls `check_lane_switch()` one
+iteration before the failsafe).
+
+- The Replay case compares XKF3.ErSc, each lane's error score, between the
+  flight and its option-off replay: within 1.1e-7 relative with the change,
+  0.37 without it, and it fails then. It also requires widened samples whose
+  live score the GPS terms set (52-55 in a run).
+- A first attempt, a SITL flight timing the IMU-fault lane switch with the
+  option off and on, could not tell the builds apart: the autotest airframe
+  switches at 0.67-0.69 s either way. It also matched the harness's own
+  logged progress text quoting "EKF3 lane switch" until it matched
+  `EKF3 lane switch <n>` exactly. Dropped.
+- SFD topup10 replays the corpus with the option forced on exactly as the
+  prototype did, on all 1,058 logs.
+- Flash, MatekH743 copter: 120 bytes smaller than the pushed head, 472 over
+  master in all. On the SFD tree the same code costs 352 bytes on the H7
+  boards; the compiler inlines differently there.
+
+Lane changes at high g were looked at before deciding against suppressing
+them: in the AutoAcro and SFD logs (247 primary changes with the option on),
+32 came above 2 g by the velocity change over the second around them, 57 at
+1-2 g and 158 below 1 g; the option took the total from 247 to 239 and left
+the high-g ones as they were (32 to 34). On 12 of the 32 the new lane then
+tracked GPS better over 3 s and on 7 worse. A gate on acceleration would
+also key on the signal an IMU fault fakes (`lane_g.py`, `lane_g2.py`).
+
 ## The deweighting, as it was until 2026-12-18
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
