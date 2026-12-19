@@ -707,9 +707,10 @@ also key on the signal an IMU fault fakes (`lane_g.py`, `lane_g2.py`).
 ## AP-Review round 5 (2026-12-19)
 
 The bot reviewed the pushed head `168080479d` with COMMENT: three should-fix
-and four minor. No maintainer has commented. Answered in six commits on the branch,
-not pushed (`390f3ce67b` to `72fdc8e6f1`); the description to go with them is
-`pr_body_draft.md`. Squashed onto the same base as the local branch
+and four minor. No maintainer has commented. Answered in six commits
+(`390f3ce67b` to `72fdc8e6f1`), pushed squashed as `af3eb7b44e` the same day
+with the description from `pr_body_draft.md`, a comment on why the deweighting
+was replaced, and a reply on the two findings left as they are. Squashed onto the same base as the local branch
 `ekf3-gps-manoeuvre-deweight-squash`; the 23 commits are kept as
 `pre-squash/ekf3-gps-manoeuvre-deweight-20261219-round5`.
 
