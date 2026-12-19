@@ -742,8 +742,8 @@ gentle launch: with full throttle as well as the catapult, 26 m/s/s against
 14, the ratio passes 1 in time. `EK3GPSHighGLaunchYaw` uses the SBP2
 receiver, which reports 0.7 m/s in master's SITL, at 10 Hz and with no
 throttle; with throttle, at 5 or 10 Hz, it passes without the fix. It fails
-with that one line reverted (70-78 degrees, five runs of five) and passes
-with it (2, ten of ten). With the compass still wrong, the yaw drifts back further
+without the fix (72-78 degrees, three of three) and with only that one
+line reverted (70, two of two), and passes with it (2, ten of ten). With the compass still wrong, the yaw drifts back further
 with the option on than off later in the glide (8 and 16 degrees against 3
 and 5 at 5-8 and 12-18 s); not looked into.
 

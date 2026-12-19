@@ -33,7 +33,7 @@ In SITL, with its u-blox speed accuracy given in mm/s as NAV-PVT defines it (mas
 - a GPS velocity error the receiver admits, in a hover, is rejected as with the option off (peak test ratio 1.74 against 1.75 at 5 m/s);
 - a step bias on the primary IMU's accel switches lanes as with the option off: 0.58 and 0.37 s at 5 and 10 m/s/s, against 0.58 and 0.38, with no failsafe.
 
-A new `test.Copter.Replay` case replays a hard-acceleration flight with the option off: the test ratio must rise on some samples, fall on none and stay put in steady flight, and the lanes' error scores must not move. It fails with the gate removed, the widening negated or the score widened. A new `test.Plane.EK3GPSHighGLaunchYaw` launches a plane with its compasses 90 degrees out and the option on: its yaw is put right within the first GPS samples, where judging it by the widened ratio left it 72-78 degrees out. The check has not flown yet; the deweighting it replaces did (comments).
+A new `test.Copter.Replay` case replays a hard-acceleration flight with the option off: the test ratio must rise on some samples, fall on none and stay put in steady flight, and the lanes' error scores must not move. It fails with the gate removed, the widening negated or the score widened. A new `test.Plane.EK3GPSHighGLaunchYaw` launches a plane with its compasses 90 degrees out and the option on: its yaw is put right within the first GPS samples, where judging it by the widened ratio left it about 70 degrees out. The check has not flown yet; the deweighting it replaces did (comments).
 
 ### Description
 
