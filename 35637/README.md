@@ -670,9 +670,10 @@ of bank at 1.2 s (derived, not measured).
 ## The lane score on the PR (2026-12-19)
 
 The prototype as two commits on the PR head `3e2fb96f89`, after a Claude
-reviewer and a Codex read (not pushed; fixups to fold before the push):
-`423a16df60` AP_NavEKF3 and `4f16f49d66` autotest, with `49881741c6`,
-`ed62238ca2` and `020758b683` folding into them. The review changed three
+reviewer and a Codex read: `423a16df60` AP_NavEKF3 and `4f16f49d66`
+autotest, with `49881741c6`, `ed62238ca2` and `020758b683` folded in.
+Pushed by Andy the same day as `9b6e0fa2ea` and `168080479d`, the same tree
+as `020758b683`, with the PR description updated to match. The review changed three
 things: the unwidened variance is summed directly rather than recovered by
 subtraction (single precision), the stored factor defaults to 1 so a core
 restart leaves master's score, and bit 4's text says the EKF failsafe, and
