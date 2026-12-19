@@ -1,0 +1,61 @@
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_Outputs.cpp b/libraries/AP_NavEKF3/AP_NavEKF3_Outputs.cpp
+index 7e0520eecb..2abf3b755b 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3_Outputs.cpp
++++ b/libraries/AP_NavEKF3/AP_NavEKF3_Outputs.cpp
+@@ -66,7 +66,13 @@ float NavEKF3_core::errorScore() const
+     float score = 0.0f;
+     if (tiltAlignComplete && yawAlignComplete) {
+         // Check GPS fusion performance
+-        score = MAX(score, 0.5f * (velTestRatio + posTestRatio));
++#if EK3_FEATURE_GPS_HIGH_G_VEL_CHECK
++        // lanes are compared without the widening, which each takes from its own IMU
++        const ftype laneVelTestRatio = velTestRatio * gpsHighG.laneRatioScale;
++#else
++        const ftype laneVelTestRatio = velTestRatio;
++#endif
++        score = MAX(score, 0.5f * (laneVelTestRatio + posTestRatio));
+         // Check altimeter fusion performance
+         score = MAX(score, hgtTestRatio);
+         // Check airspeed fusion performance - only when we are using at least 2 airspeed sensors so we can switch lanes with 
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
+index 76bbce02a1..91c8852f4c 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
++++ b/libraries/AP_NavEKF3/AP_NavEKF3_PosVelFusion.cpp
+@@ -1056,6 +1056,7 @@ void NavEKF3_core::FuseVelPosNED()
+                 imax = 1;
+             }
+ #if EK3_FEATURE_GPS_HIGH_G_VEL_CHECK
++            ftype highGVarSum = 0;
+             // not on a step the aliasing check has just found the IMU data bad
+             if (!badIMUdata && (badIMUdata_ms != imuSampleTime_ms)) {
+                 ftype highGVarNE, highGVarD;
+@@ -1063,6 +1064,7 @@ void NavEKF3_core::FuseVelPosNED()
+                 R_OBS_DATA_CHECKS[0] += highGVarNE;
+                 R_OBS_DATA_CHECKS[1] += highGVarNE;
+                 R_OBS_DATA_CHECKS[2] += highGVarD;
++                highGVarSum = 2 * highGVarNE + ((imax == 2) ? highGVarD : 0);
+             }
+ #endif
+ 
+@@ -1078,6 +1080,9 @@ void NavEKF3_core::FuseVelPosNED()
+                 varVelSum += varInnovVelPos[i];
+             }
+             velTestRatio = innovVelSumSq / (varVelSum * sq(MAX(0.01 * (ftype)frontend->_gpsVelInnovGate, 1.0)));
++#if EK3_FEATURE_GPS_HIGH_G_VEL_CHECK
++            gpsHighG.laneRatioScale = (varVelSum > highGVarSum) ? float(varVelSum / (varVelSum - highGVarSum)) : 1.0f;
++#endif
+             bool velCheckPassed = false; // boolean true if velocity measurements have passed innovation consistency checks
+             if (velTestRatio < 1.0) {
+                 velCheckPassed = true;
+diff --git a/libraries/AP_NavEKF3/AP_NavEKF3_core.h b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
+index 2564191db8..3748fd72f7 100644
+--- a/libraries/AP_NavEKF3/AP_NavEKF3_core.h
++++ b/libraries/AP_NavEKF3/AP_NavEKF3_core.h
+@@ -1156,6 +1156,7 @@ private:
+         Vector3f lagErr;            // velocity error of a receiver lagging the IMU's motion (m/s)
+         bool velObsNE;              // true if this step's horizontal velocity observation is the GPS's
+         bool velObsD;               // true if this step's vertical velocity observation is the GPS's
++        float laneRatioScale;       // the last velocity check's variance over its variance without the widening
+     } gpsHighG;
+ #endif
+     Vector3F earthRateNED;          // earths angular rate vector in NED (rad/s)

@@ -76,3 +76,5 @@ The corpus (2026-12-19):
   changes of primary, EKF messages other than Replay's lane switch lines,
   velocity and position moved, and velocity against GPS.
 - `calm.py`: velocity against GPS where both arms are within 5 m/s of it.
+- `lane_score_prototype.patch`: the lane score on the unwidened ratio, on
+  the PR head `3e2fb96f89`; `sitllane_run_all.sh` its SITL cases.

@@ -67,7 +67,8 @@ def one(job):
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     logs = [l.strip() for l in open(LIST) if l.strip()]
-    jobs = [(i, log, arm) for i, log in enumerate(logs) for arm in ('off', 'on')]
+    # AB_ARMS picks the arms, e.g. 'on' when the off arm is shared with another run
+    jobs = [(i, log, arm) for i, log in enumerate(logs) for arm in os.environ.get('AB_ARMS', 'off on').split()]
     print(len(jobs), 'replays', flush=True)
     with concurrent.futures.ProcessPoolExecutor(JOBS) as ex:
         for res in ex.map(one, jobs):

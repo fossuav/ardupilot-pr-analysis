@@ -1,11 +1,13 @@
-"""(run from the corpus directory, with list.txt and ab/ there) EKF velocity against GPS per log, off and on, over the samples where both arms are within 5 m/s of the
+"""EKF velocity against GPS per log, off and on, over the samples where both arms are within 5 m/s of the
 GPS on core 100 (outside crashes and divergence), and the share of samples outside that."""
 import math, pickle, collections, numpy as np
+import sys
+D = sys.argv[1] if len(sys.argv) > 1 else 'ab'
 logs = [l.strip() for l in open('list.txt') if l.strip()]
 res = []
 for i, log in enumerate(logs):
     try:
-        off = pickle.load(open('ab/%04d-off.pkl' % i, 'rb')); on = pickle.load(open('ab/%04d-on.pkl' % i, 'rb'))
+        off = pickle.load(open(D + '/%04d-off.pkl' % i, 'rb')); on = pickle.load(open(D + '/%04d-on.pkl' % i, 'rb'))
     except FileNotFoundError:
         continue
     g = sorted((r[0], r[3] * math.cos(math.radians(r[4])), r[3] * math.sin(math.radians(r[4]))) for r in off.get('GPS', []) if r[1] == 0 and r[2] >= 3)

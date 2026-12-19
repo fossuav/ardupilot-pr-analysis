@@ -640,10 +640,32 @@ topup9 replays as topup8 on all 1,058.
 - The largest differences, up to 500 m/s, are logs whose EKF diverges or
   crashes in both arms.
 
-Open: more primary changes where lanes disagree suggests the lane score
-compares ratios each lane widened from its own IMU's lag; keeping the
-score on the unwidened ratio would test that. On a plane the gate is open
-through any turn steeper than about 5 degrees of bank at 1.2 s.
+More primary changes where lanes disagree suggested the lane score was
+comparing ratios each lane widened from its own IMU's lag. A prototype
+(`lane_score_prototype.patch`, not on the PR) keeps the score on the
+unwidened ratio: each velocity check stores its variance over its variance
+without the widening, and `errorScore()` multiplies the test ratio back by
+it; everything else still reads the widened ratio.
+
+- Corpus, bit 8 on with the prototype against off: rejections and every
+  core's velocity exactly as without the prototype (the lane score only
+  picks the primary). Copter primary changes 1,323 (1,301 without the
+  prototype, 1,383 off), more than off on 6 logs instead of 11, fewer on 11
+  instead of 32; planes 601. The logs with the most extra changes keep
+  them (92 to 131, 29 to 49, 0 to 4), so they come from the widening
+  changing each lane's estimate, not from the score: the hypothesis
+  explains a few logs only.
+- SITL (`sitllane_run_all.sh`): the IMU-fault lane switch is master's
+  again, 0.58 s at 5 m/s/s and 0.37 s at 10 (off 0.58 and 0.38; the PR
+  0.78 and 0.58). Hover with a 5 m/s admitted error: peak SV 1.74 as
+  before.
+
+So it removes the option's one measured safety cost, the lane switch
+delayed by an IMU fault, at the price of a smaller fall in primary changes.
+The EKF failsafe and `healthy()` still read the widened ratio.
+
+On a plane the gate is open through any turn steeper than about 5 degrees
+of bank at 1.2 s (derived, not measured).
 
 ## The deweighting, as it was until 2026-12-18
 
