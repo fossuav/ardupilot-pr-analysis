@@ -704,6 +704,86 @@ the high-g ones as they were (32 to 34). On 12 of the 32 the new lane then
 tracked GPS better over 3 s and on 7 worse. A gate on acceleration would
 also key on the signal an IMU fault fakes (`lane_g.py`, `lane_g2.py`).
 
+## AP-Review round 5 (2026-12-19)
+
+The bot reviewed the pushed head `168080479d` with COMMENT: three should-fix
+and four minor. No maintainer has commented. Answered in six commits on the branch,
+not pushed (`390f3ce67b` to `72fdc8e6f1`); the description to go with them is
+`pr_body_draft.md`.
+
+| Finding | Answer |
+|---|---|
+| `coreBetterScore()` filters on `healthy()`, which read the widened ratio | fixed: `healthy()` reads the unwidened one |
+| `realignYawGPS()` judges the yaw on the widened ratio (rated minor) | fixed, and it was the real one: see below |
+| The cap does not bound a hard pull | true; the description and comment say so now, no limit added |
+| The accuracy is the new receiver's for a moment after a GPS switch | not taken: master's fusion noise has the same mismatch; the description says it |
+| The Replay case's coverage | 90% of XKF4 samples compared, 100 steady ones needed, margin on SH |
+| Bit 4's text | 1,056 to 400 characters |
+| Squash | with the push |
+
+The launch yaw. A plane's yaw is checked against its GPS course once after
+launch and is taken as bad only with a velocity test ratio over 1. The launch
+opens the gate, and the check completes on the fifth good call with the
+widened ratio just under 1, so a bad compass yaw was taken as good.
+`tools/launch_yaw.py`, plane-catapult with the compasses 90 degrees out, yaw
+error 2-3 s after it flies:
+
+| Reported accuracy | Option off | On, `168080479d` | On, fixed |
+|---|---|---|---|
+| 0.3 m/s | - | 1 | 1 |
+| 1.0 | - | 77 | 2 |
+| 1.5 | - | 66 | 2 |
+| 2.0 | 1 | 60 | 1 |
+| 2.5 | 2 | 53 | 2 |
+| 4.0 | 4 | 67 | 5 |
+
+(`sitl_sacc_patch.py` applied.) A good compass is not disturbed. It takes a
+gentle launch: with full throttle as well as the catapult, 26 m/s/s against
+14, the ratio passes 1 in time. `EK3GPSHighGLaunchYaw` uses the SBP2
+receiver, which reports 0.7 m/s in master's SITL, at 10 Hz and with no
+throttle; with throttle, at 5 or 10 Hz, it passes without the fix. It fails
+with that one line reverted (70-78 degrees, five runs of five) and passes
+with it (2, ten of ten). With the compass still wrong, the yaw drifts back further
+with the option on than off later in the glide (8 and 16 degrees against 3
+and 5 at 5-8 and 12-18 s); not looked into.
+
+The unwidened ratio is one method now, `unwidenedVelTestRatio()`, for the
+score, `healthy()` and the yaw check. `tools/replay_same.py`, EK3_OPTIONS 16,
+the head before against after: every XKF1, XKF3 and XKF4 row identical on 594
+logs (8.3 million rows, lane choices included), and on 244 with the option
+off. The control, option off against on, differs on 9 of 12. Its first
+version missed the replayed XKF1 rows, as a message before them is shorter
+than the old log's format says, and had to resynchronise.
+
+`healthy()`'s case was not reproduced: no armed sample in the throw quad's
+four flights of 2026-12-18 had the position and height checks failing
+together.
+
+No fixed limit on the accuracy: a passed sample can move the velocity by at
+most the gate times the gain, which falls as the accuracy rises (state
+variance 0.25: 1.94 m/s at 1 m/s reported, 0.71 at 3, 0.22 at 10). On 92
+AutoAcro flights the worst accuracy reported above 3 m/s of ground speed was
+1.5 m/s at the median, over 3.1 on 17 and over 5 on three, one of them a
+reading of 503.
+
+A quick review with two Codex reads: the audit found all five code and text
+findings closed. The cold read's, checked against the source:
+- `healthy()` also clears the position flags the failsafe reads. True, and as
+  on master with the option off; `XKF4.SS` was identical on the 594 logs.
+- `realignYawGPS()` runs on every EKF step, not once per GPS fix, so its count
+  of five can be one fix, and it reads the ratio of the check before. Master's
+  code, option or not; a separate upstream fix if wanted.
+- The Replay case counted samples on the ground as steady flight, and the
+  launch case would have passed with the compass fault not applied. Fixed.
+- camelCase: not taken, it is the file's.
+
+Flash, copter: MatekH743 +24 (496 over master), MatekF405 none. Without
+`always_inline` the compiler made the method a call on MatekF405, 20 bytes
+for an option that is not built there. Feature-off SITL builds clean with no
+`HighG` symbol.
+
+SFD carries the PR as bit 8 (topup10) without these fixes.
+
 ## The deweighting, as it was until 2026-12-18
 
 The extra GPS velocity standard deviation is the error a receiver lagging the
