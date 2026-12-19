@@ -709,7 +709,9 @@ also key on the signal an IMU fault fakes (`lane_g.py`, `lane_g2.py`).
 The bot reviewed the pushed head `168080479d` with COMMENT: three should-fix
 and four minor. No maintainer has commented. Answered in six commits on the branch,
 not pushed (`390f3ce67b` to `72fdc8e6f1`); the description to go with them is
-`pr_body_draft.md`.
+`pr_body_draft.md`. Squashed onto the same base as the local branch
+`ekf3-gps-manoeuvre-deweight-squash`; the 23 commits are kept as
+`pre-squash/ekf3-gps-manoeuvre-deweight-20261219-round5`.
 
 | Finding | Answer |
 |---|---|
@@ -719,7 +721,7 @@ not pushed (`390f3ce67b` to `72fdc8e6f1`); the description to go with them is
 | The accuracy is the new receiver's for a moment after a GPS switch | not taken: master's fusion noise has the same mismatch; the description says it |
 | The Replay case's coverage | 90% of XKF4 samples compared, 100 steady ones needed, margin on SH |
 | Bit 4's text | 1,056 to 400 characters |
-| Squash | with the push |
+| Squash | three commits, `5580edac22`, `bf12faaad0`, `af3eb7b44e`, the same tree as `72fdc8e6f1` |
 
 The launch yaw. A plane's yaw is checked against its GPS course once after
 launch and is taken as bad only with a velocity test ratio over 1. The launch
