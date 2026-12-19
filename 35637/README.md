@@ -718,7 +718,7 @@ not pushed (`390f3ce67b` to `72fdc8e6f1`); the description to go with them is
 | `coreBetterScore()` filters on `healthy()`, which read the widened ratio | fixed: `healthy()` reads the unwidened one |
 | `realignYawGPS()` judges the yaw on the widened ratio (rated minor) | fixed, and it was the real one: see below |
 | The cap does not bound a hard pull | true; the description and comment say so now, no limit added |
-| The accuracy is the new receiver's for a moment after a GPS switch | not taken: master's fusion noise has the same mismatch; the description says it |
+| The accuracy is the other receiver's after a GPS switch | not taken: master's fusion noise has the same mismatch; the description says it. The first draft said "for a moment", which is wrong from a poor receiver to a good one: the envelope has a 5 s time constant, so 10 m/s takes 11.5 s to fall below 1 m/s (the bot's point this round) |
 | The Replay case's coverage | 90% of XKF4 samples compared, 100 steady ones needed, margin on SH |
 | Bit 4's text | 1,056 to 400 characters |
 | Squash | three commits, `5580edac22`, `bf12faaad0`, `af3eb7b44e`, the same tree as `72fdc8e6f1` |
