@@ -188,6 +188,41 @@ constant, and costs a little accuracy where it lags less. A lag the EKF
 measures, rather than a constant fitted to one receiver, would answer
 both; not tried.
 
+### Superseded 2026-12-20: log 22's lag is 0.01 s, not 0.14
+
+The yardstick in the table above is wrong at low speed. `a35637.py`
+rebuilds the GPS velocity from `GPS.Spd` and `GPS.GCrs`, and below 8 m/s
+the u-blox smooths its course: on log 22 the course is 6.5-9 deg (median)
+from the velocity vector's between 2 and 6 m/s, up to 33 deg at p95, and
+equal to it above 8 m/s. The EKF is given the vector (`RGPJ.VX`, `VY`).
+
+log 22's GPS lane, Replay at `c9fabd2380`, best lag behind the EKF:
+
+| GPS velocity taken from | Lag | rms | Median | p95 |
+|---|---|---|---|---|
+| `Spd` and `GCrs`, as above | 0.14 s | 0.470 m/s | 0.326 | 0.916 |
+| the velocity vector | 0.01 | 0.245 | 0.176 | 0.456 |
+
+- The IMU alone gives 0.01 s as well (95 % 0.01-0.02), with either core's
+  attitude, and so does the flow lane's velocity, which uses no GPS.
+- The throw quad's lag differs by boot: 0.01 s on log 22, 0.04 on 27,
+  0.12-0.14 on 25 and 0.14-0.21 on 26. So "a receiver lagging 0.14-0.18 s"
+  holds for logs 25 and 26 only. The rows for slow flight (22, 27 and the
+  6-inch quad's hovers) want the vector before their rms is used; log 26's
+  ACRO is nearly all above 8 m/s and stands.
+- The conclusion does not change: a fixed 0.6 s overstates this receiver,
+  more so on log 22.
+- The fits in the next section use the vector, but their delays start at
+  the driver's 0.12 s, so a boot that lags less reads there as no extra
+  lag. The throw quad's gentle samples include logs 22 and 27 and its hard
+  ones 25 and 26, so part of its lag's growth with the dynamics may be the
+  difference between boots. Not refitted.
+
+Why log 25 does not replay, left open above, is known too: nothing was
+logged from 52.75 s to its arming at 323.31 s (`TimeUS`), and the quad was
+turned about 150 deg meanwhile. Replay matches the flight up to the hole
+and starts the flight with the old heading.
+
 ## The M10's lag against the dynamics (2026-12-18)
 
 The RP2350 quad, the throw quad and a third quad fly the same receiver:
