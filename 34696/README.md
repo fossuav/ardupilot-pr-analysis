@@ -5,7 +5,8 @@ opened 2026-10-09 from `andyp1per/copter-ekf-fs-restore` at
 `6d0d18631e`: three commits on master `1f1251a67e`. Record written
 2026-10-09. *2026-10-13*: two commits on top, head `ec0722bbed`, pushed
 and the description updated the same day; see "2026-10-13: flown, and
-refused without a position".
+refused without a position". *2026-12-21*: two more on top, head
+`c3e68be6ec`; see "2026-12-21: the half second and the 1 s restore".
 
 | commit | subject |
 |---|---|
@@ -24,6 +25,11 @@ subtest when removed.
 #32514 alongside, the restore fired without a position and was refused
 in 6 of 13 attempts; held until `position_ok()` in `0a4ae24f1e`, with a
 15th subtest in `ec0722bbed`. Those two are SITL only.
+
+*2026-12-21*: a lost position acted on in 0.5 s and the restore after
+1 s, three a minute (`f8d050b273`, `c3e68be6ec`); flown the same day on
+the SFD beta's topup19 (`df1e89b8`), where it restored three times as
+designed. AP-Review COMMENT at `c3e68be6ec`, two should-fix open.
 
 ## Where it came from
 
@@ -298,3 +304,66 @@ Record of the pass: `Tools/SFD/PR_STATUS.md` in the SFD beta, "2026-12-10".
 #35615, opened the same day, removes the no-origin return in
 `ekf_check.cpp` beside this PR's lines; where both are carried the
 return goes and this PR's lines stay.
+
+## 2026-12-21: the half second and the 1 s restore
+
+Two commits on `cdad2e8bd0`, pushed as `c3e68be6ec`:
+
+| commit | subject |
+|---|---|
+| `f8d050b273` | Copter: act on a lost EKF position in 0.5 s and restore after 1 s |
+| `c3e68be6ec` | autotest: check the EKF failsafe's half second and three restores a minute |
+
+- A position the mode needs and the EKF no longer has is acted on after
+  0.5 s, where the variance test keeps 1 s. Over 241 flights with optical
+  flow (tier 1, offline) this adds 4 failsafes in position modes, spells
+  without a position of 0.5-1 s.
+- The restore waits 1 s with the checks passing and the sticks centred,
+  not 3 s: flow aiding restarted in flight was within a median 0.8 m/s of
+  GPS after 1 s and 3.2 m/s after 0.5 s, over 25 throws (tier 1,
+  offline).
+- Three restores in any minute rather than three a flight, judged when
+  one falls due.
+- The lane switch asked for before the failsafe is asked once a failure,
+  so a failure that loses the position part way through still asks
+  (wanted by #35771).
+- SITL (tier 2): `EKFFailsafeRestoreMode` checks from the log that the
+  mode changes within half a second, that three restores are allowed in
+  a minute, the fourth refused and the next allowed a minute after the
+  first. It fails with the 1 s wait put back.
+
+### Flown, the SFD beta's topup19 (tier 1)
+
+2026-12-21, a Q25-family flow quad, flow only, indoors with the lights
+turned off, on the beta's refresh1 topup19 (`df1e89b8`, this PR at
+`c3e68be6ec` without the origin check, which the beta does not have, and
+after its landed check). `FS_EKF_ACTION` 4 (VALT), `FS_OPTIONS` 64, with
+#35771's `EK3_FLOW_QTIME` 0.5. Two logs; Replay of both through the flown
+build is exact.
+
+- VALT came 0.41-0.50 s after "stopped aiding", four times: the half
+  second path.
+- The failsafe cleared 0.43-0.50 s after "flow quality recovered", and
+  Loiter came back after 1 s of hands-off sticks (1.0-2.6 s after the
+  clear, as the sticks were still moving), three times. The fourth was
+  not restored because the battery-low failsafe was active, as designed.
+- The three-a-minute limit was not reached, and the lane switch was not
+  exercised: one lane.
+
+### AP-Review at `c3e68be6ec`: COMMENT (2026-12-21), not yet answered
+
+- Should fix: the 0.5 s position-loss trigger and its 0.5 s clear apply
+  to every Copter, not only with `FS_OPTIONS` bit 6. Split it out or gate
+  it on the option, and keep or document the 1 s clear. This is the
+  playbook's opt-in rule (ARCH-19), and the flight above ran it with
+  bit 6 set.
+- Should fix: when a fault moves from high variances to a position-only
+  loss with the fail count already at 4 or more, the lane switch and the
+  failsafe happen in the same check, so the new lane is never checked
+  first.
+- Minor: with `FS_THR_ENABLE` 0, centred sticks from a lost link count as
+  hands-off; clear `lane_switch_requested` when the checks are disabled;
+  the test times the restore after `wait_mode()`, which can add a
+  heartbeat.
+- Dropped by the bot: simultaneous variance and position failures keep
+  the 1 s timing, and the IO-thread `set_mode` race is on master.
