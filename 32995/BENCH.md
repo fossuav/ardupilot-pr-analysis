@@ -145,7 +145,7 @@ reset its input shaper to -170 deg/s, overshooting to -67 deg (#35564,
 header, and the boot flash is a Puya PY25Q32HB, whose QE bit is clear as
 shipped, so XIP ran on BBh dual I/O until a test build set QE; it now runs
 EBh quad with any firmware (`bench-2026-12-21-r4.md`). On alpha3
-`f48ad390`. Nothing attached. Without SWD it recovers over USB only: the bootloader waits 1 s
+`d91d00cb`. Nothing attached. Without SWD it recovers over USB only: the bootloader waits 1 s
 at power-on, and stays up after a watchdog within 30 s of boot. Bridge on
 port 5793 here. Parameters at arrival: `data/2026-12-21-r4/`.
 
