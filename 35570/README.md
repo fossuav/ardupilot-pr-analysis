@@ -12,7 +12,9 @@ Not our PR. It was ported onto the SmallFastDrone beta on 2026-12-07 to
 decide whether SFD should carry it, and reviewed.
 
 Head on 2026-12-08: `aebee79c7f`, the one SFD's topup6 carries; see
-"On the SFD beta as topup6, 2026-12-08".
+"On the SFD beta as topup6, 2026-12-08". *2026-12-21*: rebased and
+inverted, head `6979fd9238`, on by default; see "2026-12-21: on by
+default".
 
 ## SFD port, 2026-12-07
 
@@ -225,3 +227,36 @@ moves the attitude by at most 0.27 deg (rms 0.01-0.02) and the velocity
 by 0.007 m/s, core 1 only from its first switch to primary, as on log21:
 the notches run on the primary IMU. The switching on in the air is still
 owed (SFD flight card F5).
+
+## 2026-12-21: on by default, `6979fd9238`
+
+IamPete1 rebased the PR and inverted the option (comment of 03:00Z):
+"EK3: notch filter gyro for prediction step (with option to turn off)".
+The output predictor now integrates the notched delta angle by default
+on every vehicle with a harmonic notch, and `EK3_OPTIONS` bit 4 upstream
+turns it off. New on top of the earlier commits, rebased:
+
+| commit | subject |
+|---|---|
+| `849ada3efc` | AP_DAL: move notched delta angle in RISI for packing removing the need for padding |
+| `36dd4e8997` | Replay: move to using format to check for notched gyro in RISI |
+| `88ebf71c60` | AP_NavEKF3: invert gyro notch option to enable by default |
+| `6979fd9238` | Tools: autotest: copter: update test for inverted EK3 gyro notch option |
+
+AP-Review COMMENT at `6979fd9238` (03:45Z), nothing blocking: the title
+and description still describe an opt-in option; `replay_ekf3_mismatches`
+passes if Replay drops a whole message type; the coning approximation is
+now the default path.
+
+What it means for SFD (not carried yet; the beta has `aebee79c7f`, off
+by default on bit 7):
+
+- Taking this head turns the notched predictor on for every SFD airframe
+  unless the beta keeps it opt-in: the inversion has to be ported onto
+  bit 7 or the beta's meaning of the bit kept, a decision for the next
+  topup. The flights and Replay above were all with the option set by
+  choice, on four airframes; none says what on-by-default does on an
+  airframe nobody chose it for.
+- RISI's layout moves (`849ada3efc`), and Replay now detects the notched
+  field from the message format. Logs written by the beta's current
+  layout need checking against the new Replay before any corpus A/B.
