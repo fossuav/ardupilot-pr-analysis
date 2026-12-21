@@ -255,8 +255,8 @@ by default on bit 7):
   unless the beta keeps it opt-in: the inversion has to be ported onto
   bit 7 or the beta's meaning of the bit kept, a decision for the next
   topup. The flights and Replay above were all with the option set by
-  choice, on four airframes; none says what on-by-default does on an
-  airframe nobody chose it for.
+  choice, on two airframes (SFD-O4 and the throw quad); none says what
+  on-by-default does on an airframe nobody chose it for.
 - RISI's layout moves (`849ada3efc`), and Replay now detects the notched
   field from the message format. Logs written by the beta's current
   layout need checking against the new Replay before any corpus A/B.
