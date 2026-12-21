@@ -3,6 +3,8 @@
 [ArduPilot/ardupilot#35758](https://github.com/ArduPilot/ardupilot/pull/35758),
 opened 2026-12-19 at `b1dd846409` (andyp1per:pr-ins-clip-warning, four
 commits on master `56da91897e`) after a full self-review. Not flown.
+*2026-12-20*: head `c8327b824e`, the check that spans arming skipped;
+AP-Review ACCEPT there. See "2026-12-20: AP-Review".
 
 Sends `IMU1 accel clipping, check vibration` (critical) when an
 accelerometer in use clips on more than 1% of its samples in 4 one second
@@ -78,3 +80,26 @@ the 1 Hz cadence, `knock.py` times the test's clipping from its own log.
 The logs are real flights and are not here.
 
 Test: `Tools/autotest/autotest.py test.Copter.AccelClippingWarning`
+
+## 2026-12-20: AP-Review
+
+- Round 1, COMMENT at `b1dd846409`. Two low should-fix items: clips
+  counted just before arming could make the first armed check qualify,
+  and a late 1 Hz check compares a longer interval's clips with one
+  second of samples. The first is fixed in `c8327b824e`: the check that
+  spans an arming change is skipped, and the autotest covers it (the new
+  subtest fails on the previous head). The second is left as it is: 99.9%
+  of the checks came within 4% of a second over 213 logs (above), so the
+  limit stays above 0.96%, and even 0.5% only takes the armed periods
+  warned from 17-20 to 19-26 of 1412. Answered in the thread 2026-12-20.
+- Round 2, ACCEPT at `c8327b824e`. Minor, optional: a disarm and re-arm
+  both between two checks keep the armed streak, which can bring a true
+  warning forward by up to a second; the late-check and `millis()` wrap
+  points need no change. A data race on the clip counter was raised and
+  dismissed both times (one word-sized writer).
+
+## On the SFD beta
+
+Carried from topup15 (2026-12-19), at `c8327b824e` from topup16. No
+flight on the beta has clipped long enough to warn, so the warning has no
+flight evidence yet.
