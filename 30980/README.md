@@ -81,3 +81,13 @@ reboot, CompassMot) on master.
 
 - `pr-compassmot-fastrate` - the PR branch (two commits).
 - Author: @andyp1per. Hardware report: @rmackay9 (2025-11-05).
+
+## 2026-10-05: merged
+
+Merged to master on 2026-10-05 by rmackay9 (merge `4ed60758a3`) at head
+`95f9a69238`: two commits of 2026-10-03, `Copter: fix compassmot so that
+it works with the rate thread` (`5f28c8914b`) and `autotest: run
+CompassMot with the rate thread`. This record describes `eb73dccad2`
+(2026-09-29); what changed between it and the merged head is not
+recorded here. Recorded 2026-12-21. Not in ArduPilot-4.7; the SFD beta
+carries it (prs.txt, merged list).
