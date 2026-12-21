@@ -148,6 +148,7 @@ flight. That is the squash rule's Replay evidence.
 | [31770](31770/) | AP_Bootloader: DFU mode via the STM32 system bootloader | opened 2025-12-22; tpwrules' CHANGES_REQUESTED of 2026-04-02 open, parked. 2026-12-08: rebased onto master (master's terminate stub kept, the entry hook dropped), `2fe8f48cef` |
 | [33879](33879/) | FFT notch tune: persist the tracking mode and name the notch used (AP_GyroFFT/AP_InertialSensor/Filter) | opened 2026-07-29; AP-Review ACCEPT 2026-11-02 at `fc86a44d6a`, no human review; pairs with #34251 (in 4.7 since 2026-11-24) |
 | [35122](35122/) | AP_Notify: show a non-GPS position on RGB LEDs | opened 2026-11-11 at `2939e3daca`; no review yet; off by default, on in the SFD beta's hwdefs |
+| [35757](35757/) | AP_InertialSensor: check each gyro's raw noise once, and fly on a clearly quieter one (stacks on #35366) | Opened 2026-12-19 (draft), head `dcebe045fa` 2026-12-21. INS_GYR_CAL 2 measures each gyro's raw noise once at rest on battery, warns above 7 times its part's expected noise (healthy 0.4-2.7x, faulty 5.6-160x over about 1,090 IMU-logs of 67 boards), recommends one 10% quieter; 3 flies on it via EK3_PRIMARY. Bench: a Lucid H7 v1 on 6S warned at 22x. AP-Review REQUEST CHANGES in all four rounds, round 4 at `dcebe045fa`: the option 188 mixed-rate switch and a GSF test leg that fails, unanswered. ST figures from datasheets only; with #35774 the LSM6DSV takes 195 Hz at 1 kHz (beta `d4128afca8`). On the SFD beta since topup12, not flown |
 
 ## Issues
 
