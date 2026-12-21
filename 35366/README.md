@@ -177,3 +177,31 @@ error in the 3 s after each switch was at most 0.33-1.51 m, against
 0.25-2.00 m in the 2 s before, and the rate errors in the 0.5 s after
 were within those of the flight around them. It landed on the flow lane
 and sat armed for 13.9 s at under 0.01 m/s. The log replays exactly.
+
+## 2026-12-21: an IMU whose core runs on another gyro is refused
+
+Two commits on `864528982c`, pushed as `68da6a95bd`:
+
+| commit | subject |
+|---|---|
+| `afbadbba73` | AP_NavEKF3: refuse an IMU whose core has fallen back to another gyro |
+| `68da6a95bd` | autotest: check the IMU switch refuses a core on another gyro |
+
+A core whose own gyro fails runs on the first usable gyro, so selecting
+its IMU reported that IMU while the core flew on another's.
+`setPrimaryIMU()` now refuses it and says which gyro the core is using.
+Once the cores have started it also refuses an IMU no core was started
+on, as after an `EK3_IMU_MASK` edit waiting for a reboot. Found by
+AP-Review on #35757, which stacks on this PR.
+
+- SITL (tier 2): with IMU2's gyro failed its core runs on IMU0's, and
+  the switch to IMU2 is refused; checked after the Replay comparison,
+  which the failure is kept out of. On the SFD beta's topup19
+  `EKF3PrimaryIMUSwitch` passes.
+- Not flown: the SFD beta carries it from topup19 (2026-12-21), and no
+  flight on it has used the switch yet.
+- No AP-Review: the PR has no review label. AP-Review's round on #35757
+  at `dcebe045fa` raises two points about this code, open there: an
+  option 188 position held from boot is accepted before the cores start,
+  so it can announce IMU1 for a core that comes up on IMU0's gyro, and
+  the refusal checks the gyro but not the accel.
