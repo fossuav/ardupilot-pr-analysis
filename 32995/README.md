@@ -60,6 +60,18 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-21, the R4's Quad Enable bit on this PR:** fast-forwarded from
+`1c1201a44e` to `26660abde6` with two commits: `605c6bab4d` moves the
+ChibiOS pin from #113 `6809535eb3` to `397e3522ea` (#113 with
+chibios-upstream#897, which changes only RP2350 port files, so STM32 builds
+cannot change), and `26660abde6` sets `RP_QMI_SET_QUAD_ENABLE` in
+RPI_UAVFC's hwdef, as alpha3's `d91d00cb73`. RPI_UAVFC and Pico2 Copter
+build without warnings, the option's code only in RPI_UAVFC; the mechanical
+gate and CI's convention check pass on the two. Not flashed from this
+branch: the same ChibiOS code and hwdef line ran on the R4 from alpha3
+(`bench-2026-12-21-r4.md`). The description's dependency table has a row
+for #897. The pin can fold into #1 at the next fold.
+
 **2026-12-18, night, the PIO OSD's start-up delay, summary** (the entries
 below are the steps, newest first). Symptom: on the quad's analog camera
 ArduPilot's OSD appears 20-50 s after power-on (log 37: about 20 s; log 35:
