@@ -1,4 +1,9 @@
-# PR 35637: AP_NavEKF3: optionally deweight GPS velocity at high g
+# PR 35637: AP_NavEKF3: optionally widen the GPS velocity check at high g
+
+*2026-12-20*: head `3df4f0cd91`, three commits on master `5e0714da7e`,
+under the title above; AP-Review ACCEPT there (round 7, below). It opened
+as "optionally deweight GPS velocity at high g"; the paragraphs that
+follow record the heads it went through.
 
 https://github.com/ArduPilot/ardupilot/pull/35637, opened 2026-12-11 from
 andyp1per `ekf3-gps-manoeuvre-deweight` at `f95e0e7e35` on master
@@ -821,6 +826,22 @@ for an option that is not built there. Feature-off SITL builds clean with no
 `HighG` symbol.
 
 SFD carries the PR as bit 8 (topup10) without these fixes.
+
+## AP-Review rounds 6 and 7 (2026-12-19, 2026-12-20)
+
+- Round 6, COMMENT at `af3eb7b44e`, nothing blocking. Should fix: the
+  widened ratio is also what `getVariances()` reports, and Copter's
+  vibration compensation (`FS_VIBE_ENABLE`, on by default) compares it
+  with 1, so with bit 4 a vibration offset that looks like a manoeuvre can
+  delay that trigger. Minor: the Plane test's `[-1]` on an empty
+  prelaunch list raises IndexError.
+- Pushed `3df4f0cd91` on 2026-12-20: bit 4's text now says the option can
+  delay the vibration failsafe, and the Plane test checks the list first.
+  The ratio `getVariances()` reports is unchanged.
+- Round 7, ACCEPT at `3df4f0cd91`. Still noted, and accepted as a
+  separate PR's: after a GPS switch the accuracy is the other receiver's,
+  as master's fusion noise is.
+- On the SFD beta at `3df4f0cd91` from topup16 (2026-12-20).
 
 ## The deweighting, as it was until 2026-12-18
 
