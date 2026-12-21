@@ -141,6 +141,13 @@ reset its input shaper to -170 deg/s, overshooting to -67 deg (#35564,
 #35565). Plane's EKF3 does not start without a 3D fix, so indoors it shows
 "EKF3 Roll/Pitch inconsistent" against DCM.
 
+**RPI_UAVFC R4 (COM63, board 7180).** From Raspberry Pi, 2026-12-21: no SWD
+header, and the boot flash is a Puya PY25Q32HB, whose QE bit is clear as
+shipped, so XIP runs on BBh dual I/O (`bench-2026-12-21-r4.md`). Nothing
+attached. Without SWD it recovers over USB only: the bootloader waits 1 s
+at power-on, and stays up after a watchdog within 30 s of boot. Bridge on
+port 5793 here. Parameters at arrival: `data/2026-12-21-r4/`.
+
 **Picoprobe (COM10, CMSIS-DAP 2e8a:000c).** It can get stuck: OpenOCD logs
 "could not read product string ... Pipe error" and finds no CMSIS-DAP
 device, though Windows still lists it. Replug it (2026-12-08).

@@ -1,0 +1,18 @@
+diff --git a/libraries/AP_HAL_ChibiOS/rp2350_perf_report.cpp b/libraries/AP_HAL_ChibiOS/rp2350_perf_report.cpp
+index c085e1abd6..f4a4a20d3d 100644
+--- a/libraries/AP_HAL_ChibiOS/rp2350_perf_report.cpp
++++ b/libraries/AP_HAL_ChibiOS/rp2350_perf_report.cpp
+@@ -102,6 +102,13 @@ void rp2350_perf_report(void)
+                         (unsigned long)park_n, (unsigned long)park_max);
+     }
+ 
++    // scratch: the boot flash's XIP read format as the bootrom found it and
++    // the port left it, for a board without SWD
++    gcs().send_text(MAV_SEVERITY_INFO, "QMI rfmt=%08lx rcmd=%08lx",
++                    (unsigned long)QMI->M0_RFMT, (unsigned long)QMI->M0_RCMD);
++    gcs().send_text(MAV_SEVERITY_INFO, "QMI tim=%08lx cont=%d",
++                    (unsigned long)QMI->M0_TIMING, (int)rp_qmi_is_continuous());
++
+ #if defined(HAL_HAVE_PIO_UARTS) && HAL_HAVE_PIO_UARTS > 0 && HAL_UART_STATS_ENABLED
+     // receive side of each running PIO UART over the window; uarts.txt shows
+     // which SERIALn each PIOn is
