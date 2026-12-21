@@ -1,0 +1,256 @@
+RP2350: set the boot flash's Quad Enable bit when the bootrom found no quad read
+
+The bootrom tries the EBh quad read first and falls back to BBh dual
+I/O when it does not read correctly. A flash that ships with its Quad
+Enable bit clear, such as the Puya PY25Q32HB, therefore runs XIP at half
+the data rate, and nothing ever sets the bit.
+
+RP_QMI_SET_QUAD_ENABLE makes rp_qmi_init() check for that: if the
+bootrom's read format, which still sends the command, has no quad data,
+status register 2 is read with 35h and, with bit 1 clear, written back
+with it set using 31h, then the write is waited out before XIP returns.
+QE is non-volatile, so this runs once, and from the next reset the
+bootrom finds the quad read itself. Only for parts that keep QE there
+and write it with 31h, as Winbond and Puya parts do, so it is off by
+default.
+
+On an RPI_UAVFC R4 with the PY25Q32HB, the reset after the write gave
+M0_RCMD 0xA0EB and M0_RFMT 0x000482A8 in place of 0xA0BB and 0x8154, and
+took core0 load from 35% to 23% at default parameters.
+
+
+diff --git a/os/hal/ports/RP/RP2350/hal_lld.c b/os/hal/ports/RP/RP2350/hal_lld.c
+index 757f32da8d..1a6478aea2 100644
+--- a/os/hal/ports/RP/RP2350/hal_lld.c
++++ b/os/hal/ports/RP/RP2350/hal_lld.c
+@@ -149,7 +149,8 @@ void hal_lld_init(void) {
+ #endif
+ 
+ #if (RP_QMI_USE_CONTINUOUS_READ == TRUE) ||                                 \
+-    (RP_QMI_MIN_DESELECT_NS > 0U) || (RP_QMI_CLKDIV > 0U)
++    (RP_QMI_MIN_DESELECT_NS > 0U) || (RP_QMI_CLKDIV > 0U) ||                \
++    (RP_QMI_SET_QUAD_ENABLE == TRUE)
+   /* Boot flash timing and read options, before core 1 can fetch from
+      flash.*/
+   rp_qmi_init();
+diff --git a/os/hal/ports/RP/RP2350/hal_lld.h b/os/hal/ports/RP/RP2350/hal_lld.h
+index f8b5286277..dcecfac760 100644
+--- a/os/hal/ports/RP/RP2350/hal_lld.h
++++ b/os/hal/ports/RP/RP2350/hal_lld.h
+@@ -185,6 +185,23 @@
+ #define RP_QMI_CONTINUOUS_READ_MODE         0xA0U
+ #endif
+ 
++/**
++ * @brief   Sets the boot flash's Quad Enable bit when the bootrom found no
++ *          quad read.
++ * @details Status register 2 is read with 35h and, if its bit 1 (QE) is
++ *          clear, written back with it set, using 31h. QE is non-volatile,
++ *          so this happens once, and from the next reset the bootrom's scan
++ *          finds the EBh quad read. Without it a part that ships with QE
++ *          clear, such as the Puya PY25Q32HB, runs XIP on the BBh dual I/O
++ *          read, at half the data rate.
++ * @note    Only for a flash that keeps QE in bit 1 of status register 2
++ *          and writes that register with 31h, as Winbond and Puya parts do;
++ *          on another part these commands can change a different bit.
++ */
++#if !defined(RP_QMI_SET_QUAD_ENABLE) || defined(__DOXYGEN__)
++#define RP_QMI_SET_QUAD_ENABLE              FALSE
++#endif
++
+ /**
+  * @brief   Minimum boot flash chip select high time between reads, in
+  *          nanoseconds.
+diff --git a/os/hal/ports/RP/RP2350/rp_clocks.c b/os/hal/ports/RP/RP2350/rp_clocks.c
+index e8eda4f33b..77fbe099c8 100644
+--- a/os/hal/ports/RP/RP2350/rp_clocks.c
++++ b/os/hal/ports/RP/RP2350/rp_clocks.c
+@@ -44,7 +44,8 @@
+ #define RP_ROSC_MAX_HZ          19600000U
+ 
+ #if (RP_CLOCK_DYNAMIC == TRUE) || (RP_QMI_USE_CONTINUOUS_READ == TRUE) ||   \
+-    (RP_QMI_MIN_DESELECT_NS > 0U) || (RP_QMI_CLKDIV > 0U)
++    (RP_QMI_MIN_DESELECT_NS > 0U) || (RP_QMI_CLKDIV > 0U) ||                \
++    (RP_QMI_SET_QUAD_ENABLE == TRUE)
+ #define RAMFUNC __attribute__((noinline, section(".ramtext")))
+ #endif
+ 
+@@ -100,6 +101,37 @@
+ #define RP_QMI_DESELECT_WAIT_LOOPS      256U
+ #endif
+ 
++#if (RP_QMI_SET_QUAD_ENABLE == TRUE) || defined(__DOXYGEN__)
++/**
++ * @name    Boot flash commands and status bits that set Quad Enable
++ * @{
++ */
++#define RP_FLASH_CMD_WRITE_ENABLE       0x06U
++#define RP_FLASH_CMD_READ_STATUS        0x05U
++#define RP_FLASH_CMD_READ_STATUS2       0x35U
++#define RP_FLASH_CMD_WRITE_STATUS2      0x31U
++#define RP_FLASH_STATUS_WIP             0x01U
++#define RP_FLASH_STATUS2_QE             0x02U
++/** @} */
++
++/**
++ * @brief   Quad data width in M0_RFMT.
++ */
++#define RP_QMI_RFMT_DATA_WIDTH_Q        (2U << QMI_RFMT_DATA_WIDTH_Pos)
++
++/**
++ * @brief   Direct mode SCK divider, the one the EFL driver uses.
++ */
++#define RP_QMI_DIRECT_CLKDIV            6U
++
++/**
++ * @brief   Longest wait for a direct mode byte, in microseconds.
++ * @note    A byte takes about 0.3 us at the clocks @p rp_qmi_init() runs
++ *          at; the EFL driver allows the same.
++ */
++#define RP_QMI_DIRECT_TIMEOUT_US        1000U
++#endif
++
+ /*===========================================================================*/
+ /* Driver exported variables.                                                */
+ /*===========================================================================*/
+@@ -357,7 +389,7 @@ RAMFUNC static void rp_qmi_set_deselect(uint32_t cycles) {
+ #endif /* RP_QMI_MIN_DESELECT_NS > 0U */
+ 
+ #if (RP_QMI_USE_CONTINUOUS_READ == TRUE) || (RP_QMI_CLKDIV > 0U) ||         \
+-    defined(__DOXYGEN__)
++    (RP_QMI_SET_QUAD_ENABLE == TRUE) || defined(__DOXYGEN__)
+ /**
+  * @brief   Waits long enough for the QMI to drop chip select.
+  * @note    This function MUST be in RAM.
+@@ -453,6 +485,93 @@ RAMFUNC static bool rp_qmi_enter_continuous(void) {
+ }
+ #endif /* RP_QMI_USE_CONTINUOUS_READ == TRUE */
+ 
++#if (RP_QMI_SET_QUAD_ENABLE == TRUE) || defined(__DOXYGEN__)
++/**
++ * @brief   Sends a command to the boot flash in direct mode, single width,
++ *          in one chip select assertion.
++ * @note    This function MUST be in RAM and the QMI in direct mode.
++ *
++ * @param[in] cmd       command byte
++ * @param[in] n         bytes clocked after the command, 0 or 1
++ * @param[in] tx        byte sent after the command when @p n is 1
++ * @param[out] rxp      byte received with @p tx, may be @p NULL
++ * @return              @p false if a byte did not complete in time.
++ */
++RAMFUNC static bool rp_qmi_direct_cmd(uint8_t cmd, uint32_t n, uint8_t tx,
++                                      uint8_t *rxp) {
++  uint32_t start = TIMER0->TIMERAWL;
++  uint32_t received = 0U;
++  uint8_t rx = 0U;
++  bool ok = true;
++
++  QMI->DIRECT_CSR |= QMI_DIRECT_CSR_ASSERT_CS0N;
++  QMI->DIRECT_TX = cmd;
++  if (n > 0U) {
++    QMI->DIRECT_TX = tx;
++  }
++  while (received <= n) {
++    if ((QMI->DIRECT_CSR & QMI_DIRECT_CSR_RXEMPTY) == 0U) {
++      rx = (uint8_t)QMI->DIRECT_RX;
++      received++;
++    }
++    else if ((uint32_t)(TIMER0->TIMERAWL - start) > RP_QMI_DIRECT_TIMEOUT_US) {
++      ok = false;
++      break;
++    }
++  }
++  QMI->DIRECT_CSR &= ~QMI_DIRECT_CSR_ASSERT_CS0N;
++  (void)QMI->DIRECT_CSR;
++
++  if (rxp != NULL) {
++    *rxp = rx;
++  }
++  return ok;
++}
++
++/**
++ * @brief   Sets the boot flash's Quad Enable bit if it is clear.
++ * @details The rest of status register 2 is written back as read. The
++ *          flash rejects reads until the write ends, so the wait for it has
++ *          no timeout, as in the EFL driver: XIP cannot come back sooner.
++ *          The write is waited for even if its byte timed out on this side,
++ *          the chip select edge may still have started it.
++ * @pre     The QMI read format still sends the command, so the flash takes
++ *          serial commands.
++ * @note    This function MUST be in RAM, interrupts must be masked and the
++ *          other core must not be executing from flash.
++ */
++RAMFUNC static void rp_qmi_set_quad_enable(void) {
++  uint8_t status;
++  bool ok;
++
++  rp_qmi_wait_deselect();
++  QMI->DIRECT_CSR = QMI_DIRECT_CSR_EN |
++                    QMI_DIRECT_CSR_CLKDIV(RP_QMI_DIRECT_CLKDIV);
++  /* A full RX FIFO can hold BUSY high, so it is drained while waiting.*/
++  while (((QMI->DIRECT_CSR & QMI_DIRECT_CSR_BUSY) != 0U) ||
++         ((QMI->DIRECT_CSR & QMI_DIRECT_CSR_RXEMPTY) == 0U)) {
++    if ((QMI->DIRECT_CSR & QMI_DIRECT_CSR_RXEMPTY) == 0U) {
++      (void)QMI->DIRECT_RX;
++    }
++  }
++
++  if (rp_qmi_direct_cmd(RP_FLASH_CMD_READ_STATUS2, 1U, 0U, &status) &&
++      ((status & RP_FLASH_STATUS2_QE) == 0U) &&
++      rp_qmi_direct_cmd(RP_FLASH_CMD_WRITE_ENABLE, 0U, 0U, NULL)) {
++    (void)rp_qmi_direct_cmd(RP_FLASH_CMD_WRITE_STATUS2, 1U,
++                            (uint8_t)(status | RP_FLASH_STATUS2_QE), NULL);
++    do {
++      ok = rp_qmi_direct_cmd(RP_FLASH_CMD_READ_STATUS, 1U, 0U, &status);
++    } while (!ok || ((status & RP_FLASH_STATUS_WIP) != 0U));
++  }
++
++  QMI->DIRECT_CSR = 0U;
++  (void)QMI->DIRECT_CSR;
++  __DSB();
++  __ISB();
++}
++#endif /* RP_QMI_SET_QUAD_ENABLE == TRUE */
++
+ /*===========================================================================*/
+ /* Driver exported functions.                                                */
+ /*===========================================================================*/
+@@ -980,14 +1099,15 @@ bool hal_lld_clock_switch_mode(const halclkcfg_t *ccp) {
+ 
+ #if (RP_QMI_USE_CONTINUOUS_READ == TRUE) ||                                 \
+     (RP_QMI_MIN_DESELECT_NS > 0U) || (RP_QMI_CLKDIV > 0U) ||                \
+-    defined(__DOXYGEN__)
++    (RP_QMI_SET_QUAD_ENABLE == TRUE) || defined(__DOXYGEN__)
+ /**
+  * @brief   Applies the boot flash timing and read options.
+- * @details Sets the divider and read sample delay from @p RP_QMI_CLKDIV
+- *          and @p RP_QMI_RXDELAY, the chip select high time from
+- *          @p RP_QMI_MIN_DESELECT_NS and, with
+- *          @p RP_QMI_USE_CONTINUOUS_READ, puts the flash in continuous
+- *          read if the bootrom's read format allows it.
++ * @details With @p RP_QMI_SET_QUAD_ENABLE, sets the flash's Quad Enable
++ *          bit if the bootrom found no quad read. Sets the divider and
++ *          read sample delay from @p RP_QMI_CLKDIV and @p RP_QMI_RXDELAY,
++ *          the chip select high time from @p RP_QMI_MIN_DESELECT_NS and,
++ *          with @p RP_QMI_USE_CONTINUOUS_READ, puts the flash in
++ *          continuous read if the bootrom's read format allows it.
+  * @note    Called by @p hal_lld_init() before core 1 starts, interrupts
+  *          are still masked there.
+  *
+@@ -995,6 +1115,15 @@ bool hal_lld_clock_switch_mode(const halclkcfg_t *ccp) {
+  */
+ void rp_qmi_init(void) {
+ 
++#if RP_QMI_SET_QUAD_ENABLE == TRUE
++  /* Every bootrom read format sends the command, which leaves the flash
++     taking serial commands; quad data means QE is set already.*/
++  if (((QMI->M0_RFMT & QMI_RFMT_PREFIX_LEN) != 0U) &&
++      ((QMI->M0_RFMT & QMI_RFMT_DATA_WIDTH_Msk) != RP_QMI_RFMT_DATA_WIDTH_Q)) {
++    rp_qmi_set_quad_enable();
++  }
++#endif
++
+ #if RP_QMI_CLKDIV > 0U
+   rp_qmi_set_timing(RP_QMI_CLKDIV, RP_QMI_RXDELAY);
+ #endif
