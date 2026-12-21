@@ -765,3 +765,11 @@ version counts stops only between EV NOT_LANDED (28) and LAND_COMPLETE (18)
 (Codex: the first version counted from arming). At the new head: 0 stops,
 max |GZ| 0.01 deg/s in all three cases; FlowAidingRestartsWithoutYawFusion
 passes.
+
+## 2026-09-23: merged
+
+Merged to master on 2026-09-23 by tridge (merge `2ddafaf0ed`) at head
+`d6eea72cd9`, seven commits, the last `autotest: count
+FlowGyroZBiasNoYawReference's aiding stops in flight only` (2026-09-18).
+Recorded 2026-12-21; the heads above stop at the 2026-09-16 local head.
+Not in ArduPilot-4.7; the SFD beta carries it (prs.txt, merged list).
