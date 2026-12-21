@@ -106,6 +106,29 @@ one step gives. A false latch in dim lit flight costs the position after
 reading as spurious only when it is too large to be one quantisation step
 of real motion, which needs a threshold that holds for other sensors.
 
+## AP-Review
+
+- Round 1, COMMENT at `b8414af93c` (2026-12-21 10:42Z), nothing
+  blocking. Should fix: a quality 0 frame skipped the 0.5 s gap check but
+  refreshed the flow time, so a run could continue across a silence.
+  Minor: the parameter text, XKF7 needing `EK3_OPTIONS` bit 3, `QMIN/10`
+  rounding to 0, the MAVLink and MSP range finders' reading time, the
+  single-axis reset with body odometry.
+- Round 2, COMMENT at `89f55bc57f` (17:36Z), nothing blocking. Since
+  round 1 blind-latched flow is no longer fused and the FVU text names
+  both causes. Should fix: the quality 0 gap is still open, and
+  `flowVelResetUnhealthy` is set before `flowBlindLatched` on the
+  PX4Flow bus thread, so an EKF step between the two can stop aiding at
+  once and leave it stopped until the quality recovers; set the latch
+  first. Minor: a sample queued while blind can be fused just after the
+  release when `EK3_FLOW_QTIME` is shorter than the fusion delay; the
+  blind check runs only in relative aiding in flight and needs no
+  `EK3_OPTIONS` bit 3 where the QMIN lockout's response does; one
+  description bullet now describes only the poor-lockout latch; and the
+  round 1 minors, still open.
+- Neither round has been answered in the thread. The SFD beta flew
+  `89f55bc57f` as it is (above).
+
 ## Open
 
 - A lone non-zero sample in the dark still restarts the run.
