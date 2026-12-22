@@ -104,6 +104,11 @@ The bridge was left stopped.
 On the bench without GPS, EKF3 predicts at 100 Hz with stateIndexLim 21
 (compass states on) and force-resets about every 12 s.
 
+On 2026-12-22 it was found on `alpha3-auto-acro` `8346ad8e` with the debug
+report on and 1246 parameters (`data/2026-12-22-com15/params-full.txt`,
+untracked), and now runs the rebased alpha3 `8d8a2de7` with the same
+parameters.
+
 **Pico 2 (COM16, board 7181).** A stock Pico 2, flash Winbond W25Q32JV. The
 picoprobe was wired to it on 2026-12-06 (OpenOCD attaches without halting)
 and moved to COM15 on 2026-12-07. It runs alpha2 `ee17c32c` plus the USB
@@ -147,7 +152,10 @@ shipped, so XIP ran on BBh dual I/O until a test build set QE; it now runs
 EBh quad with any firmware (`bench-2026-12-21-r4.md`). On alpha3
 `d91d00cb`. Nothing attached. Without SWD it recovers over USB only: the bootloader waits 1 s
 at power-on, and stays up after a watchdog within 30 s of boot. Bridge on
-port 5793 here. Parameters at arrival: `data/2026-12-21-r4/`.
+port 5793 here. Parameters at arrival: `data/2026-12-21-r4/`. By 2026-12-22
+Andy had put a flight setup on it (the flight quad's compass ID, X_REV,
+DShot600, fence, AutoAcro's parameters) on alpha3 `2966c936`: ask before
+flashing it. All 1466 parameters are in `data/2026-12-22-r4/`, untracked.
 
 **Picoprobe (COM10, CMSIS-DAP 2e8a:000c).** It can get stuck: OpenOCD logs
 "could not read product string ... Pipe error" and finds no CMSIS-DAP
