@@ -1148,6 +1148,10 @@ the option by its old name.
   `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
   vertical velocity is chosen on the newest sample's `have_vz` but fused
   from the delayed sample, so a placeholder is fused for one buffer delay.
+  2026-12-22: the first is peterbarker's #35463, open with changes
+  requested ("Flown at `3df4f0cd91`", above). This PR's description should
+  say the option changes the estimate only where a failed check is not
+  fused, which is a positive `EK3_GLITCH_RAD`, until that is settled.
 
 ## Not covered
 
