@@ -37,6 +37,44 @@ round-one fixes before they were folded) and
 `pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
 folded).
 
+## Flown at `3df4f0cd91` on the throw quad (2026-12-22, log 33)
+
+The SFD beta's 4.7.4 refresh1 topup20 (`21238bbc`) carries this PR at its
+head `3df4f0cd91` (since topup16) as `EK3_OPTIONS` bit 8, and log 33 is
+that head's first flight with the option on. The throw quad as on
+2026-12-18: `EK3_OPTIONS` 478, `EK3_SRC_OPTIONS` 8, `EK3_GLITCH_RAD` 0,
+`EK3_VEL_I_GATE` 500, the GPS at 5 Hz (`GPS1_RATE_MS` 200). 163 s of ACRO
+at up to 26.3 m/s and 30.6 m, then Loiter to a landing, the GPS lane
+primary. Replay at `21238bbc` reproduces both cores exactly.
+
+| Phase | `XKF4.SV` rows >= 1, peak: on, as flown | off, Replay with 222 |
+|---|---|---|
+| Loiter, the flight before | 0, 0.29 | 0, 0.32 |
+| ACRO | 0, 0.66 | 36, 1.11 |
+| Loiter after the ACRO | 0, 0.53 | 0, 0.53 |
+
+- The 36 rows are one event, 525.5-526.9 s. Neither run would trip
+  Copter's EKF failsafe: position and compass stayed under 0.27 and 0.64.
+  No "GPS Glitch or Compass error" in the flight (`GPA.SAcc` p95 1.32
+  m/s).
+- The option moved no state. Core 0's velocity and position replay
+  identical on and off, no difference of 1e-4 in any row, through the
+  1.4 s where it changed the ratio. This is the zero-radius path recorded
+  under "Widening the check..." and "Other checks": a sample that fails
+  the check is fused anyway, and the scaling that path applies is
+  recomputed away before the gain (`AP_NavEKF3_PosVelFusion.cpp` 1318
+  against 1517 at `21238bbc`). So on a vehicle with `EK3_GLITCH_RAD` <= 0
+  the option changes only what reads the ratio: the EKF failsafe and,
+  without `EK3_OPTIONS` bit 1, lane health. Lane health was off here.
+- Upstream already has that fix open: peterbarker's #35463, opened
+  2026-11-30, applies the scaling at the gain by the square root of the
+  test ratio. tridge requested changes on 2026-12-08: the zero radius is
+  for vibration at high g with the GPS fine, not for GPS glitches, and he
+  asked for andyp1per's and MichelleRos's old Replay logs to test against.
+  On 2026-12-09 peterbarker found full weight did better than the ratio or
+  its square root on six BraveHeart logs, and put the choice to an EKF
+  maintainer.
+
 ## Flown again at `d768eba227` (2026-12-22, log 52)
 
 The RP2350 quad, now on Raspberry Pi's R4 board, flew `alpha3-auto-acro`
@@ -53,6 +91,29 @@ deweighting does not touch, and the height step after it was EKF3's baro
 offset filter (the RP2350 repository's `Tools/RP2350/HISTORY.md`,
 2026-12-22, afternoon). Not replayed with the option off. The PR's head
 goes onto `alpha3-auto-acro` for the next flight.
+
+The head on alpha3's EKF, replayed (2026-12-22): `alpha3-auto-acro-35637v2`
+`8ffdd328b5` (alpha3 `5e0083bde2`, the ten AutoAcro commits, this head's
+three commits patch-identical, #35649), its Replay built without warnings.
+Each log twice, bit 4 on and `EK3_OPTIONS` 0, core 0 at `C` 100
+(`replay_moves.py`, `sv_runs.py`, `pd_steps.py` in the session's scratch,
+not archived):
+
+| Log | Velocity, on against off | Peak SV on / off | Over 0.8, on |
+|---|---|---|---|
+| log30 (4456706/99), the float loop | identical | 0.77 to the trip, 0.93 after the display ended / 1.62 | 0.6 s, after "display complete" |
+| log35 (4456706/114), the display | identical | figures 0.37-0.56, the Split-S's end 0.86 / 3.90 | 0.3 s, the Split-S's end |
+| log52 (4456706/54), the display on the R4 | identical | figures 0.24-0.59 / 0.96 | none |
+
+On this quad `EK3_GLITCH_RAD` is 0 and one core runs, so a failed sample
+is fused anyway and the check changes the ratios alone, as the 109-log A/B
+found at radius 0 (above). Against the flown deweighting the velocity
+differs by up to 0.78 m/s (log 35) and 0.53 (log 52), the deweighting's own
+effect. log52's height steps replay as flown (-4.46 against -4.49 m, then
++1.24 against +1.12). `test.Copter.Replay`,
+`test.Copter.AbsorbFastYawCorrections` and `test.Plane.EK3GPSHighGLaunchYaw`
+pass on the branch. The RP2350 flight card is rewritten for this head
+(`Tools/RP2350/flight-test/FLIGHT_CARD_alpha3_autoacro.md`).
 
 ## Flown with the option on (2026-12-18, logs 34 and 35)
 
