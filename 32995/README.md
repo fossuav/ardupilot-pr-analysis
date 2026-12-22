@@ -99,6 +99,16 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
+**2026-12-22, #897 merged, #113 refolded:** chibios-upstream#897 merged
+unchanged as `a755bc44e2`, so its change moved from a commit on top of #113
+into the backport commit. #113 is `d1343f666a` (10 commits), force-pushed
+over `397e3522ea` with an identical tree, so no rebuild or bench run. This PR
+was fast-forwarded from `26660abde6` to `778595b58d`, a pin bump; both
+descriptions say #897 has merged. Open, from AP-Review's seventh pass on
+#113 (minor): the Quad Enable write runs before core 1 is held in reset, so a
+core 1 left running by a bootloader jump could fetch from flash during it;
+not checked whether ArduPilot's bootloader can cause that.
+
 **2026-12-21, the R4's Quad Enable bit on this PR:** fast-forwarded from
 `1c1201a44e` to `26660abde6` with two commits: `605c6bab4d` moves the
 ChibiOS pin from #113 `6809535eb3` to `397e3522ea` (#113 with
