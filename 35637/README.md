@@ -1170,7 +1170,11 @@ the option by its old name.
   flown in logs 34-35 at gate 500 but threshold 1.1 (above); the float
   loop alone at 0.8 is still owed.
 - A hard flight on the throw quad with the option off, the like-for-like
-  log 25 cannot give by Replay (above).
+  log 25 cannot give by Replay (above). 2026-12-22: not needed while it
+  flies `EK3_GLITCH_RAD` 0: log 33 replays exactly, and with the option off
+  its velocity is the flight's (log 26 the same on topup9's check-only
+  version), so a flight with it off would fly the same estimate. It is owed
+  only at a positive radius.
 - A Discord or Discourse note of the EKF fusion change.
 - Two upstream fixes found on the way, separate PRs: the
   `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
