@@ -56,6 +56,16 @@ reproduces the first step to 0.1 m (the RP2350 repository's
 replayed filter and the earlier Replay; Replay with and without this PR
 has not been run on these logs.
 
+**2026-12-22, flown:** `alpha3-auto-acro` `a86e4919d7` carries the head
+`c7661045c6`, all three commits patch-identical. Log 52 of 2026-12-22
+(`STAT_BOOTCNT` 54, Raspberry Pi's R4 in the RP2350 quad): EKF against GPS
+-0.08 m/s mean, AutoAcro figures to 6.2 g. Its "GPS Glitch" at the
+Immelmann's end stepped the EKF height -4.7 m, and replaying
+`calcFiltBaroOffset` on the logged baro gives a reset to 21.6 m where the
+EKF went to 20.4 (`Tools/RP2350/HISTORY.md`, 2026-12-22, afternoon): EKF3's
+baro offset filter again, which this PR does not touch. Not replayed with
+and without it.
+
 Drafts: `commit-msg-*-draft.txt` (as committed) and
 `pr-description-draft.md`. Replay A/B re-run at the reviewed head
 (`5cdbd3f87c`, tree identical to `c7661045c6`): zero difference in every
