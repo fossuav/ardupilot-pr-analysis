@@ -96,8 +96,8 @@ The head on alpha3's EKF, replayed (2026-12-22): `alpha3-auto-acro-35637v2`
 `8ffdd328b5` (alpha3 `5e0083bde2`, the ten AutoAcro commits, this head's
 three commits patch-identical, #35649), its Replay built without warnings.
 Each log twice, bit 4 on and `EK3_OPTIONS` 0, core 0 at `C` 100
-(`replay_moves.py`, `sv_runs.py`, `pd_steps.py` in the session's scratch,
-not archived):
+(`tools/replay_20261222/`: `replay_moves.py`, `sv_runs.py`,
+`pd_steps.py`):
 
 | Log | Velocity, on against off | Peak SV on / off | Over 0.8, on |
 |---|---|---|---|
@@ -114,6 +114,34 @@ effect. log52's height steps replay as flown (-4.46 against -4.49 m, then
 `test.Copter.AbsorbFastYawCorrections` and `test.Plane.EK3GPSHighGLaunchYaw`
 pass on the branch. The RP2350 flight card is rewritten for this head
 (`Tools/RP2350/flight-test/FLIGHT_CARD_alpha3_autoacro.md`).
+
+The same three logs at `EK3_GLITCH_RAD` 25 (`--parm EK3_GLITCH_RAD=25`, bit
+4 on and off), where a failed check is not fused, so the option can move
+the estimate:
+
+| Log | Velocity, on against off | Rows with SV >= 1, on / off | What radius 25 does |
+|---|---|---|---|
+| log30 | identical in the loop to the trip; up to 0.53 m/s after it | 0 / 16 | rejects the lagged GPS velocity with the option off |
+| log35 | identical to the Split-S; up to 2.7 m/s after it | 0 / 18 | rejects GPS position after the glitch as well |
+| log52 | identical | 0 / 0 | nothing: no sample fails even with the option off (0.96) |
+
+log35's difference after the Split-S is mostly not the option's. The GPS
+position check failed after the glitch (`SP` 1.07-1.34 for about 4 s with
+the option on, 1.13-1.51 for about 6 s off); this PR widens only the
+velocity check, and at 25 the position is rejected, so the estimate parts
+from the flown one by up to 4.2 m/s and then comes back about 6 m to the
+GPS in 0.5 s (`ne_steps.py`: 1-2 m a sample at 181.5-181.9 s with the
+option on, 183.5-183.9 s off, from the log's first message as
+`log_extract.py` counts). Those runs follow the GPS more closely than
+the flown estimate did (`vel_compare.py`), a GPS that was lagging and
+reporting 3 m/s of speed accuracy, so which was nearer the truth is not
+known; an IMU truth (`tools/sacc_check/score_imu.py`, built for the
+corpus layout) has not been run on them. The height steps happen at both
+radii (log30: -5.4 m, then -12.1 at 163.7 s with the option on, 8 s
+sooner than off, -11.5 at 171.7 s, and as flown, at 172.05). Replay
+re-runs the estimator only, so it cannot show how Loiter or AutoAcro would
+answer a 6 m pull. A flight of the RP2350 quad at radius 25 was discussed,
+not decided.
 
 ## Flown with the option on (2026-12-18, logs 34 and 35)
 
