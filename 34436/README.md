@@ -41,6 +41,13 @@ the squash that evening). Measurements in
   transient, 7% and 50% of the single notch's half-bandwidth.
 - **Owed:** a flight comparing notch attenuation through throttle punches with
   the option off.
+- 2026-12-22: both commits patch-identical in `alpha3-auto-acro`
+  `a86e4919d7`, which flew log 52 of 2026-12-22 (`STAT_BOOTCNT` 54,
+  Raspberry Pi's R4 in the RP2350 quad; not the log52 above) with the rate
+  thread at 1598 Hz and `INS_HNTCH_OPTS` 22, the loop-rate option set, so
+  this code ran. alpha3 carries #35395, whose moved rate thread keeps this
+  PR's notch update rate. Attenuation was not measured; the comparison above
+  is still owed.
 
 ## Design decisions, and what was rejected
 
