@@ -2,6 +2,31 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-22, flown on the R4 (log 52, `STAT_BOOTCNT` 54):** the head
+`0ee2ec8022`, 102 commits rebased onto master `1f8b59ae9a` on 2026-12-22
+(the RP2350 repository's `Tools/RP2350/HISTORY.md`, 2026-12-22, later),
+flew inside `alpha3-auto-acro` `a86e4919d7`, all 102 patch-identical
+(`git patch-id --stable`). The board was Raspberry Pi's R4 of RPI_UAVFC
+(`EDA96A12`, its first flight), in the quad in place of its modified R3
+`99F517D8`, on the R3's parameters but for the calibrations. So the
+rebase, the two Quad Enable commits and the R4 have flown. One flight of
+96 s, Loiter and an AutoAcro display to move 7. Against log 35 (the R3 on
+`8346ad8e`): EKF against GPS -0.08 m/s mean (-0.10), core0/core1 63/66% in
+flight (66/67), `PM.Load` 41% flying (39-41) and 35.7% disarmed (35.7),
+XIP hit rate 85.6% (86.6), rate loop worst step in flight 0.90 ms (0.91),
+no long loops, free memory 39.2 KB flat (39.8), RC link quality 100%, ESC
+errors 0.02% at most, stacks within 24 bytes but the main thread's. The
+load matching the R3's at the same parameters says the R4 read its flash
+on quad: on dual I/O the same board read 35.5% against 23.5%
+(`bench-2026-12-21-r4.md`). 2928 log messages were dropped, all in the
+first 5 s of boot (`LOG_DISARMED` 1 since this flight), none after. The
+rate thread's worst step reached 1.6-4.6 ms about every 30 s disarmed, as
+in log 35, never armed. The R4 vibrates about 1.4 times the R3 in the
+same quad (5 clips: two braking in Loiter, three at touchdown), and its
+current input read one ADC count disarmed from 14 to 20 C. The log cannot
+show when the PIO OSD appeared. Detail: `Tools/RP2350/HISTORY.md`,
+2026-12-22, afternoon.
+
 **2026-12-18, night, the fold re-pushed as `1c1201a44e`:** the push below,
 `6cb59e9979`, had 98 of its 99 messages ending in a blank line that no
 original had: `fold32995.py` took them from `git log --format=%B`, which adds a
@@ -1110,6 +1135,10 @@ commits used to make.
   not seen before.
 
 ## Status (one line)
+
+2026-12-22: head `0ee2ec8022`, rebased onto master `1f8b59ae9a`; flown on
+the R4 in log 52 inside `alpha3-auto-acro` `a86e4919d7`: the rebase, the
+Quad Enable commits and the R4 flown, the port as on the R3.
 
 2026-12-18, night: folded to 99 commits, head `1c1201a44e` (re-pushed over
 `6cb59e9979`, whose messages had a stray blank line), same tree as
