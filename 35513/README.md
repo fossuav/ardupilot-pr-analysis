@@ -74,6 +74,15 @@ in SITL with images on: a 100-byte and an empty file are refused and left
 as they were, `-w` gives a new erased file, and `ScriptingLuaImage`
 passes from a 290 KB image.
 
+**2026-12-22, flown again:** `alpha3-auto-acro` `a86e4919d7` carries the
+head `518c2c82c6`, all 14 commits patch-identical, with the RP2350 hwdef
+commit that turns images on. Log 52 of 2026-12-22 (`STAT_BOOTCNT` 54, on
+Raspberry Pi's R4 in the RP2350 quad) loaded AutoAcro and flew its display
+to move 7, the applet ticking at 92 Hz (`GUIA` median 10.9 ms, p90 19.5),
+core 0 at 63% in flight, free memory 39.2 KB beside the 100 KB scripting
+heap. With `SCR_DEBUG_OPTS` 8 the log does not record the image message,
+so it does not itself show the script ran from the image.
+
 **2026-12-08 and 2026-12-11, flown:** the RP2350 Copter quad has run
 AutoAcro (`autoacro.lua`, its CRSF menu and modules) from an image in
 flight, on alpha2 and alpha3 builds carrying this PR as alpha2 took it on
