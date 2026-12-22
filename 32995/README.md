@@ -2,6 +2,18 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-22, flown again on the R4 (log 59, `STAT_BOOTCNT` 66):** the same
+head `0ee2ec8022`, inside `alpha3-auto-acro` `8ffdd328b5`: 107 s, Loiter and
+an AutoAcro display to move 13. EKF against GPS -0.06 m/s mean, core0/core1
+65/66% in flight, `PM.Load` 39% flying and 35.9% disarmed, XIP hit rate
+86.7%, rate loop worst step in flight 0.87 ms, no long loops, no log drops
+after boot (2129 before), free memory 39.2 KB flat, RC link quality 100%,
+ESC errors 0.02% at most, no IMU clips. Hover vibration (Loiter below 1 m/s)
+median 10.7, 13.5 and 11.0 m/s2 on X, Y and Z, against 12.3, 19.8 and 13.3
+in log 52 and 7.8, 13.3 and 8.5 on the R3 in log 35. The current input
+read -0.20 A disarmed, as in log 52. The compass offsets are still the
+R3's. Detail: `Tools/RP2350/HISTORY.md`, 2026-12-22, evening.
+
 **2026-12-22, flown on the R4 (log 52, `STAT_BOOTCNT` 54):** the head
 `0ee2ec8022`, 102 commits rebased onto master `1f8b59ae9a` on 2026-12-22
 (the RP2350 repository's `Tools/RP2350/HISTORY.md`, 2026-12-22, later),
