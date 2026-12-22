@@ -25,7 +25,9 @@ in log 35, never armed. The R4 vibrates about 1.4 times the R3 in the
 same quad (5 clips: two braking in Loiter, three at touchdown), and its
 current input read one ADC count disarmed from 14 to 20 C. The log cannot
 show when the PIO OSD appeared. Detail: `Tools/RP2350/HISTORY.md`,
-2026-12-22, afternoon.
+2026-12-22, afternoon. Tools: `tools/flight-20261222/` (`health.py` for the
+port's figures, `pr_patchids.py` for which PR heads a branch carries,
+`log_files.py` for the scripts a log carries, `parmdiff.py`, `msg_raw.py`).
 
 **2026-12-18, night, the fold re-pushed as `1c1201a44e`:** the push below,
 `6cb59e9979`, had 98 of its 99 messages ending in a blank line that no
