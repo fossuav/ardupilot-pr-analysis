@@ -37,6 +37,43 @@ round-one fixes before they were folded) and
 `pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
 folded).
 
+## Flown at `3df4f0cd91` on the RP2350 quad (2026-12-22, log 59)
+
+`alpha3-auto-acro` `8ffdd328b5` carries the head's three commits
+patch-identical, and log 59 (`INS_ACC_ID` 4456706, `STAT_BOOTCNT` 66,
+Raspberry Pi's R4 board) is the head's first flight on this quad.
+`EK3_OPTIONS` 16, `EK3_GLITCH_RAD` 0, `EK3_VEL_I_GATE` 500, `LOG_REPLAY` 1,
+and `FS_EKF_THRESH` still 1.1. 107 s from takeoff to disarm: Loiter,
+AutoAcro's display from 40.4 m to the end of move 13, Loiter. EKF against
+GPS -0.06 m/s mean, no clips, no "GPS Glitch", no height step over 0.7 m.
+
+Replay at `8ffdd328b5` reproduces the flight to 0.0002 m/s and 0.0003 m.
+Peak `XKF4.SV`, logged at 10 Hz (`replay_moves.py`):
+
+| Move | On, as flown | Off, Replay with `EK3_OPTIONS` 0 |
+|---|---|---|
+| 2 FloatLoop | 0.42 | 0.60 |
+| 4 Immelmann | 0.40 | 0.52 |
+| 6 JuicyFlick | 0.44 | 0.76 |
+| 8 PivotLoop | 0.32 | 0.44 |
+| 10 FloatImmel | 0.27 | 0.38 |
+| 12 Split-S | 0.40 | 0.50 |
+| Whole log | 0.50 | 0.76 |
+
+- No row reaches 0.8 with the option on or off, so the flight shows the
+  check lowering the ratio in every figure and doing no harm, not saving a
+  sample that would have failed. Log 33 on the throw quad (below) and the
+  replay of log 35's Split-S are the hard cases.
+- Velocity and position are identical on and off, at `EK3_GLITCH_RAD` 0
+  and, as no sample fails, at 25 too (`state_diff.py`).
+- The missing glitch is not the option's doing. The receiver's reported
+  speed accuracy peaked at 1.76 m/s, against 3.05 in log 35 and 2.58 in
+  log 52, which both glitched.
+- In the float loop the GPS lagged the EKF by 0.2 s at best fit
+  (`figure_ekf_gps.py`).
+- Every figure would have stayed inside `FS_EKF_THRESH` 0.8, but the float
+  loop on its own at 0.8 is still owed.
+
 ## Flown at `3df4f0cd91` on the throw quad (2026-12-22, log 33)
 
 The SFD beta's 4.7.4 refresh1 topup20 (`21238bbc`) carries this PR at its
@@ -1168,7 +1205,9 @@ the option by its old name.
   with log 30 (the quad flew logs 31-32 with 1000 and 1.1, field-test
   settings to return to). 2026-12-18: carried on `alpha3-auto-acro` and
   flown in logs 34-35 at gate 500 but threshold 1.1 (above); the float
-  loop alone at 0.8 is still owed.
+  loop alone at 0.8 is still owed. 2026-12-22: the head flew the display to
+  move 13 in log 59, again at 1.1, its float loop at 0.42 (above).
+- The PR description still says the check has not flown.
 - A hard flight on the throw quad with the option off, the like-for-like
   log 25 cannot give by Replay (above). 2026-12-22: not needed while it
   flies `EK3_GLITCH_RAD` 0: log 33 replays exactly, and with the option off
