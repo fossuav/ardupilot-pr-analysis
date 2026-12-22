@@ -73,6 +73,8 @@ Peak `XKF4.SV`, logged at 10 Hz (`replay_moves.py`):
   (`figure_ekf_gps.py`).
 - Every figure would have stayed inside `FS_EKF_THRESH` 0.8, but the float
   loop on its own at 0.8 is still owed.
+- Posted on the PR the same day (issuecomment-7964285267). Log 33, the throw
+  quad's, has not been.
 
 ## Flown at `3df4f0cd91` on the throw quad (2026-12-22, log 33)
 
