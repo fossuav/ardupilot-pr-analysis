@@ -37,6 +37,23 @@ round-one fixes before they were folded) and
 `pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
 folded).
 
+## Flown again at `d768eba227` (2026-12-22, log 52)
+
+The RP2350 quad, now on Raspberry Pi's R4 board, flew `alpha3-auto-acro`
+`a86e4919d7`, which carries the old head `d768eba227` (all four patch-ids
+match) and none of `3df4f0cd91`'s three commits: a flight of the
+superseded deweighting, not of the PR's code. `EK3_OPTIONS` 16,
+`EK3_VEL_I_GATE` 500, `FS_EKF_THRESH` 1.1, `LOG_REPLAY` 1. Log 52
+(`STAT_BOOTCNT` 54) is AutoAcro's display to move 7: no velocity test ratio
+over 0.46 (the JuicyFlick; 0.38 in the Immelmann) while GPS velocity was
+7-9 m/s off the EKF's as the Immelmann rolled upright, the GPS lagging the
+pull by 0.2-0.3 s at best fit. "GPS Glitch or Compass error" came at the
+Immelmann's end with 2.58 m/s reported speed accuracy, which the
+deweighting does not touch, and the height step after it was EKF3's baro
+offset filter (the RP2350 repository's `Tools/RP2350/HISTORY.md`,
+2026-12-22, afternoon). Not replayed with the option off. The PR's head
+goes onto `alpha3-auto-acro` for the next flight.
+
 ## Flown with the option on (2026-12-18, logs 34 and 35)
 
 The RP2350 quad flew `alpha3-auto-acro` `8346ad8e55`, which carries this
