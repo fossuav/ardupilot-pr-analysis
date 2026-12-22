@@ -245,6 +245,13 @@ All in the #32995 record, not repeated here:
   and AutoAcro figures at up to 6.1 g. A third set of flights of that
   commit; the notch's attenuation was not measured on these logs. The
   PR's head since 2026-12-09, `520049281d`, has not flown.
+- Flight 2026-12-22, log 52 (`STAT_BOOTCNT` 54, Raspberry Pi's R4 in the
+  RP2350 quad), on `alpha3-auto-acro` `a86e4919d7`, which carries
+  `bd5a581d84` patch-identical as `0e897f6d91` (its test commit
+  `53859c1138` differs on this base, as `03d8dfea38`; not checked further),
+  none of the head `520049281d`'s three commits, and the notch as before:
+  Loiter and AutoAcro figures to 6.2 g. Attenuation not measured.
+  `520049281d` has still not flown.
 
 ## Bench A/B on three boards, 2026-12-08: libm, `sincosf()` and the helper
 
