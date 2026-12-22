@@ -155,7 +155,16 @@ at power-on, and stays up after a watchdog within 30 s of boot. Bridge on
 port 5793 here. Parameters at arrival: `data/2026-12-21-r4/`. By 2026-12-22
 Andy had put a flight setup on it (the flight quad's compass ID, X_REV,
 DShot600, fence, AutoAcro's parameters) on alpha3 `2966c936`: ask before
-flashing it. All 1466 parameters are in `data/2026-12-22-r4/`, untracked.
+flashing it. All 1466 parameters are in `data/2026-12-22-r4/`, untracked. The same day it went into the flight quad,
+on `alpha3-auto-acro` `a86e4919`. Its current input, disarmed on a flight
+battery, sits at 1.3 mV at a die temperature of 28.9 C and 1.6 mV at 35 C,
+where the R3's zero was 47-67 mV and moved 1.7-2.9 mV/C, so
+`BATT_AMP_OFFSET` is now 0.0015 and `BATT_AMP_PERVLT` stays 295. That is
+close to the ADC's 0 V floor, so a small negative offset would not show, and
+the scale has not been checked in flight. The IST8310 is in slot 1, whose
+`COMPASS_MOT` (-6.31, -1.87, 6.60) is the refit of 2026-12-08; slot 2 holds
+the superseded one of 2026-10-30. The compass needs calibrating on this
+board.
 
 **Picoprobe (COM10, CMSIS-DAP 2e8a:000c).** It can get stuck: OpenOCD logs
 "could not read product string ... Pipe error" and finds no CMSIS-DAP
