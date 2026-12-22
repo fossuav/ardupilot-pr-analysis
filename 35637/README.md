@@ -76,6 +76,48 @@ Peak `XKF4.SV`, logged at 10 Hz (`replay_moves.py`):
 - Posted on the PR the same day (issuecomment-7964285267). Log 33, the throw
   quad's, has not been.
 
+## Flown again at `3df4f0cd91` on the throw quad, the GPS poor (2026-12-22, log 34)
+
+The same quad, build and settings as log 33 below, bit 8 on and
+`EK3_GLITCH_RAD` 0, but for the height settings (`EK3_HGT_I_GATE` 500,
+`EK3_RNG_USE_HGT` 15, `RNGFND1_MAX` 25). Log 34 (`INS_GYR_ID` 3408138,
+`STAT_BOOTCNT` 155) is 113 s of ACRO at up to 36.9 m/s and 5.3 g, then 22 s
+of Loiter, the GPS lane primary. Replay at `21238bbc` reproduces both cores
+exactly.
+
+The GPS was poor: satellites fell from 16 to 9, `GPA.SAcc` reached 5.8 m/s
+and was over 1.5 m/s in 28% of samples, its height read some 40 m under the
+baro's at worst, and "GPS Glitch or Compass error" showed for 74 s. Lost
+satellites in steep banks and inverted flight would fit; the cause is not
+established.
+
+| GPS lane, takeoff to landing | SV rows >= 1, peak | SP rows >= 1, peak | EKF check's count |
+|---|---|---|---|
+| Radius 0, on, as flown | 110, 3.08 | 45, 1.44 | 9 (10 at one phase of five) |
+| Radius 0, off, Replay with 222 | 240, 3.19 | 45, 1.44 | 10 (11 at one phase) |
+| Radius 25, on, Replay | 110, 3.08 | 50, 1.62 | 10 |
+| Radius 25, off, Replay | 278, 3.21 | 0, 0.75 | 0 |
+
+The count is a model of Copter's EKF check on the logged ratios
+(`tools/replay_20261222/ekf_check_count.py`), which trips at 10. The flight
+did not trip.
+
+- At radius 0 the option moved no state, as in log 33: velocity, position
+  and height replay identical on and off. It more than halved the rows
+  failing the velocity check. The model puts the flight one count short of
+  the failsafe with it and at the failsafe without it, a margin too thin
+  to call a save.
+- At radius 25 it does move the estimate. On and off part from 166.6 s, by
+  up to 10.1 m/s at 173.1 s and 23.5 m at 173.9 s, over 1 m/s for 35 s in
+  all. On stays within 1.0 m/s and 3.9 m of the flown estimate; off is up
+  to 9.3 m/s from it.
+- Which was nearer the truth is not known. The GPS is the thing in doubt,
+  and the flow lane was itself unreliable in this ACRO.
+- At radius 25 the modelled count is higher with the option on, 10 against
+  0: velocity and position fail together at 172-173 s with it, and no
+  position row fails without it. Why the position check passes with it off
+  was not looked into. One event, so not a trend.
+
 ## Flown at `3df4f0cd91` on the throw quad (2026-12-22, log 33)
 
 The SFD beta's 4.7.4 refresh1 topup20 (`21238bbc`) carries this PR at its
@@ -1215,7 +1257,9 @@ the option by its old name.
   flies `EK3_GLITCH_RAD` 0: log 33 replays exactly, and with the option off
   its velocity is the flight's (log 26 the same on topup9's check-only
   version), so a flight with it off would fly the same estimate. It is owed
-  only at a positive radius.
+  only at a positive radius. 2026-12-22: log 34 is the first throw quad log
+  where on and off part at radius 25, but its GPS was too poor to say which
+  is better, so that still wants a hard flight with a good GPS.
 - A Discord or Discourse note of the EKF fusion change.
 - Two upstream fixes found on the way, separate PRs: the
   `EK3_GLITCH_RAD <= 0` path never bounds the update (below), and GPS
