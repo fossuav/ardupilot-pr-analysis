@@ -99,8 +99,8 @@ fault, not a late start (both OSD threads ran from log 2.0 s, `STAK`). The test
 is the field rate the scan-out sees, about 600 per 10 s locked to this NTSC
 camera and about 500 at PAL timing, before and after it appears.
 
-**2026-12-22, later, rebased onto master `1f8b59ae9a`, not pushed:** local
-branch `rebase/32995-20261222`, 102 commits, head `0ee2ec8022`; one conflict,
+**2026-12-22, later, rebased onto master `1f8b59ae9a`:** force-pushed over
+`778595b58d` with Andy's grant (local `rebase/32995-20261222`), 102 commits, head `0ee2ec8022`; one conflict,
 in Copter's `rate_thread.cpp` with master's gyro rate fix `fbac2839ba`, and
 one new commit that puts master's `get_rate_loop_gyro_instance()` in SRAM.
 alpha3 is restacked on it with #35395's rebased head. Builds, autotests and
