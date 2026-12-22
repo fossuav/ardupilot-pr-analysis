@@ -40,6 +40,11 @@ and leaves Guided's rate path out; the PR description names it since
 2026-12-18, Andy's choice for now. The quad has no
 take-off yaw, so these flights show it doing no harm, not its fix.
 
+2026-12-22: on again through log 52 (`STAT_BOOTCNT` 54), the RP2350 quad
+on Raspberry Pi's R4 board, in `alpha3-auto-acro` `a86e4919d7` (the same
+five commits patch-identical, the sixth in context only): Loiter and an
+AutoAcro display to move 7, unmeasured.
+
 ## Where it acts
 
 The option rotates `_attitude_target`. In Stabilize, Acro, Alt Hold,
