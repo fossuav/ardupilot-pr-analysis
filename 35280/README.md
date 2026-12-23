@@ -111,3 +111,38 @@ Nothing in the tree does so; the frontend always calls `process_bytes()`.
   more runs, nor in about 170 of master's code. Cause unknown, so not shown
   to be this PR or not to be.
 - `9b96bbfdef` has had no independent review; CI was still running on it.
+
+## 2026-12-23 (later): AP-Review round 7, and the squash
+
+AP-Review gave COMMENT at `9b96bbfdef`: the single read loop and its timing
+argument hold, four minor points.
+
+| Finding | Outcome |
+|---|---|
+| An `RC_PROTOCOLS` change part way through a read drops the rest of that read, up to 191 bytes | Rejected by Andy: the parameter does not change during a read, and at worst it is a few ms of RC data |
+| `test_crsf_block_read` does not build with CRSF off | Fixed, confirmed to fail before |
+| Its fixed start time freezes the clock on `--gtest_repeat` | Fixed. SITL lets a stopped clock go back, so it did not show there; the Linux HAL does not |
+| Fold the later commits into the ones they change | Done |
+
+The rejection is answered on the PR:
+[comment](https://github.com/ArduPilot/ardupilot/pull/35280#issuecomment-8007722701).
+
+`process_bytes()` still drops a block whose protocol was disabled after the
+read, the same edge case as the rejected finding. Its test,
+`block_not_searched`, is the only committed one near the search race, so
+both were kept in the squash; whether they stay is Andy's call.
+
+Head is now `96d995c03d`, 7 commits, force-pushed over `9b96bbfdef`. The
+tree is identical to the one before the squash (`f600dd5987`, kept locally
+as `pre-squash/pr-crsf-block-read-20261223`).
+
+| Now | Was |
+|---|---|
+| `9ca7439e44` blocks in the frontend and base class | `e6c3ff2596`, `c1f6cf2e6e`, most of `f2886a210e` and `9b96bbfdef` |
+| `ddef75c036` CRSF parser | `badb98dc7c`, CRSF part of `f2886a210e` |
+| `293368be56` CRSF block test | `58d3741712`, `f600dd5987` |
+| `f13c4e31a5` UART read size test | the test from `f2886a210e` and `9b96bbfdef` |
+
+The first two hold code that has not been on the bench. The Tracer figures
+were taken on the two-path code before the squash, and are not evidence for
+the single read loop until the run is repeated.
