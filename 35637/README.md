@@ -92,6 +92,43 @@ starts fusing every sample at 271.3 s without the option, did not trigger
 with it, and the estimate ran off until a reset at 278.5 s. Why it did not
 trigger is not known.
 
+### Superseded 2026-12-23: the widening hides the evidence
+
+The cause above is now known (`tools/radius25_20261223/`, Replay). In the
+manoeuvre the EKF's velocity ran some 30 m/s from the GPS on every arm. The
+bad IMU test wants the height and vertical velocity errors both over 3 sigma
+with the same sign. The samples the widening lets in shrink both: at 271.1 s
+the height error reached 5.9 m of the 6.0 needed with the option on and
+8.9 m with it off. With no detection the GPS was refused for 7 s, to the
+position timeout's reset. The finding above stands for what the option does.
+
+- Scaling the test's threshold moves the outcome: at 0.97 the option on
+  recovers, at 1.6 the option off runs off too.
+- Not chance alone: on the 176 affected logs at radius 25 the option loses
+  30 detections on 16 logs and adds 10 on 5; 6 of those lost end in a GPS
+  lockout. Lockouts of 3 s or more still fall, 586 to 370.
+- It does not explain all 8 worse logs: three have no detection on either
+  arm. Those were not traced.
+
+| Radius 25 | Off | On | On, 2 sigma while the widening is open |
+|---|---|---|---|
+| Bad IMU detections | 159 | 139 | 231 |
+| GPS lockouts of 3 s or more | 586 | 370 | 357 |
+| Logs over 5 m better, worse than off (of 131) | - | 21, 8 | 27, 4 |
+| Logs at the modelled EKF check's count | 40 | 31 | 26 |
+| Log 3's peak position error | 37 m | 266 m | 17 m |
+
+The last column is a prototype, using the step the test already has for the
+time after a detection. Against the option as it is: IMU velocity error
+-0.07 m/s (95% -0.16 to -0.01), 6 logs over 5 m better and 1 worse (10 m).
+Its cost is more detections, each of which fuses every GPS sample for 10 s,
+a real glitch's included, and can start Copter's vibration compensation.
+The corpus that suggested it is the one it was scored on.
+
+Measured and rejected: not correcting the vertical velocity from a sample
+only the widening lets in, so as to keep the evidence. Log 3's errors then
+reach 0.93 of the threshold against 0.98, so it still runs off.
+
 ## Flown at `3df4f0cd91` on the RP2350 quad (2026-12-22, log 59)
 
 `alpha3-auto-acro` `8ffdd328b5` carries the head's three commits
@@ -1328,6 +1365,9 @@ the option by its old name.
 - Why log 3 (`STAT_BOOTCNT` 25) runs off by 266 m at radius 25 with the
   option on ("At radius 25 the option can also do harm", above). 25 is the
   default radius, so this comes before merge.
+  2026-12-23: found, the bad IMU test loses its evidence; the 2 sigma step
+  is to go on the PR once SITL has tested it with a GPS glitch and an IMU
+  fault in a manoeuvre.
 - 2026-12-23: the radius 0 path is settled by measurement as full weight
   ("Radius 0", above). What #35463 does about the dead scaling is
   peterbarker's to decide.
