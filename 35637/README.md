@@ -4,6 +4,17 @@
 under the title above; AP-Review ACCEPT there (round 7, below). It opened
 as "optionally deweight GPS velocity at high g"; the paragraphs that
 follow record the heads it went through.
+*2026-12-23*: the PR is still at that head. A further commit, `ffb757c03b`,
+is local and held for a decision ("The 2 sigma step on the branch, and
+SITL", below).
+
+**It does not deweight.** That went on 2026-12-18. The IMU's velocity
+change, decaying over 1.2 s, decides only whether the vehicle counts as
+manoeuvring; while it does, over 1 m/s, the velocity check allows for the
+receiver's speed accuracy, no more than that change. A sample let in is
+fused at its normal weight. Despite the name it is no high-g test: a steady
+0.09 g opens it (derived), and it was open in 18-63% of armed GPS steps by
+airframe ("The two constants", below).
 
 https://github.com/ArduPilot/ardupilot/pull/35637, opened 2026-12-11 from
 andyp1per `ekf3-gps-manoeuvre-deweight` at `f95e0e7e35` on master
@@ -131,8 +142,8 @@ reach 0.93 of the threshold against 0.98, so it still runs off.
 
 ### The 2 sigma step on the branch, and SITL (2026-12-23)
 
-Local commit `ffb757c03b` on `3df4f0cd91`, its own commit as it has not flown, not
-pushed. On the 36 RP2350 logs at radius 25 it replays as the head with the
+Local commit `ffb757c03b` on `3df4f0cd91`, its own commit as it has not
+flown, not pushed. On the 36 RP2350 logs at radius 25 it replays as the head with the
 option off, and on 28 with it on; log 3 parts from the option-off estimate
 by 22 m, the head by 264 m. `test.Copter.Replay` passes and SITL builds
 without the feature.
@@ -1403,6 +1414,15 @@ the option by its old name.
   2026-12-23: found, the bad IMU test loses its evidence; the 2 sigma step
   is to go on the PR once SITL has tested it with a GPS glitch and an IMU
   fault in a manoeuvre.
+  2026-12-23, later: tested, and held. It lets a GPS jump in after a small
+  IMU error, so whether it goes on the PR is undecided. Not tested: a
+  higher manoeuvre threshold for that step alone, which would open it less
+  often. If it stays off, the description should say the option can cost a
+  bad IMU detection at a positive `EK3_GLITCH_RAD`.
+- The option takes in more of a GPS velocity error the receiver half
+  admits (SITL, 75 m against 41) and hides more of a horizontal IMU error
+  (248 m against 194), with the step or without. The description does not
+  say so.
 - 2026-12-23: the radius 0 path is settled by measurement as full weight
   ("Radius 0", above). What #35463 does about the dead scaling is
   peterbarker's to decide.
