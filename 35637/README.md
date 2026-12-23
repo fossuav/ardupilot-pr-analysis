@@ -1389,7 +1389,10 @@ the option by its old name.
   flown in logs 34-35 at gate 500 but threshold 1.1 (above); the float
   loop alone at 0.8 is still owed. 2026-12-22: the head flew the display to
   move 13 in log 59, again at 1.1, its float loop at 0.42 (above).
-- The PR description still says the check has not flown.
+- The PR description still says the check has not flown. 2026-12-23:
+  corrected, and it now gives the harm at radius 25, the 2 sigma step tried
+  and left out, and the two SITL weaknesses. The radius 0 result was posted
+  on #35463 the same day.
 - A hard flight on the throw quad with the option off, the like-for-like
   log 25 cannot give by Replay (above). 2026-12-22: not needed while it
   flies `EK3_GLITCH_RAD` 0: log 33 replays exactly, and with the option off
@@ -1417,12 +1420,10 @@ the option by its old name.
   2026-12-23, later: tested, and held. It lets a GPS jump in after a small
   IMU error, so whether it goes on the PR is undecided. Not tested: a
   higher manoeuvre threshold for that step alone, which would open it less
-  often. If it stays off, the description should say the option can cost a
-  bad IMU detection at a positive `EK3_GLITCH_RAD`.
+  often.
 - The option takes in more of a GPS velocity error the receiver half
   admits (SITL, 75 m against 41) and hides more of a horizontal IMU error
-  (248 m against 194), with the step or without. The description does not
-  say so.
+  (248 m against 194), with the step or without.
 - 2026-12-23: the radius 0 path is settled by measurement as full weight
   ("Radius 0", above). What #35463 does about the dead scaling is
   peterbarker's to decide.
