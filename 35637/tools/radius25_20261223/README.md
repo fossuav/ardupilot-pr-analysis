@@ -14,3 +14,8 @@ there).
 - `corpus.py JOBS SECONDS`: each affected log off, on and on with bit 23,
   keeping partial results. `onsets.py` counts detections and GPS lockouts.
 - `sweep.py`: what they share.
+- `sitl_faults.py SCENARIOS REPEATS JOBS`, `sitl_tab.py`: hard rolls in
+  AltHold with a fault put in part-way. The copter binary, built at
+  `3df4f0cd91` with `sitl_scratch.patch`, and `copter.parm` sit beside it.
+  The patch holds the change behind `G25_NEW`, prints the test, and makes
+  the simulated receiver report a speed accuracy.

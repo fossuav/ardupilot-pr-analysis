@@ -129,6 +129,41 @@ Measured and rejected: not correcting the vertical velocity from a sample
 only the widening lets in, so as to keep the evidence. Log 3's errors then
 reach 0.93 of the threshold against 0.98, so it still runs off.
 
+### The 2 sigma step on the branch, and SITL (2026-12-23)
+
+Local commit `ffb757c03b` on `3df4f0cd91`, its own commit as it has not flown, not
+pushed. On the 36 RP2350 logs at radius 25 it replays as the head with the
+option off, and on 28 with it on; log 3 parts from the option-off estimate
+by 22 m, the head by 264 m. `test.Copter.Replay` passes and SITL builds
+without the feature.
+
+SITL (`tools/radius25_20261223/sitl_faults.py`): rolls of 50 degrees either
+way in AltHold, one IMU, the GPS 0.3 s late and reporting 1.5 m/s, radius
+25, the fault on for 10 s, three runs each (two in one case). SITL sends no
+usable accuracy itself, so the scratch build does.
+
+| Fault | Detected after: off / head / 2 sigma | Peak height error, m | Peak position error, m |
+|---|---|---|---|
+| IMU Z +3 m/s/s | 3.7 / 3.7 / 2.9 s | 8.3 / 8.1 / 5.7 | 4.4 / 4.4 / 4.2 |
+| IMU Z -6 m/s/s | 2.5 / 2.5 / 2.1 s | 9.1 / 8.8 / 6.5 | 6.8 / 5.5 / 5.0 |
+| IMU Z +1.5 m/s/s | 6.3 / 7.1 / 4.3 s | 8.6 / 9.4 / 5.1 | 3.6 / 3.2 / 2.8 |
+| IMU Z +1 m/s/s | never / never / 6.3 s | 8.3 / 8.1 / 5.6 | 2.0 / 2.0 / 3.3 |
+| The same, a 55 m GPS jump at 5 s | never / never / 6.3 s | 8.2 / 8.1 / 5.6 | 2.0 / 2.0 / **107** |
+| GPS velocity +5 N, +3 down, m/s | never | 1.1 / 1.0 / 1.0 | 41 / 75 / 75 |
+| IMU X +6 m/s/s | never | 0.5 / 0.4 / 0.4 | 194 / 248 / 248 |
+
+- The cost: at 1 m/s/s only the 2 sigma step detects, and a GPS jump the
+  other two refuse is then fused. From 1.5 m/s/s up all three do that.
+- No false detection in eleven scenarios without an IMU fault (steady and
+  climbing rolls, GPS noise, a 55 m jump, GPS velocity errors); the nearest
+  came to 0.53 sigma. SITL's IMU is near perfect, so this says little about
+  a real one: the corpus has 110 detections only the step makes.
+- The last two rows are the option's, not the step's: it takes in more of a
+  GPS velocity error of a size the receiver half admits, and hides more of a
+  horizontal IMU error. Neither is seen by the vertical test.
+- Not flown. No autotest covers the step: SITL reports no usable speed
+  accuracy until its own fix lands.
+
 ## Flown at `3df4f0cd91` on the RP2350 quad (2026-12-22, log 59)
 
 `alpha3-auto-acro` `8ffdd328b5` carries the head's three commits
