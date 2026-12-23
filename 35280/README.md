@@ -30,3 +30,84 @@ Fix `c1f6cf2e6e`, on top: the test is dropped, nothing else changes.
 - Quick /pr-review: mechanical gate clean; a Codex cold read of the commit
   alone found nothing, after checking every `_detected_protocol`
   assignment; APPROVE.
+
+## 2026-12-23: one read path, after peterbarker's review
+
+peterbarker objected to the two paths (a block read for CRSF, a byte read
+for the rest) as technical debt, and asked for a base class
+`process_bytes()` that calls `process_byte()`, with every backend given
+whole blocks, search included:
+[comment](https://github.com/ArduPilot/ardupilot/pull/35280#discussion_r5028655142).
+
+### Why every backend can't simply be given blocks
+
+A block read does not add latency, it hides latency that is already there.
+FPort, FPort2, GHST and SRXL2 refuse to answer a poll they have got to too
+late, as the reply would collide with the next control frame. They date the
+poll with `receive_time_constraint_us()`, which on ChibiOS works back from
+the last receive by the bytes still in `available()`. Bytes already moved
+into a block have left that count, so a late poll looks fresh. A tight loop
+of single reads does not have the problem, as the count drops a byte at a
+time.
+
+| Protocol | Reply limit | Unread bytes that use it up |
+|---|---|---|
+| GHST, 420k baud | 1 ms | about 42 |
+| SRXL2, 115200 | 2 ms | about 23 |
+| FPort, 115200 | 2.5 ms | about 29 |
+
+All fit in one 64 byte block. This is arithmetic from the source (tier 3),
+not measured. AP-Review's first round (`ed0dab9df7`, 2026-11-19) had it as
+its blocking finding, when that version block-read every protocol.
+
+Moving the four over would mean telling them how many bytes of the block
+are unprocessed and adding that to the constraint. Not done here: four
+telemetry protocols to change and retest, none of which needs the speed.
+
+### What was done instead
+
+`f2886a210e`: one read loop and one `process_bytes()`. Each backend gives
+the most bytes it takes per read, `max_block_len()`, 1 by default and 64
+for CRSF. `takes_byte_blocks()` is gone and no other backend changes.
+Proposed and then announced as pushed in peterbarker's thread; no answer
+yet.
+
+`9b96bbfdef`: fixes a race `f2886a210e` introduced, found by the Codex cold
+read in a quick /pr-review. The read size was chosen first, then
+`process_bytes()` looked at the clock again, so with multi-receiver support
+the 200 ms search timeout could fall between the two and hand a block read
+for CRSF to every backend. Reproduced in a throwaway build: the old code
+switched to GHST from a CRSF block, the fixed code does not. A block now
+only goes to the protocol it was read for, and is dropped if that protocol
+has been disabled since.
+
+Left alone from the same review: calling `process_byte()` directly on the
+CRSF backend now does nothing, as CRSF only overrides `process_bytes()`.
+Nothing in the tree does so; the frontend always calls `process_bytes()`.
+
+### Tests
+
+- `test_uart_block_read` (new) records the size of the reads made of a fake
+  UART. Its three cases were each seen to fail with the thing they guard
+  removed.
+- The 200 ms race has no committed test: `should_search()` never switches
+  protocol in a unit test build (`APM_BUILD_UNKNOWN`). The committed case
+  disables CRSF between the read and the processing instead.
+- Two traps when writing GHST cases: it needs three frames to be detected,
+  and holds what the search fed it for 10 ms. The first two versions of the
+  test passed with the guard removed because of these.
+- At `9b96bbfdef` the four RC protocol unit tests pass, as do Copter's
+  CRSF, CRSFResync, CRSFLinkRate, CRSFParameterMenu, SerialPassthroughRCIN
+  and RCProtocolFailsafe.
+- Flash against `c1f6cf2e6e`: MatekH743 copter -40 bytes, iomcu-f103 +8. The
+  PR's totals, about 396 and 224, are derived from the earlier 436 and 216.
+
+### Open
+
+- The bench figures (rcin 15.8% to 7.2%) are from the two-path version. The
+  Tracer run on the H743 needs repeating on the single path.
+- One run of the `RCProtocolTest` example at `9b96bbfdef`'s code hung until
+  its 60 s timeout; it normally takes under 3 s. Not reproduced in about 170
+  more runs, nor in about 170 of master's code. Cause unknown, so not shown
+  to be this PR or not to be.
+- `9b96bbfdef` has had no independent review; CI was still running on it.
