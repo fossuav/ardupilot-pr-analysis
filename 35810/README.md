@@ -17,9 +17,9 @@ that way. Where both cover a thing, believe the Nucleo.
 
 | PR | What | State 2026-12-23 |
 |---|---|---|
-| [ArduPilot/ChibiOS#119](https://github.com/ArduPilot/ChibiOS/pull/119) | the seven ChibiOS fixes, `pr-h5-fixes` at `1e95cd24f0` | open, no review. **Blocks #35810** |
-| [chibios#904](https://github.com/chibios-upstream/chibios/pull/904) | H5, U3 and U5 timer register layout | open upstream, not blocking |
-| [chibios#905](https://github.com/chibios-upstream/chibios/pull/905) | H5 I2C4 and TIM12-14 vectors | open upstream, not blocking |
+| [ArduPilot/ChibiOS#119](https://github.com/ArduPilot/ChibiOS/pull/119) | the seven ChibiOS fixes, `pr-h5-fixes` at `aeb958d2e3` | open, no review. **Blocks #35810**. Rebuilt 2026-12-23 from the commits merged upstream; `1e95cd24f0` before that |
+| [chibios#904](https://github.com/chibios-upstream/chibios/pull/904) | C5, H5, U3 and U5 timer register layout | **merged 2026-12-23** as `1bbfb1cb79`; the review asked for the C5, which has the same layout |
+| [chibios#905](https://github.com/chibios-upstream/chibios/pull/905) | H5 I2C4 and TIM12-14 vectors | **merged 2026-12-23** as `0932364c24`, unchanged |
 
 The branch pins ChibiOS `269218483c`, which is only in a local clone: CI's
 checkout stops with "not our ref 269218483c", so its red checks say nothing
@@ -112,6 +112,23 @@ lost in an 18 s run. One run, no cause known. Repeat it for longer before
 theorising: the bridge, WSL and the ST-Link are all in the path, and the UART
 alone was clean for 48 s.
 
+### The emulated mission fails now and then
+
+Its landing check allows 1 m of altitude, and the reading after landing varies
+by more than that allows for (2026-12-23, same ArduPilot code, two ChibiOS
+heads):
+
+| ChibiOS | Flights | Landed altitude | Over 1 m |
+|---|---|---|---|
+| `1e95cd24f0` | 11 | mean -0.05 m, sd 0.62 | 0 (worst 0.98) |
+| `aeb958d2e3` | 10 | mean -0.26 m, sd 0.64 | 2 (-1.05, -1.35) |
+
+The two binaries differ only in the order of the calls in `irqInit()`, where
+two handlers are placed, and the version hashes. The simulated barometer
+returned to its starting value within 0.03 m in every flight, so the error is
+in the estimate, not the landing. Not looked into further. Six flights at once
+is fine on a 24-thread machine; twelve all timed out in the air.
+
 ## What the H5 does differently
 
 Each of these cost time to find.
@@ -157,8 +174,9 @@ mask.
 | A rebuilt ChibiOS shows the fix did not work | waf does not relink the firmware when only `libch.a` changes. Delete `build/<board>/bin/arducopter` and `build/<board>/unpatched/arducopter` first |
 
 The timer fix in ChibiOS#119 also applies to the U3 and U5. Every CMSIS
-header for them in the tree has the same offsets, but no U3 or U5 has been
-built or run.
+header for them in the tree has the same offsets, and upstream's review of
+chibios#904 built both, but neither has been run. Upstream's version also has
+the C5, which ArduPilot's ChibiOS has no port for.
 
 ## Reproduce
 
