@@ -37,6 +37,61 @@ round-one fixes before they were folded) and
 `pre-highg/ekf3-gps-manoeuvre-deweight-20261212` (the rename before it was
 folded).
 
+## Radius 0: deweighting a failed sample (2026-12-23)
+
+At `EK3_GLITCH_RAD` 0 a GPS sample that fails its check is fused at full
+weight, so this option changes the ratios there and no state. Two ways to
+make it matter were prototyped with it and replayed over the corpus:
+peterbarker's #35463 (`6fa0058e1c`), which deweights a failed sample by the
+root of its test ratio, and a narrower one that deweights only the samples
+this option's widening is open for. **Neither is worth having: full weight,
+as the code does today, did best** (`tools/glitch0_20261223/`).
+
+1,080 distinct logs, 36 of them from RP2350 boards and two the throw quad's
+logs 33 and 34, on SFD topup20 and alpha3's EKF with the head's code. With
+its bits off the prototype replays log 34 exactly as stock does. A sample
+fails at radius 0 on 176 logs (17 RP2350); the rest cannot differ. 131 had
+enough moving flight to score in the 10 s after a failure: 209 cores, 7 of
+them diverged at full weight and left out of the first column.
+
+| At radius 0, against full weight | Velocity error against the IMU, mean change (95%) | Logs over 5 m worse, better on peak position |
+|---|---|---|
+| #35463 | +0.13 m/s (0.04 to 0.31) | 20, 0 |
+| #35463 and this option | +0.12 m/s (0.04 to 0.26) | 18, 0 |
+| The same, full weight while `badIMUdata` | +0.05 m/s (-0.01 to 0.13) | 14, 0 |
+| By the ratio, not its root, and this option | +0.46 m/s | 21, 0 |
+| Only the samples this option widens for | 0.00 m/s (-0.01 to 0.02) | 0, 0 |
+
+- The IMU's velocity is drift-corrected to the GPS over 4 s either side.
+  Position is against the GPS, which favours full weight; the velocity
+  column does not, and agrees. The intervals resample airframe groups (23).
+- With the IMU not suspect (no clip, no bad IMU flag, a second IMU agreeing)
+  #35463 with this option was better on 7 cores and worse on 8, so there is
+  no group of logs it clearly helps.
+- This agrees with peterbarker's finding on #35463 from six other logs
+  (2026-12-09), that full weight beats both scalings.
+- What this option gives at radius 0 is the ratios. Logs where a model of
+  Copter's EKF check (threshold 1.0, not each log's own) reaches its count
+  of 10: 31 without it, 25 with it. On the RP2350 logs, rows failing the
+  velocity check fall from 815 to 220.
+- Radius 25 was far worse than 0 on these logs: over 5 m worse on peak
+  position on 33 logs and better on 1 with the option off, 26 and 0 with it
+  on.
+
+Limits: Replay re-runs the estimator, not the vehicle; many of the logs were
+sent in for a fault, so failures are commoner than in normal flying.
+
+### At radius 25 the option can also do harm
+
+Against radius 25 with the option off, peak position error is over 5 m
+better on 21 logs and worse on 8. The worst is an RP2350 quad's log 3
+(`INS_GYR_ID` 4456706, `STAT_BOOTCNT` 25, flown at radius 0): 266 m with it,
+37 m without, 28 m at radius 0. The widened check took some 2 s of samples
+the plain one refuses (12, from 268.5 s); the bad IMU detection, which
+starts fusing every sample at 271.3 s without the option, did not trigger
+with it, and the estimate ran off until a reset at 278.5 s. Why it did not
+trigger is not known.
+
 ## Flown at `3df4f0cd91` on the RP2350 quad (2026-12-22, log 59)
 
 `alpha3-auto-acro` `8ffdd328b5` carries the head's three commits
@@ -1269,6 +1324,13 @@ the option by its old name.
   requested ("Flown at `3df4f0cd91`", above). This PR's description should
   say the option changes the estimate only where a failed check is not
   fused, which is a positive `EK3_GLITCH_RAD`, until that is settled.
+
+- Why log 3 (`STAT_BOOTCNT` 25) runs off by 266 m at radius 25 with the
+  option on ("At radius 25 the option can also do harm", above). 25 is the
+  default radius, so this comes before merge.
+- 2026-12-23: the radius 0 path is settled by measurement as full weight
+  ("Radius 0", above). What #35463 does about the dead scaling is
+  peterbarker's to decide.
 
 ## Not covered
 
