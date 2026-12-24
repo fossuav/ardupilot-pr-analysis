@@ -72,7 +72,13 @@ a bootloader built with `--enable-asserts` halts at its first erase, because
 **2026-12-24, rebased after #113 merged:** ArduPilot/ChibiOS#113 merged on
 2026-12-23 as `db3bff87bd`, and master `8463fe86f8` pins it, so the two pin
 commits went and 102 became 100, head `055b10d0f6`. The other 100 are
-unchanged by range-diff. #113 no longer blocks this PR; #35853 does.
+patch-identical to `0ee2ec8022`'s by `git range-diff`, so logs 52 and 59
+flew these patches, on the older master. `db3bff87bd` differs from the old
+pin `d1343f666a` only by ArduPilot/ChibiOS#117 (STM32 SDMMC waits). #113 no
+longer blocks this PR; #35853 does. alpha3 and `alpha3-auto-acro` were
+restacked on `055b10d0f6` locally as `ae6774b8fb` (plus notes) and
+`47ec4e2dff`, built and tested in SITL, not run on a board
+(`Tools/RP2350/HISTORY.md` on alpha3, 2026-12-24).
 
 **2026-12-22, flown again on the R4 (log 59, `STAT_BOOTCNT` 66):** the same
 head `0ee2ec8022`, inside `alpha3-auto-acro` `8ffdd328b5`: 107 s, Loiter and
