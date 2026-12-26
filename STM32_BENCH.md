@@ -34,6 +34,15 @@ MAVLink and COM28 SLCAN; its bootloader enumerates as COM27.
   `...-before-hdzero.txt` was written with 6 significant digits, so its
   calibration values are not to be written back from it.
 
+- **2026-12-25:** it runs a build of its own, `8db72a48`, used for the
+  measurements in `35852/`, `35853/` and `35855/` and restored after them:
+  firmware and bootloader byte-identical, 1629 of 1629 settings. The firmware
+  was in no repository, so it was read back over MAVFTP from `@SYS/flash.bin`
+  and wrapped as an `.apj`. Settings read straight after a reboot came back
+  short (1626) with one wrong value: wait for the boot to finish before
+  comparing. `BARO1_GND_PRESS` cannot be set.
+- Its SD card is on SDMMC, so it cannot test an SPI SD card change.
+
 ## SpeedyBeeF405AIO
 
 STM32F405, single EKF lane, added 2026-12-04, on COM37; its bootloader
