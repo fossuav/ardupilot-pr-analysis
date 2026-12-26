@@ -2,6 +2,78 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
+**2026-12-25, state.** Head `929798d38f`, 143 commits on master
+`8463fe86f8`. AP-Review: COMMENT, no blockers and no should-fix. CI 121 of
+121. GitHub still shows changes requested, from tridge (2026-10-07), Peter
+(2026-09-11) and tpwrules (2026-05-10). **The 43 commits since `055b10d0f6`
+have not flown**, and the DShot ones change when motor values are sent.
+
+**2026-12-25, reordered so STM32 comes last:** force-pushed over
+`0e359ec705` with Andy's grant, identical tree. #1-138 leave STM32 output
+unchanged and #139-143 are the only ones that change it:
+
+| # | Commit | What | Own PR |
+|---|---|---|---|
+| 139 | `b383d93ccf` | UART thread start-up race | none, see below |
+| 140 | `9931a4f604` | DMA handle null checks in RCOutput | #35853, **needed first** |
+| 141 | `e4ac9d22d9` | signal the rate thread after unlocking | #35852 |
+| 142 | `c883afb459` | don't clock an SPI bus that failed to start | #35854 |
+| 143 | `929798d38f` | `Scheduler::delay()` in 32-bit | #35855 |
+
+Only the old #71 mixed the two kinds; its neutral half is #70 `7ebfb8d465`.
+Hashes from old #71 on changed: `tools/reorder-20261225/old_to_new.txt`.
+Consistent builds of every commit that touches shared code: MatekH743 and
+MatekF405 Copter identical to master to #138, the CubeOrange bootloader
+throughout. MatekL431-Periph also changes at #3, only because that commit
+pins flash.c's line numbers in consistent builds. Normal MatekH743 and
+MatekL431 builds at #138 differ from master only in recorded line numbers and
+the shifts they cause. RPI_UAVFC builds at the 94
+commits that can affect it, Pico2 and Laurel at six (the `.tsv` files there).
+Do not bisect DShot on RP2350 before #140: it would use a null DMA handle
+(derived from the source, not run). The description's layout section was
+replaced the same day.
+
+Andy's decision: the five stay in this PR while the four small PRs go in
+first, then a rebase drops them. The UART commit has no PR. It was split out
+as `pr-chibios-uart-null-thread` (local, `c3cd2f869b`) on the claim that a Lua
+script calling `set_unbuffered_writes(true)` before `begin()` signals a thread
+that does not exist. **That was wrong**: on the Lucid H7 the script runs on
+plain master, because `AP_SerialManager::init()` begins every port that has a
+protocol. No STM32 failure is known, so it is proposed to drop it at that
+rebase, after an RPI_UAVFC bench run without it. Not decided.
+
+**2026-12-24, review fixes pushed twice:** `055b10d0f6` to `bfaf2fa595` (36
+commits), then to `0e359ec705` (6 more), both fast-forward. Measurements are
+in [bench-2026-12-24.md](bench-2026-12-24.md). They close AP-Review's five
+should-fix items, a Rover build failure that CI found (master renamed
+`getMagXYZ` to `getMagBias` and the registry had the old name) and about half
+of its 47 minors. `1b366dd1dc` changes a default: Laurel's `OSD_TYPE` is now
+5, DisplayPort. The one CI failure at `0e359ec705`, Rover's
+`MAVLinkStatustextWideSource`, passed at the next head, and AP-Review found
+the Rover SITL binary identical with and without the PR.
+
+Declined or left, with the reason:
+
+- `SERVO_BLH_BDMASK` 5 turning on outputs 2 and 4 as well: a partial mask
+  makes the whole group bidirectional, as on STM32, and rejecting it would
+  stop working setups. The README explains it.
+- Stopping the OSD's DMA before the FIFO flush: measured, no difference.
+- Resizing a UART's receive buffer while DMA runs: STM32 on master has the
+  same gap, so it wants a shared PR.
+- Moving the watchdog save marker: a reset during the save could then lose
+  all of the saved state. The comment was corrected instead.
+- A statement on AI assistance: the project does not require one.
+
+For the next push, all minor: `SERIALn_OPTIONS` bit 11 (DisableFIFO) is
+accepted and ignored on hardware UARTs; `sioStart()`'s result is not checked;
+a bootloader built with `--enable-asserts` halts at its first erase, because
+`eflStart()` is never called (AP-Review, not checked here).
+
+**2026-12-24, rebased after #113 merged:** ArduPilot/ChibiOS#113 merged on
+2026-12-23 as `db3bff87bd`, and master `8463fe86f8` pins it, so the two pin
+commits went and 102 became 100, head `055b10d0f6`. The other 100 are
+unchanged by range-diff. #113 no longer blocks this PR; #35853 does.
+
 **2026-12-22, flown again on the R4 (log 59, `STAT_BOOTCNT` 66):** the same
 head `0ee2ec8022`, inside `alpha3-auto-acro` `8ffdd328b5`: 107 s, Loiter and
 an AutoAcro display to move 13. EKF against GPS -0.06 m/s mean, core0/core1
@@ -3869,6 +3941,27 @@ pre-filter gyro reads 0.000 dps in 1300-1500 Hz in every batch block. Also
 noted, unexplained: `INS_GYRO_RATE` 2 but the batch sampler reports
 3216 Hz.
 
+### Qualified 2026-12-25: skipped DShot updates not ruled out as a contributor
+
+No new recording; derived from the source and the 2026-12-24 bench. The
+finding above stands as the best explanation, but "the same noise on
+rp2350-v7" does not clear the firmware: v7 is RP2350 firmware as well and
+probably skipped updates the same way. The skip, the last of each burst of
+four motor updates, was very likely in the October builds too (measured on
+2026-12-24 at `055b10d0f6`, not on them) and is fixed by `2001a96d2d` (now
+`6e13bf1aae`), not flown.
+
+Against it: at 3216 Hz bursts of four repeat at about 800 Hz, with harmonics
+near 1600 and 2400 Hz, which is neither 1400 nor 2200, and the skip follows
+the gyro, not the rotors. For it: only that the two tones are about 800 Hz
+apart, from approximate figures. The cancelled frames fixed by `25bdce6bdb`
+cannot be involved: they were introduced and fixed on 2026-12-24.
+
+To settle it, record the same slow climb through hover on the old and new
+firmware with the same quad, props, battery level and phone position. The log
+cannot, because the IMU filter removes these frequencies.
+
+
 ## 2026-10-02: the flight that failed
 
 Andy flew `rp2350-flight-test` (`df0ee89f`, PR head `564e6c1c7d` plus 17
@@ -4673,6 +4766,15 @@ So `8380799f31` corrects the comment and the bootloader labels and leaves the
 level alone. Turning the rail off at boot would mean `RELAY3_DEFAULT 0` as
 well, which is a behaviour change on a board whose VTX runs off that rail, and
 is Andy's call rather than a reviewer's.
+
+#### Superseded 2026-12-24 by switching the relays on the board
+
+The pin mapping above is wrong: **GPIO18 (RELAY2) is 9 V and GPIO19 (RELAY3)
+is 5 V**, seen by Andy on the COM15 board with each relay switched in turn
+([bench-2026-12-24.md](bench-2026-12-24.md)). The hwdef labels were wrong too;
+`dc546bf344` corrects them. The polarity and both rails being on from boot
+still hold. It also explains why no RELAY3 command was seen to change the 9 V
+rail. Older entries here that call RELAY3 the 9 V rail have the same error.
 
 ## Open review threads (8 of 41)
 

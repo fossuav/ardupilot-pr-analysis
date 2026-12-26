@@ -297,6 +297,12 @@ it. The same record settles the doc conflict: GPIO19/RELAY3 is the 9V rail,
 and it says the mapping was once written backwards - the README and the
 hwdef comment above the enables are the stale copies.
 
+**Superseded 2026-12-24:** GPIO19/RELAY3 is the 5 V rail and GPIO18/RELAY2
+the 9 V one, seen by switching each relay on the board
+([bench-2026-12-24.md](bench-2026-12-24.md)). That is why no RELAY3 command
+changed the 9 V rail, and a glitch on RELAY3 would have cut 5 V, not video
+power.
+
 One behaviour change, accepted as correct (Andy, 2026-09-18): a relay read
 no longer turns a pin back into an output, and a set only reconfigures the
 pin when the level has to change. So a pin a script has made an input, or a

@@ -54,6 +54,13 @@ In `tools/`:
 
 ## Boards
 
+**Bench RPI_UAVFC (COM15), 2026-12-24:** on the PR's `0e359ec7` with the
+rebuilt bootloader, and ESCs (no motors), an analog camera and a VTX
+attached. `SERVO_BLH_AUTO` 1, `MOT_PWM_TYPE` 6, `SERVO_BLH_BDMASK` 15 and
+`SERVO_DSHOT_ESC` 3 are set for the flight test, all 0 before. It needs its
+accelerometer and compass calibrated ([bench-2026-12-24.md](bench-2026-12-24.md)).
+Setup, from earlier:
+
 **Bench RPI_UAVFC (COM15).** PIO OSD (`OSD_TYPE` 6), which owns PIO1, so no
 NeoPixel output can start; `NTF_LED_TYPES` 123079 has no NeoPixel bit
 either (add 256 for a test). Plain PWM motors (`MOT_PWM_TYPE` 0), no
@@ -186,6 +193,11 @@ device, though Windows still lists it. Replug it (2026-12-08).
   timeout with Mission Planner running, so a host had synced. Recover
   without a reset by sending `21 20` (GET_SYNC) then `30 20` (BOOT)
   through the bridge; both answer `12 10`.
+  **Corrected 2026-12-25:** the hold after a watchdog within 30 s, here and in
+  the R4's entry above, is not in the RP2350 bootloaders. That code in
+  `AP_Bootloader.cpp` is built only for boards with CAN (read from the source
+  at `929798d38f`). On 2026-12-24 a watchdog reset on COM15 went straight to
+  the app, so without SWD the 1 s wait at power-on is the way in.
 - Release OpenOCD (`poll off`, clear DHCSR C_DEBUGEN, `shutdown`) before
   any reboot.
 - An OpenOCD `reset run` can leave core1 in the boot ROM (PCSR 0x19c,
