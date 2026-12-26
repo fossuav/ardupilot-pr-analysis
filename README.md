@@ -157,6 +157,7 @@ flight. That is the squash rule's Replay evidence.
 | [35754](35754/) | SITL: give the u-blox NAV-PVT speed accuracy in mm/s | Opened 2026-12-19, merged 2026-12-21 (`29a4b5d319`, peterbarker). SITL's u-blox sent NAV-PVT's speed accuracy at a tenth of its size since #26927; Rover GPSSpeedAccuracy fails on master, and Plane's dead-reckoning tests get 40 s to resume GPS. AP-Review ACCEPT. Not on the SFD beta: SITL only |
 | [35810](35810/) | AP_HAL_ChibiOS: STM32H5 support (H563/H573), with Renode models and a made-up `TBS_LUCID_H5` | Draft, opened 2026-12-23 at `f68349e0a2` (`andyp1per/pr-h5-v2`), 80 commits, parked. Runs on a bare Nucleo-H563ZI (USB, DShot300 and bidirectional DShot on the pins) and flies the copter mission in Renode on PWM; no real sensor, ESC or CAN bus yet. CI cannot check out until ArduPilot/ChibiOS#119 merges. Not reviewed |
 | [35852](35852/) | AP_InertialSensor: signal the rate thread after unlocking the buffer | Opened 2026-12-25 at `c159791ef8`, split from #32995. Lucid H7: 2 fewer context switches a gyro sample, 0.7 us sooner to the rate thread. AP-Review ACCEPT |
+| [35853](35853/) | AP_HAL_ChibiOS: null-check the DMA handle when sending DShot | Opened 2026-12-25 at `3d4a2fb3cd`, split from #32995, **which needs it first**. No change on the Lucid H7. AP-Review ACCEPT |
 
 ## Issues
 
