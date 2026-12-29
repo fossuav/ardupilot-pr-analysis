@@ -2,7 +2,19 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
-**2026-12-29, state.** Head `07b21b6bc6`, 107 commits on master
+**2026-12-29, later, state.** Head `a137f5a41d`, 108 commits on master
+`c48f309951`. No commit changes STM32 output now. The null checks (#107,
+`07b21b6bc6`) are replaced by #107 `29d695efec`, which is #35853's define
+`AP_HAL_SHARED_DMA_FOR_DSHOT_ENABLED` and goes once that merges, and #108
+`a137f5a41d`, which sets it to 0 for RP2350. Byte-identical to master with
+consistent builds: MatekH743, MatekH743-bdshot, MatekF405 and TBS_LUCID_H7
+Copter, KakuteF7 Plane, iomcu-dshot; MatekL431-Periph equals #106 but for the
+embedded hash. RPI_UAVFC Copter, Plane and Rover, Laurel and Pico2 build
+without warnings. On COM15 it sends bidirectional DShot600 on outputs 1-4 at
+the same rate as the null-check code ([bench-2026-12-29.md](bench-2026-12-29.md)),
+but no ESC answered either build. Not flown.
+
+**2026-12-29, earlier.** Head `07b21b6bc6`, 107 commits on master
 `c48f309951`. #1-106 leave STM32 output unchanged; only #107, RCOutput's DMA
 handle checks, changes it, by +16 B on MatekF405 Copter. #35853, still open,
 proposes most of #107. CI had 86 checks pending when this was written, and

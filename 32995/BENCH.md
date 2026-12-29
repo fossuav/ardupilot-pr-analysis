@@ -54,8 +54,8 @@ In `tools/`:
 
 ## Boards
 
-**Bench RPI_UAVFC (COM15), 2026-12-29:** on test build `9312be5f`, #32995's
-`e2e161c7eb` less its UART start-up commit, same parameters as before
+**Bench RPI_UAVFC (COM15), 2026-12-29:** on #32995's `a137f5a41d`, same
+parameters as before. No ESC answered DShot that day: check their power
 ([bench-2026-12-29.md](bench-2026-12-29.md)). A GPS is on SERIAL2.
 
 **Bench RPI_UAVFC (COM15), 2026-12-24:** on the PR's `0e359ec7` with the
