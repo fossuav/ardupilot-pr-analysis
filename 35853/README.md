@@ -2,6 +2,19 @@
 
 Analysis archive for [ArduPilot/ardupilot#35853](https://github.com/ArduPilot/ardupilot/pull/35853).
 
+**2026-12-29:** replaced at `315d5b714f`, one commit on master `c48f309951`,
+after peterbarker asked for a define rather than null checks, for RCOutput or
+DShot only. `AP_HAL_SHARED_DMA_FOR_DSHOT_ENABLED` defaults to
+`AP_HAL_SHARED_DMA_ENABLED` and guards the lock in `dshot_send()` and
+`dshot_send_command()`. An RCOutput-wide one was not used: those guards also
+cover ESC passthrough declarations RP2350 needs. No output change: Copter on
+MatekH743, MatekH743-bdshot, MatekF405 and TBS_LUCID_H7, KakuteF7 Plane,
+iomcu-dshot and iomcu-f103-dshot are byte-identical with consistent builds, and
+MatekL431-Periph differs only in the embedded hash. Title and description
+replaced, reply posted in the review thread. #32995 carries it as #107.
+peterbarker approved it the same day. Not merged yet.
+Everything below is about the null checks at `3d4a2fb3cd`, now replaced.
+
 **2026-12-25:** opened at `3d4a2fb3cd` (branch `pr-rcout-dshot-null-dma` on
 andyp1per), one commit on master `d3f00198f6`. **#32995 needs it merged
 first**: RP2350 sends DShot from the PIO and has no DMA handle. The same
