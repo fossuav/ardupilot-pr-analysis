@@ -54,6 +54,10 @@ In `tools/`:
 
 ## Boards
 
+**Bench RPI_UAVFC (COM15), 2026-12-29:** on test build `9312be5f`, #32995's
+`e2e161c7eb` less its UART start-up commit, same parameters as before
+([bench-2026-12-29.md](bench-2026-12-29.md)). A GPS is on SERIAL2.
+
 **Bench RPI_UAVFC (COM15), 2026-12-24:** on the PR's `0e359ec7` with the
 rebuilt bootloader, and ESCs (no motors), an analog camera and a VTX
 attached. `SERVO_BLH_AUTO` 1, `MOT_PWM_TYPE` 6, `SERVO_BLH_BDMASK` 15 and

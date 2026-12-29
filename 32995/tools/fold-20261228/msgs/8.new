@@ -1,0 +1,43 @@
+AP_HAL_ChibiOS: add the RP2350 PIO peripheral drivers
+
+The RP2350 has two hardware UARTs and no timer DMA, so the remaining serial
+ports and the fast outputs run on PIO state machines, driven through
+registers with the assembled programs embedded, as there is no pico-sdk or
+pioasm in the build.
+
+PIOUART gives 8N1/8N2 ports with half duplex and error counters, and
+receives SBUS and FastSBUS 8E2 with frame alignment on the wire gap. It
+stamps the bytes it receives, so FPort, SRXL2 and GHST get a real arrival
+time from receive_time_constraint_us(). The transmit program has no parity
+bit, so a port asked for parity sends nothing rather than frames the far
+end would reject: SBUS output needs a hardware UART. A port takes the
+buffer floors UARTDriver gives a hardware UART, HAL_UART_MIN_RX_SIZE and
+HAL_UART_MIN_TX_SIZE, with receive scaled to the baud rate: MAVLink asks
+for 128 and 256 bytes, which no 266-byte MAVFTP reply fits. The two
+minimums move to UARTDriver.h so a board that overrides them sets both.
+begin(0) keeps the running rate, for MSP and others that take over a port,
+and the baud rate is reported for GPS auto-baud and, as a link speed, for
+MAVLink's pacing. The two ports on a block set it up under a lock, and a
+buffer that cannot be allocated is retried at smaller sizes.
+
+Pins above GPIO31 are set through IOPORT2, which ChibiOS defines only on
+the RP2350B. RCOutput_pico drives DShot600, bidirectional with eRPM
+telemetry, and NeoPixel chains; DShot state machines are started and
+restarted from different cores, so CTRL bits change through the register's
+set and clear aliases. NeoPixel shares PIO1 with the analogue OSD in
+AP_OSD, so RP2350_pio1 picks its owner from the board and, when the PIO OSD
+is built, OSD_TYPE or OSD_TYPE2, rather than init order.
+SoftSigReaderRP2350 captures RC pulses from GPIO edge interrupts, reading
+the level on each edge, as edges that latch before the interrupt is
+serviced arrive as one.
+
+The DShot and NeoPixel drivers take a pin's absolute GPIO number and refuse
+one their block cannot reach. Both blocks run with GPIOBASE 0 and reach
+GPIO0-31 only, and the pin number modulo 32 would drive another pin: a
+NeoPixel strip on RPI_UAVFC's GPIO41 would have driven motor 1's GPIO9. On
+that board's bench, with NeoPixel on outputs 8-10, GPIO41 was refused and
+GPIO9 kept its PWM.
+
+No change to compiled output on STM32 boards.
+
+Co-authored-by: David Buzz <davidbuzz@gmail.com>

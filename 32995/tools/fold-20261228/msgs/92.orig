@@ -1,0 +1,12 @@
+AP_HAL_ChibiOS: start and stop RP2350 PIO UART state machines atomically
+
+PIO UART instances 0 and 1 share PIO0, and their state machine enables
+share its CTRL register, which _start_tx_sm(), _start_rx_sm() and _end()
+changed by read-modify-write. A port restarted on one thread while the
+other port on the block restarted or stopped on another, for instance
+RC protocol detection changing baud as a GPS or telemetry port does the
+same, could lose one of the two writes and leave a state machine stopped
+or running. Write through the register's set and clear aliases, as the
+DShot driver already does. The helpers move from RCOutput_pico.cpp to
+rp2350_pio.h for both drivers, always inlined since PIO code runs from
+SRAM.

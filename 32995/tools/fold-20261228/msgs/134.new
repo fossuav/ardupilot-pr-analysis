@@ -1,0 +1,8 @@
+AP_HAL_ChibiOS: bring the RP2350 development notes up to date
+
+The app can flash its embedded bootloader, the core1 process stack is 640
+bytes and the OSD thread 768, and a storage line queued while the drain on
+arming is running is written too. A hardware UART refuses the options it
+does not have, FastSBUS uses the SBUS receive program on a PIO UART, and
+Laurel defaults to the DisplayPort OSD. On RPI_UAVFC, RELAY2 on GPIO18 is
+the 9V rail and RELAY3 on GPIO19 the 5V rail.

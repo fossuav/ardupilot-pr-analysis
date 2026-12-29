@@ -1,0 +1,25 @@
+AP_HAL_ChibiOS: make restarting an RP2350 PIO UART safe
+
+PIO UART instances 0 and 1 share PIO0, and their state machine enables
+share its CTRL register, which _start_tx_sm(), _start_rx_sm() and _end()
+changed by read-modify-write. A port restarted on one thread while the
+other port on the block restarted or stopped on another, for instance
+RC protocol detection changing baud as a GPS or telemetry port does the
+same, could lose one of the two writes and leave a state machine stopped
+or running. Write through the register's set and clear aliases, as the
+DShot driver already does. The helpers move from RCOutput_pico.cpp to
+rp2350_pio.h for both drivers, always inlined since PIO code runs from
+SRAM.
+
+begin() on a running port also reprogrammed it with its interrupt live and
+other threads still writing. It turned off a transmit interrupt that was
+still needed, leaving bytes stuck in the buffer: about 330 after 600
+restarts under traffic in a bench loopback. end() kept what was queued, and
+the next begin() sent it. Stop the port under its lock first, on both
+paths, and drop what is queued. end() clears the interrupt and the baud
+rate under the lock, and only if the port is still closed, so a begin() on
+another thread is not left open with its interrupt off.
+
+set_stop_bits() on a running port did nothing until the next begin() that
+changed something. It now restarts the port, as a change of rate or options
+does.

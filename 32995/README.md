@@ -2,11 +2,34 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
-**2026-12-25, state.** Head `929798d38f`, 143 commits on master
+**2026-12-29, state.** Head `07b21b6bc6`, 107 commits on master
+`c48f309951`. #1-106 leave STM32 output unchanged; only #107, RCOutput's DMA
+handle checks, changes it, by +16 B on MatekF405 Copter. #35853, still open,
+proposes most of #107. CI had 86 checks pending when this was written, and
+AP-Review's last review recorded here is of `929798d38f`. This head has not
+flown.
+
+**2026-12-29, the UART start-up commit dropped:** `_begin()` creates the
+thread unconditionally, so nothing reaches its null checks. Without it the
+bench RPI_UAVFC started its ports in 20 of 20 boots, 5 of them simulated
+power-ons ([bench-2026-12-29.md](bench-2026-12-29.md)). This settles the
+"Not decided" under 2026-12-25 below.
+
+**2026-12-29, rebased:** #35852, #35854 and #35855 merged, so 111 commits
+became 108, `e2e161c7eb`, then 107 without the UART one. Builds:
+[tools/rebase-20261229](tools/rebase-20261229/README.md).
+
+**2026-12-28, folded:** 143 commits to 111, `36ac47e780`, same tree. That
+tree flew in log 63 inside `alpha3-auto-acro` `6a64860f96`, with DShot600 and
+a CRSF PIO UART in normal running. The silent ESC and restarted PIO UART
+paths did not run; Andy decided they could be folded all the same. Map and
+builds: [tools/fold-20261228](tools/fold-20261228/README.md).
+
+**2026-12-25, state then.** Head `929798d38f`, 143 commits on master
 `8463fe86f8`. AP-Review: COMMENT, no blockers and no should-fix. CI 121 of
 121. GitHub still shows changes requested, from tridge (2026-10-07), Peter
 (2026-09-11) and tpwrules (2026-05-10). **The 43 commits since `055b10d0f6`
-have not flown**, and the DShot ones change when motor values are sent.
+had not flown**, and the DShot ones change when motor values are sent.
 
 **2026-12-25, reordered so STM32 comes last:** force-pushed over
 `0e359ec705` with Andy's grant, identical tree. #1-138 leave STM32 output

@@ -1,0 +1,9 @@
+AP_HAL_ChibiOS: send the newest motor values on RP2350 DShot
+
+The rate thread's updates come in bursts, one for each sample in a gyro
+FIFO read. The last of a burst often arrived while the ESC was still
+replying to the frame before, and was skipped, leaving the motors on older
+values until the next burst.
+
+Wait for the line instead, and send what is newest then. The output thread
+does nothing else that this could hold up.

@@ -1,0 +1,15 @@
+AP_HAL_ChibiOS: send the newest motor values on RP2350 DShot
+
+The rate thread's updates come in bursts, one for each sample in a gyro
+FIFO read. The last of a burst often arrived while the ESC was still
+replying to the frame before, and was skipped, leaving the motors on older
+values until the next burst.
+
+Wait for the line instead, and send what is newest then. The output thread
+does nothing else that this could hold up.
+
+dshot_send() measured its time limit from before that wait and could
+cancel the frame. The limit is for a shared DMA channel that took too long
+to get, and DShot on RP2350 has no DMA, so skip it there. On RPI_UAVFC with
+four ESCs and bidirectional DShot it dropped 28% of frames at DShot150, 6%
+at DShot300 and 0.5% at DShot600, and without it none.

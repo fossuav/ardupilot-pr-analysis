@@ -1,0 +1,35 @@
+hwdef: generate RP2350 board headers
+
+Teach chibios_hwdef.py to generate hwdef.h and ldscript.ld for RP
+series MCUs (MCU PICO2), described by PICO2.py the way the STM32
+parts are. is_rp_mcu() selects the RP branches:
+
+- pins are PAL_LINE(IOPORT1,n) on the single GPIO bank, and flash
+  starts at 0x10000000 in 4 KB pages.
+- the linker script adds the two 4 KB scratch banks as ram4 and ram5,
+  with CRT0_AREAS_NUMBER 6 so crt1.c initialises them.
+- UARTs use the SIO driver with RX DMA only, since TX DMA through
+  Shared_DMA deadlocks in AP_SerialManager::init(). PIOUARTn entries
+  in SERIAL_ORDER become PIO UART drivers.
+- SPI and I2C emit SHARED_DMA_NONE: the RP2350 DMA channels are
+  dedicated, and a shared slot made Shared_DMA stop an SPI bus in the
+  middle of a microSD transfer.
+- PWM slices are named PWMn_A/B with two channels per group, and
+  bidirectional DShot comes from the PIO whenever DShot is built.
+- HAL_RP_ADC_GPIOS, HAL_GPIO_INIT_LEVELS and HAL_PWM_GPIO_LINES list
+  the pins the RP2350 board init configures itself.
+
+Generic additions: AP_FLASH_STORAGE_QUAD_PAGE sizes storage at four
+flash pages; an OTG port on a board that defines HAL_UART_NODMA gets
+the SerialDef initialiser without DMA fields; and an unknown pin
+function error lists what the pin does support.
+
+Existing boards: hwdef.h, ldscript.ld, hw.dat and common.ld are
+byte-identical to master for all 874 non-RP2350 hwdef.dat and
+hwdef-bl.dat files. Beyond that, a PWMn_A/B label on a TIM pin is no
+longer rejected, and defining HAL_HAVE_PIO_UARTS in a hwdef is an
+error.
+
+No change to compiled output on STM32 boards.
+
+Co-authored-by: Andy Piper <github@andypiper.com>

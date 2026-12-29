@@ -1,0 +1,25 @@
+AP_HAL_ChibiOS: drive RP2350 DShot150 and DShot300 from the PIO
+
+As in Betaflight, both PIO programs now run at any DShot rate: the
+state machine clock is the bitrate times the program's 40 or 125
+cycles a bit, and the eRPM decode takes its samples per bit from that
+clock. DShot1200 still raises a configuration error, and so do DShot
+outputs on different rates, since one program and rate serve every
+motor.
+
+On RPI_UAVFC with AM32 ESCs and no motors, bidirectional DShot300
+replies decode with no errors at 300.1 kbit/s, and plain DShot300 and
+DShot150 run at their rates with every frame taken. At bidirectional
+DShot150 the AM32 ESCs do not answer, where BLHeli_32 ESCs answered at
+both DShot150 and DShot300 on the same bench, so that limit is the AM32
+ESCs'. Send pacing keeps frames further apart than a frame and its reply
+take at every rate. Not flown.
+
+With bidirectional DShot, every other frame to an ESC that was not
+answering was dropped, so ten repeats of a command put five on the wire,
+fewer than the six in a row a settings command needs. Frames are held
+apart by the time a frame and its reply take, so a state machine still
+waiting for a reply will not get one: restart it at the first such frame
+instead of the second.
+
+No change to compiled output on STM32 boards.

@@ -1,0 +1,18 @@
+hwdef: add RPI_UAVFC
+
+The Raspberry Pi UAV Flight Controller is a revision of Laurel with a
+new pinout, and the flight-tested board of the RP2350 port. RP2350B at
+225 MHz, ICM-56686 IMU (ICM42688P on early samples) on SPI0, DPS368 baro
+on I2C0, microSD logging on SPI1 and no onboard compass. Two hardware
+and two PIO UARTs, with RC input and half duplex SmartAudio on the PIO
+ports, four motor outputs with PWM or DShot600 including bidirectional
+eRPM, a NeoPixel output, and the PIO analogue OSD or MSP DisplayPort. It
+runs ChibiOS SMP with the rate thread on core1. The README has board
+photos and covers setup and flashing, and HARDWARE.md has the pin
+assignments.
+
+Copter's main loop defaults to 200 Hz
+(AP_SCHEDULER_COPTER_DEFAULT_LOOP_RATE_HZ), as the rate loop runs on
+core1; other vehicles keep their own defaults.
+
+No change to compiled output on STM32 boards.

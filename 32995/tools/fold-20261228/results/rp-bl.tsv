@@ -1,0 +1,6 @@
+29	a064a618f9	RPI_UAVFC:bootloader	OK	10	0	AP_Bootloader.apj=acec36d6b7c62d28 AP_Bootloader.bin=adaa5330a77596db
+76	5622dd9f04	RPI_UAVFC:bootloader	OK	12	0	AP_Bootloader.apj=9cec7975ebefeb1b AP_Bootloader.bin=b02aaa3c35211996
+94	016b56c2b2	RPI_UAVFC:bootloader	OK	12	0	AP_Bootloader.apj=96f9b84d7f2a5ce0 AP_Bootloader.bin=e5c8bec46fea6819
+95	fba87e09d0	RPI_UAVFC:bootloader	OK	5	0	AP_Bootloader.apj=8f7f90af465d1a88 AP_Bootloader.bin=874b96dfba4c64e8
+96	fa8170c47d	RPI_UAVFC:bootloader	OK	5	0	AP_Bootloader.apj=c81eba4524055755 AP_Bootloader.bin=dac4fc8c4ad4ee56
+106	30bd4b9c26	RPI_UAVFC:bootloader	OK	8	0	AP_Bootloader.apj=a6a306e72f3f8fd9 AP_Bootloader.bin=feda96b28ffcb0c6

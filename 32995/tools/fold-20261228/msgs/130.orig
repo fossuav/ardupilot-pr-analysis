@@ -1,0 +1,5 @@
+AP_HAL_ChibiOS: report lost DShot entries in the RP2350 registry
+
+HAL_DSHOT_ENABLED defaults on outside hwdef.h, so "needs" read it as off
+and excused a missing symbol on every board. "unless" excuses it only
+where hwdef.h turns DShot off.

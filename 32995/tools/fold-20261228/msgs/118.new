@@ -1,0 +1,8 @@
+Tools: match RP2350 template functions by their full name
+
+Names were cut at the first bracket, including one in a template argument,
+so Bitmask<(unsigned short)256>::get was reported as not registered and
+missing from the size report.
+
+The PC profiler strips a name again when it looks it up, so one with no
+argument list is kept whole.

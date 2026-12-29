@@ -1,0 +1,4 @@
+AP_HAL_ChibiOS: correct the RPI_UAVFC rail enables in the RP2350 notes
+
+RELAY2 on GPIO18 is the 9V rail and RELAY3 on GPIO19 the 5V rail. Drop the
+note that RELAY3 had not been seen to switch the 9V rail: it switches 5V.
