@@ -2,6 +2,9 @@
 
 Analysis archive for [ArduPilot/ardupilot#35853](https://github.com/ArduPilot/ardupilot/pull/35853).
 
+**2026-12-30:** merged as `e7777fe4a9`. #32995 was rebased onto it the same
+day; its commit 13 sets the define to 0 for RP2350.
+
 **2026-12-29:** replaced at `315d5b714f`, one commit on master `c48f309951`,
 after peterbarker asked for a define rather than null checks, for RCOutput or
 DShot only. `AP_HAL_SHARED_DMA_FOR_DSHOT_ENABLED` defaults to
