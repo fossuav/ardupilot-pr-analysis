@@ -2,6 +2,9 @@
 
 Analysis archive for [ArduPilot/ardupilot#35854](https://github.com/ArduPilot/ardupilot/pull/35854).
 
+**2026-12-29:** merged as `14a4e205d0`, and gone from #32995. Still not run on
+an STM32 board with an SPI SD card, as far as these notes record.
+
 **2026-12-25:** opened at `c820175229` (branch `pr-spi-clock-pulse-acquire`
 on andyp1per), one commit on master `d3f00198f6`. The same change is #142
 `c883afb459` in #32995. AP-Review: ACCEPT, by reading, a host test and a
