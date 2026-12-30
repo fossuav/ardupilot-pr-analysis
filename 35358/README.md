@@ -6,6 +6,12 @@ commits: `53859c1138` (`CoefficientsTest`, passes on master) and
 `bd5a581d84` (`calculate_sinf_cosf()` in `NotchFilter.cpp`). Head
 `bd5a581d84`, unchanged since 2026-11-24.
 
+**2026-12-30:** merged, approved, as `a1edd54372` (AP_Math) and `b2e75b81c5`
+(Filter), with `44ff4bc37a` the notch coefficient test. As merged,
+`sincosf_fast()` is off unless a board's hwdef defines
+`AP_MATH_SINCOSF_FAST_ENABLED` 1, and no board does yet. #32995 is rebased
+past it and has not turned it on.
+
 **Read "Measured and rejected" before changing the code.** Every
 alternative the 2026-12-08 dev call raised is there with its number.
 
