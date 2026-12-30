@@ -2,6 +2,8 @@
 
 Analysis archive for [ArduPilot/ardupilot#35855](https://github.com/ArduPilot/ardupilot/pull/35855).
 
+**2026-12-27:** merged as `7f82964b0a`, and gone from #32995.
+
 **2026-12-25:** opened at `f844dfd305` (branch `pr-chibios-delay-32bit` on
 andyp1per), one commit on master `d3f00198f6`. The same change is #143
 `929798d38f` in #32995. AP-Review: ACCEPT, with one note that needs no change:

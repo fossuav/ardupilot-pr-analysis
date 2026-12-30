@@ -159,7 +159,7 @@ flight. That is the squash rule's Replay evidence.
 | [35852](35852/) | AP_InertialSensor: signal the rate thread after unlocking the buffer | Merged 2026-12-29 as `74dd72ad9f`. Opened 2026-12-25 at `c159791ef8`, split from #32995. Lucid H7: 2 fewer context switches a gyro sample, 0.7 us sooner to the rate thread. AP-Review ACCEPT |
 | [35853](35853/) | AP_HAL_ChibiOS: add a define for DShot sends locking shared DMA | Merged 2026-12-30 as `e7777fe4a9`. 2026-12-29: replaced at `315d5b714f`, a define instead of null checks, no STM32 output change; approved by peterbarker. Opened 2026-12-25 at `3d4a2fb3cd`, split from #32995, **which needs it first**. No change on the Lucid H7. AP-Review ACCEPT |
 | [35854](35854/) | AP_HAL_ChibiOS: check acquire_bus() in SPI clock_pulse() | Merged 2026-12-29 as `14a4e205d0`. Opened 2026-12-25 at `c820175229`, split from #32995. Not run on STM32 hardware: needs a board with an SPI SD card. AP-Review ACCEPT |
-| [35855](35855/) | AP_HAL_ChibiOS: time Scheduler::delay() in 32-bit microseconds | Opened 2026-12-25 at `f844dfd305`, split from #32995. Same delays, under 0.01% of CPU on the Lucid H7; the gain is on RP2350. AP-Review ACCEPT |
+| [35855](35855/) | AP_HAL_ChibiOS: time Scheduler::delay() in 32-bit microseconds | Merged 2026-12-27 as `7f82964b0a`. Opened 2026-12-25 at `f844dfd305`, split from #32995. Same delays, under 0.01% of CPU on the Lucid H7; the gain is on RP2350. AP-Review ACCEPT |
 
 ## Issues
 
