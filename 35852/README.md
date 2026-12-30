@@ -2,6 +2,8 @@
 
 Analysis archive for [ArduPilot/ardupilot#35852](https://github.com/ArduPilot/ardupilot/pull/35852).
 
+**2026-12-29:** merged as `74dd72ad9f`, and gone from #32995.
+
 **2026-12-25:** opened at `c159791ef8` (branch `pr-ins-rate-signal-unlocked`
 on andyp1per), one commit on master `d3f00198f6`. The same change is #141
 `e4ac9d22d9` in #32995, which drops it when it rebases past this merge.
