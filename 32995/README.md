@@ -2,7 +2,21 @@
 
 Analysis archive for [ArduPilot/ardupilot#32995](https://github.com/ArduPilot/ardupilot/pull/32995).
 
-**2026-12-29, later, state.** Head `a137f5a41d`, 108 commits on master
+**2026-12-30, state.** Head `1a31de5fa8`, 107 commits on master `e7777fe4a9`,
+none changing STM32 output. All four of #35852-#35855 are merged, so nothing
+has to land before this PR. Rebase and builds:
+[tools/rebase-20261230](tools/rebase-20261230/README.md). GitHub shows no
+conflicts; CI was still running when this was written. AP-Review last
+reviewed `36ac47e780` (2026-12-28): COMMENT, minors only. **This head has not
+run on a board or flown**, and the DShot replies are still not bench-tested.
+The description's commit section and PR table were brought up to date.
+
+Not done: #35358 merged the same day, so master's notch filter calls
+`sincosf_fast()`, off unless a board defines `AP_MATH_SINCOSF_FAST_ENABLED`.
+The RP2350 boards do not define it yet. #35358 measured core1 at 67.7% to
+60.8% with 48 notches; turning it on also needs a line in the RAM registry.
+
+**2026-12-29, later, state then.** Head `a137f5a41d`, 108 commits on master
 `c48f309951`. No commit changes STM32 output now. The null checks (#107,
 `07b21b6bc6`) are replaced by #107 `29d695efec`, which is #35853's define
 `AP_HAL_SHARED_DMA_FOR_DSHOT_ENABLED` and goes once that merges, and #108

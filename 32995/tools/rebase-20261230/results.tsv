@@ -1,0 +1,36 @@
+board	target	commit	sha	result	warnings	binaries (sha256/size)
+MatekH743	copter	0	e7777fe4a9	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	5	9b9765f140	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	8	d4dab8a3e2	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	10	ac98b51c30	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	12	ebefa71284	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	61	ffd07602cf	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	68	8d723e3c4c	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	93	71aa95487b	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	104	e51ecc278f	OK	0	arducopter.bin=e287500612b6/1568384
+MatekH743	copter	107	1a31de5fa8	OK	0	arducopter.bin=e287500612b6/1568384
+MatekF405	copter	0	e7777fe4a9	OK	0	arducopter.bin=b87443554615/867696
+MatekF405	copter	104	e51ecc278f	OK	0	arducopter.bin=b87443554615/867696
+MatekF405	copter	107	1a31de5fa8	OK	0	arducopter.bin=b87443554615/867696
+CubeOrange	bootloader	0	e7777fe4a9	OK	0	AP_Bootloader.bin=0af0758b3eb6/40780
+CubeOrange	bootloader	5	9b9765f140	OK	0	AP_Bootloader.bin=0af0758b3eb6/40780
+CubeOrange	bootloader	107	1a31de5fa8	OK	0	AP_Bootloader.bin=0af0758b3eb6/40780
+MatekH743-bdshot	copter	0	e7777fe4a9	OK	0	arducopter.bin=cb0ea29666b7/1572240
+MatekH743-bdshot	copter	107	1a31de5fa8	OK	0	arducopter.bin=cb0ea29666b7/1572240
+KakuteF7	plane	0	e7777fe4a9	OK	0	arduplane.bin=262cf192d100/921224
+KakuteF7	plane	107	1a31de5fa8	OK	0	arduplane.bin=262cf192d100/921224
+iomcu-dshot	iofirmware	0	e7777fe4a9	OK	0	iofirmware_highpolh.bin=3c1284ea2bdc/47828 iofirmware_lowpolh.bin=8ebedae72adc/47828
+iomcu-dshot	iofirmware	107	1a31de5fa8	OK	0	iofirmware_highpolh.bin=3c1284ea2bdc/47828 iofirmware_lowpolh.bin=8ebedae72adc/47828
+RPI_UAVFC	copter	30	fbb72ad6ff	OK	0	arducopter.bin=660d4cfe9bf3/1463696
+RPI_UAVFC	copter	103	b64358f847	OK	0	arducopter.bin=825261c31c59/1444676
+RPI_UAVFC	copter	104	e51ecc278f	OK	0	arducopter.bin=6543b5526736/1444772
+RPI_UAVFC	copter	107	1a31de5fa8	OK	0	arducopter.bin=1df8b4c06e31/1444804
+RPI_UAVFC	plane	107	1a31de5fa8	OK	0	arduplane.bin=7d05a4d68d30/1442784
+RPI_UAVFC	rover	107	1a31de5fa8	OK	0	ardurover.bin=d2a818346578/1304388
+Laurel	copter	29	d1dc2e8e0e	OK	0	arducopter.bin=d8a0e25bcc30/1456876
+Laurel	copter	107	1a31de5fa8	OK	0	arducopter.bin=0575a93f74f2/1436636
+Pico2	copter	28	39ef8deab3	OK	0	arducopter.bin=32694acf3c4b/1310176
+Pico2	copter	107	1a31de5fa8	OK	0	arducopter.bin=b607b592a8c3/1288096
+RPI_UAVFC	bootloader	107	1a31de5fa8	OK	0	AP_Bootloader.bin=b7701ccac72a/21288
+TBS_LUCID_H7	copter	0	e7777fe4a9	OK	0	arducopter.bin=07c3ccf8ed64/1573584
+TBS_LUCID_H7	copter	107	1a31de5fa8	OK	0	arducopter.bin=07c3ccf8ed64/1573584
