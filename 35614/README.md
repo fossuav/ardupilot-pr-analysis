@@ -17,6 +17,9 @@ master `0672b42626`); redesigned and force-pushed 2026-12-10 at
 - `a44984e5e6` autotest: `OpticalFlowFocusAlt` asserts the default and
   flies two -1 legs.
 
+**Superseded 2026-12-31 by a fixed default and a pre-arm check: see the last
+section.**
+
 Not flown. It is Andy's design from 2026-12-09: "default FLOW_ALT_MIN to
 GNDCLEAR + 0.05 so that you can explicitly change it or turn it off".
 The cause it answers is in `../34292/README.md` ("2026-12-09: the stuck
@@ -178,3 +181,29 @@ reads above the terrain while the hovers are judged above home, against
 5-15 cm margins. With it: passes on the head there, fails on master at
 the 0.85 assert. Codex had flagged the terrain case at v13; it was set
 aside as low risk and should not have been.
+
+## 2026-12-31: a fixed default and a pre-arm check, `b340516b40`
+
+rmackay9 (2026-12-24, 2026-12-29) disliked a parameter changing itself and
+suggested a pre-arm check. Four commits on master `e7777fe4a9`:
+
+- `Copter::load_parameters()` defaults FLOW_ALT_MIN to 0.15 m with
+  `set_default_by_name()`: RNGFNDx_GNDCLR's default plus the 0.05 m margin.
+- `AP_Arming_Copter::parameter_checks()` fails with "FLOW_ALT_MIN not above
+  RNGFND GNDCLR" when flow is enabled and FLOW_ALT_MIN is above 0 but no
+  higher than `ground_clearance_orient(ROTATION_PITCH_270)`.
+- The parameter text, and `OpticalFlowFocusAlt` for the default, the check and
+  a stored 0.
+
+Gone: `set_alt_min_default()`, the `read_rangefinder()` code and its flag. The
+DroneCAN timing no longer matters, as the range finder pre-arm check refuses
+arming until a configured range finder has a backend. AP-Review's stale default
+is answered, as the check reads both values each time.
+
+Cost: a flow copter with a clearance of 0.15 m or more and nothing stored does
+not arm until FLOW_ALT_MIN is set. A 0 from a script or a parameter upload is
+still not saved while nothing is stored, as in the 2026-12-10 version.
+
+`OpticalFlowFocusAlt` passes, and fails without the check. 19 of 19 flow tests
+pass, and 25 of 25 on #34380 restacked. The high landings were not rerun: they
+used the same 0.15 m. `/pr-review` not run. Not flown.
