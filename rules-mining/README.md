@@ -1,6 +1,6 @@
 # Mining architectural rules from human review comments
 
-State at 2026-11-14, written so the work can be picked up again.
+State at 2027-01-01, written so the work can be picked up again.
 
 The aim is a set of general architectural rules that maintainers hold but
 rarely write down, so a change can be checked against them before review
@@ -13,9 +13,11 @@ SmallFastDrone branches go in that repository's
 
 ## Where it stands
 
-Confirmed into `aap`'s playbooks (1.7.71): 26 architectural rules, 12
-style rules, 6 logging and GCS rules and 4 replay rules, each with a page
-under `aap/rules/`. Nothing is waiting in `RULES_PROPOSED.md`.
+Confirmed into `aap`'s playbooks (1.7.86): 29 architectural rules, 13
+style rules, 7 logging and GCS rules and 5 replay rules, each with a page
+under `aap/rules/`. Waiting in `RULES_PROPOSED.md`: ARCH-30, held on
+#35564, and the eight drafted on 2027-01-01 (ARCH-34 to ARCH-36, PARAM-1 to
+PARAM-4 and TEST-1).
 
 | rule | from |
 |---|---|
@@ -49,11 +51,34 @@ under `aap/rules/`. Nothing is waiting in `RULES_PROPOSED.md`.
 | STYLE-1 to STYLE-12, in the root playbook's Code Style | mined: every style theme, 2026-11-14, without examples |
 | REPLAY-1 to REPLAY-4, in the EKF3 playbook's DAL and Replay section | from the user, with rmackay9's #35077 and #35105 (replay messages grown at the end, with explicit padding) and tridge's RISJ ask on #32399 (mined principle 980), 2026-11-14 |
 | LOG-1 to LOG-6, in the root playbook's Logging and GCS Messages | mined: every logging_gcs theme (log_field_design, gcs_text_volume, libraries_own_their_logging, log_bandwidth_cost, log_timestamp_semantics, informative_user_errors), 2026-11-14, without examples |
+| ARCH-28, 31 and 32, LOG-8, REPLAY-5, and second bullets in ARCH-26 and LOG-2 | flights, Replays and an outside UI note, 2026-11-17 to 2026-12-11; confirmed 2027-01-01. ARCH-27 became REPLAY-5; ARCH-29, ARCH-33 and LOG-7 were folded in and their numbers retired |
 
 Rejected drafts and the reasons are kept in `RULES_PROPOSED.md`: the first
 drafts of ARCH-1 and SFD-1 were too specific (the user: a rule must make
 sense to a maintainer who has never heard of the incident), and ARCH-5's
 first draft carried rmackay9's #32514 trigger unscoped.
+
+## The 2027-01-01 sweep
+
+The first to cover every author's PRs, for comments made from 2026-11-14.
+After the filters it left 89 comments on 43 of the author's PRs and 710 on
+329 others. The author's gave 34 principles (ids 1026-1059), added to the
+existing themes. The others gave 62, kept apart in
+`data/principles_others.json` and ranked in `data/ranked_others.txt`, so the
+two counts are never added together.
+
+- Read in full: every comment on the author's PRs, and those of rmackay9,
+  peterbarker, tridge and lthall everywhere. Other core developers'
+  comments on other PRs were only searched for words that state a rule, and
+  Hwurzburg's 63 were not read, so the others' set has no tier C.
+- The extraction was by hand from one reading, and repeats of a rule already
+  held were not all recorded. Each quote was checked against its comment.
+- Two new themes, both from other authors' PRs: pilot_has_final_say
+  (rmackay9's "golden rule" on #35315; drafted as ARCH-34) and
+  endif_closing_comments (peterbarker on #34759 and #35930; not drafted).
+- The most repeated request was peterbarker's for a test that fails before
+  the fix and passes after (drafted as TEST-1). Next was waiting on a
+  condition rather than a flat delay, which the autotest playbook covers.
 
 ## The 2026-11-14 rescan
 
@@ -71,9 +96,11 @@ limit in #33585), ARCH-25 (lthall on #33318) and STYLE-2.
 
 ## What is next
 
-Parked by the user on 2026-11-14, after REPLAY-1 to REPLAY-4. To pick it
-up again, start from the parameter batch below; it needs the user's call
-on a prefix first. Other loose ends:
+The user has the eight drafts in `RULES_PROPOSED.md` to confirm, edit or
+reject. The prefixes are settled (2027-01-01): PARAM-n for parameter rules
+and TEST-n for testing rules, each added to `aap`'s `rules/generate.py` when
+its first rule is confirmed. ARCH-30 waits for #35564. Sweeps cover all
+authors from now on, with the two counts kept apart. Other loose ends:
 
 - The SFD branch's RRNJ (#33484) predates REPLAY-1 and would become a field
   at the end of RRNI; the user has not decided whether to rework it before
@@ -87,27 +114,25 @@ on a prefix first. Other loose ends:
   review on these PRs about four to one; mining them would measure the
   bot's rules, not the maintainers'.
 
-Themes no rule has used yet, from `data/ranked.txt`, with their PR counts:
+Themes no rule or draft has used yet, from `data/ranked.txt`, with their PR
+counts at 2026-11-14:
 
-1. **Parameters**, partly covered: dont_modify_user_params (7),
-   default_value_changes (6), options_bitmask_parameters (6),
-   dont_change_param_meaning (4), param_conversion_needed (4), param_naming
-   (4). param_doc_metadata_complete (10) is the playbook's Parameter
+1. **Parameters**: default_value_changes (6) and param_naming (4).
+   param_doc_metadata_complete (10) is the playbook's Parameter
    Documentation already.
-2. **Architecture**: explicit_state_machines (9) and vehicle_modes_hooks
-   (7) are uncovered. hwdef_conventions (18) and
+2. **Architecture**: hwdef_conventions (18) and
    hwdef_hal_changes_test_all_boards (6) belong to the hwdef playbook,
    scripting_api_design (5) to the AP_Scripting one.
 3. **Testing and process**, mostly in the playbooks already. The gaps are
    test_on_real_hardware (17), test_on_all_affected_vehicles (8),
-   release_and_backport_hygiene (11) and the new vehicle_lead_approval (2).
+   release_and_backport_hygiene (11) and vehicle_lead_approval (2). They stay
+   process notes, not rules (2027-01-01): hardware testing, backports, and
+   EKF PRs merging only on dev calls (rmackay9, #35404).
 4. **Tier C backlog.** 786 longer comments from reviewers outside the top
    four were chunked on 2026-10-14 but never extracted; they add
    repetition counts more than new weight. `data/chunks/` is not kept, so
-   `chunk_comments.py` without `--since` rebuilds them.
-
-Parameter rules fit none of the ARCH, STYLE, LOG and REPLAY prefixes well; the
-user decides which they take before they are drafted.
+   `chunk_comments.py` without `--since` rebuilds them. Left unmined by
+   the user's decision, 2027-01-01.
 
 ## Method, and how to re-run it
 
@@ -150,9 +175,13 @@ Re-running steps 3-5 renumbers the ids and re-draws the themes, which
 breaks the theme names the table above records. To add newer comments
 without that, run incrementally (as on 2026-11-14):
 
-1. Collect as in step 1.
-2. `python3 chunk_comments.py --since YYYY-MM-DD` - only comments made on
-   or after the date, into `data/chunks/{A,B,C}N_YYYYMMDD.txt`.
+1. `python3 collect_since.py YYYY-MM-DD` - comments made since the date on
+   every author's PRs, in under a minute, into
+   `data/comments_since_own.jsonl` and `data/comments_since_others.jsonl`
+   (not committed). Start from the date of the last sweep; a comment made
+   that day before the sweep ran can appear twice, so check its url.
+2. `python3 chunk_comments.py --since YYYY-MM-DD --set own`, then
+   `--set others` - into `data/chunks/`.
 3. Extract as in step 3. A few dozen comments need no agent.
 4. `python3 merge_principles.py --append` - adds them after the existing
    ids, skipping any already present, and lists only the new ones in
@@ -163,8 +192,14 @@ without that, run incrementally (as on 2026-11-14):
    `clusters.json`, creating any new themes it names.
 6. `python3 score.py > data/ranked.txt`.
 
+Steps 4 and 5 are for the author's own PRs. Principles from the others go in
+`data/principles_others.json`, each naming its theme, with any theme
+`clusters.json` lacks under `new_themes`; then `python3 score.py --others >
+data/ranked_others.txt`.
+
 The committed `data/` is the 2026-10-14 run that produced ARCH-3 to
-ARCH-10, plus the 2026-11-14 increment (ids 1000-1025, one new theme).
+ARCH-10, plus the 2026-11-14 increment (ids 1000-1025, one new theme) and
+the 2027-01-01 one (ids 1026-1059, and the others' file).
 
 ## Limits
 
@@ -174,8 +209,9 @@ ARCH-10, plus the 2026-11-14 increment (ids 1000-1025, one new theme).
   merge (feature guards and default-off, for example) were merged by hand
   when drafting the rules, as the table above records.
 - `general` is the miner's opinion of whether the reviewer meant a rule.
-- Only this author's PRs are covered, so the counts say what maintainers
-  told this author, not what they tell everyone.
+- `ranked.txt` covers only this author's PRs, so its counts say what
+  maintainers told this author. `ranked_others.txt` covers everyone else's,
+  from 2026-11-14 on.
 
 ## Other open threads (recorded elsewhere, as of 2026-10-14)
 

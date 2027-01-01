@@ -1,5 +1,6 @@
 data/comments.jsonl
 data/comments.jsonl.empty
+data/comments_since_*.jsonl
 data/chunks/
 data/extract/
 data/principles_compact.txt

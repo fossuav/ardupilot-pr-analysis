@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Filter collected review comments and split them into reviewer-tier chunks for extraction.
 
-usage: chunk_comments.py [--since YYYY-MM-DD]
+usage: chunk_comments.py [--since YYYY-MM-DD] [--set own|others]
        (reads data/comments.jsonl, writes data/chunks/{A,B,C}N.txt, or
         {A,B,C}N_YYYYMMDD.txt with --since, which keeps only comments made on or
-        after that date, for an incremental run)
+        after that date, for an incremental run. --set reads
+        data/comments_since_{own,others}.jsonl from collect_since.py instead,
+        and puts the set's name in the chunk names)
 
 Drops comments tagged as AI review output, bots, short or approval-only remarks
 and, for reviewers outside tiers A and B, anything under 200 characters.
@@ -50,12 +52,15 @@ def chunk(rs, prefix, maxw, suffix=''):
 
 ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 ap.add_argument('--since', help='keep only comments created on or after this date (YYYY-MM-DD)')
+ap.add_argument('--set', choices=('own', 'others'), help='read what collect_since.py wrote for this set')
 args = ap.parse_args()
 suffix = ('_' + args.since.replace('-', '')) if args.since else ''
+if args.set:
+    suffix += '_' + args.set
 
 kept = collections.defaultdict(list)
 stats = collections.Counter()
-with open(D + '/comments.jsonl') as fh:
+with open(D + ('/comments_since_%s.jsonl' % args.set if args.set else '/comments.jsonl')) as fh:
     for line in fh:
         r = json.loads(line)
         u = r['user']

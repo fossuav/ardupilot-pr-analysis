@@ -1,0 +1,65 @@
+themes 32, ids missing 0, ids duplicated 0
+ 15   5 PRs  testing      tests_cover_new_code               peterbarker
+      New code and fixes need regression tests that fail before and pass after.  [4 general]
+ 15   5 PRs  testing      wait_on_condition_not_delay        peterbarker
+      Autotests wait on a defined condition rather than a fixed delay.  [5 general]
+ 12   4 PRs  style        prefer_early_return                peterbarker
+      Prefer early returns over nested conditionals.  [1 general]
+  9   3 PRs  style        names_say_what_things_are          peterbarker,rmackay9
+      Names must describe what the thing actually is or does, be positive and consistent.  [1 general]
+  9   3 PRs  architecture avoid_extra_state                  peterbarker,rmackay9
+      Avoid adding new state flags or variables when the source of truth already exists; do not repurpose existing ones.  [0 general]
+  9   3 PRs  process      ai_generated_text                  peterbarker
+      Authors must review and trim AI-generated code, comments and replies themselves.  [3 general]
+  9   3 PRs  process      vehicle_lead_approval              rmackay9
+      A change to a vehicle's or subsystem's behaviour needs its lead or maintainer to approve it before it merges.  [2 general]
+  9   3 PRs  architecture pilot_has_final_say                peterbarker,rmackay9
+      Software warns or refuses to arm rather than blocking the pilot's mode changes or overriding their judgement.  [2 general]
+  6   2 PRs  architecture reuse_existing_code_dont_duplicate peterbarker,rmackay9
+      Reuse existing code and utilities by factoring or subclassing instead of copying or reimplementing them.  [0 general]
+  6   2 PRs  style        comment_quality                    rmackay9
+      Comments must be accurate, concise, say why not what, and appear once in the right place.  [1 general]
+  6   2 PRs  testing      test_on_real_hardware              peterbarker
+      Changes must be tested on real hardware and relevant variants, not just compiled.  [0 general]
+  6   2 PRs  architecture backward_compat_existing_users     peterbarker
+      Do not break existing users, GCS clients, APIs or stored configuration; behaviour changes need impact assessment.  [2 general]
+  6   2 PRs  testing      test_quality                       peterbarker
+      Tests must assert what they claim, cover edge cases, be cheap and robust, and actually exercise the changed code.  [0 general]
+  6   2 PRs  logging_gcs  informative_user_errors            rmackay9
+      Report failures clearly to the user through an appropriate channel.  [1 general]
+  6   2 PRs  style        endif_closing_comments             peterbarker
+      Every #endif carries a comment naming what it closes.  [2 general]
+  5   2 PRs  process      split_unrelated_changes            rmackay9,tridge
+      Keep PRs and commits to a single issue and split out unrelated, refactor or easily-mergeable changes.  [0 general]
+  5   2 PRs  architecture state_flash_cpu_ram_cost           peterbarker,tridge
+      State the flash, CPU and RAM cost of a change, and justify it, especially for boards with little flash.  [0 general]
+  3   1 PRs  architecture no_blocking_in_main_thread         peterbarker
+      Never block or busy-wait in the main thread; do waits and slow work asynchronously via a state machine or other thread.  [1 general]
+  3   1 PRs  style        narrow_interfaces_const_refs       peterbarker
+      Minimise public interface; use const, references and accessors appropriately.  [1 general]
+  3   1 PRs  style        enum_class_and_switch_no_default   peterbarker
+      Use enum class and switch without default so the compiler flags new values.  [1 general]
+  3   1 PRs  style        macros_use_if_and_ifndef           peterbarker
+      Define macros always, test with #if, wrap tunable defaults in #ifndef and keep defines out of headers.  [1 general]
+  3   1 PRs  architecture remove_dead_code                   peterbarker
+      Remove unused, broken or obsolete code rather than keeping it.  [1 general]
+  3   1 PRs  architecture logic_belongs_in_owning_class      rmackay9
+      Put logic and state in the class or library that owns them, avoid roundabout data paths, and do not duplicate decisions across callers.  [0 general]
+  3   1 PRs  parameters   dont_modify_user_params            peterbarker
+      Avoid changing user-set parameters from code; if needed use set_and_save_ifchanged, make it opt-in, and use set() so the GCS is informed.  [1 general]
+  3   1 PRs  architecture sensor_driver_care                 peterbarker
+      Sensor driver changes must be robust (timeouts, glitches, variants), consistent with sibling backends, and not break other chip variants.  [1 general]
+  3   1 PRs  process      mainline_maintenance_burden        peterbarker
+      Code in mainline is a permanent burden: it must be well designed, justified and not narrow special-purpose.  [1 general]
+  3   1 PRs  architecture vehicle_modes_hooks                peterbarker
+      Keep vehicle code thin and consistent; give mode hooks defaults and call them polymorphically, and require overrides via pure virtual.  [0 general]
+  3   1 PRs  architecture library_detects_vehicle_acts       peterbarker
+      Libraries detect faults; the vehicle code decides and takes the action, and checks needing vehicle context live in vehicle code.  [0 general]
+  2   1 PRs  parameters   dont_add_parameters_needlessly     tridge
+      Do not add a parameter where a constant, default, automatic behaviour or existing storage will do; keep the parameter count down.  [0 general]
+  2   1 PRs  architecture prearm_checks_design               tridge
+      Add pre-arm checks for configurations that would silently misbehave, make them specific, and put them in the shared or owning library.  [0 general]
+  2   1 PRs  parameters   default_value_changes              tridge
+      Default changes need care: use set_default, keep exceptions explicit, and weigh impact on existing users.  [0 general]
+  2   1 PRs  architecture control_and_filter_changes_need_ev tridge
+      Control-law, gain-scaling and filter changes can destabilise tuned aircraft and need frequency/time-domain justification and A/B evidence.  [0 general]

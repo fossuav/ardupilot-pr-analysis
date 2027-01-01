@@ -40,7 +40,7 @@ def api(path):
 def search_prs():
     prs = {}
     # search returns at most 1000 per query, so split by year
-    for year in range(2015, 2027):
+    for year in range(2015, time.gmtime().tm_year + 1):
         page = 1
         while True:
             q = "repo:%s is:pr author:%s created:%d-01-01..%d-12-31" % (REPO, AUTHOR, year, year)

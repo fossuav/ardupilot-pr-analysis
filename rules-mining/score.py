@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Rank clustered review principles by repetition, weighting Randy and Peter highest.
 
-usage: score.py [kind]   e.g. score.py architecture
+usage: score.py [--others] [kind]   e.g. score.py architecture
+
+--others ranks data/principles_others.json, from other authors' PRs, where each
+principle names its own theme. The two sets are never added together.
 """
 import json
 import sys
@@ -9,10 +12,19 @@ import sys
 import os
 S = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 WEIGHT = {'rmackay9': 3, 'peterbarker': 3, 'lthall': 2, 'tridge': 2}
-kind_filter = sys.argv[1] if len(sys.argv) > 1 else None
+args = sys.argv[1:]
+others = '--others' in args
+args = [a for a in args if a != '--others']
+kind_filter = args[0] if args else None
 
-allr = {r['id']: r for r in json.load(open(S + '/principles_all.json'))}
 clusters = json.load(open(S + '/clusters.json'))
+if others:
+    d = json.load(open(S + '/principles_others.json'))
+    allr = {r['id']: r for r in d['principles']}
+    clusters = [dict(c, ids=[i for i, r in allr.items() if r['theme'] == c['key']]) for c in clusters + d['new_themes']]
+    clusters = [c for c in clusters if c['ids']]
+else:
+    allr = {r['id']: r for r in json.load(open(S + '/principles_all.json'))}
 seen = {}
 for c in clusters:
     for i in c['ids']:
